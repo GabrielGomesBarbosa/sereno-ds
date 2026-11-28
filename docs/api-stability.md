@@ -87,9 +87,13 @@ Four snapshots of the public surface are committed, and CI judges a pull request
 - **`publint` and `attw`** run on the packed tarballs (`npm run check:packages`, the `npm publish --dry-run` job): the `exports` map, and
   that the types resolve under `node16` and `bundler`.
 
-**What CI cannot see**, and review has to: a prop's **default** (it is in the implementation, not in the types; the catalogue documents
-it, and [#137](https://github.com/GabrielGomesBarbosa/sereno-ds/issues/137) is about keeping that in step), a behaviour that changes with
-the same types, how a component looks (the pixel tests catch it, a person decides if it is on purpose), and what a token value means.
+- **`npm run check:props-docs`** (CI, [#137](https://github.com/GabrielGomesBarbosa/sereno-ds/issues/137)) fails when a prop a component
+  declares has no row in its page of the component reference, or a row documents a prop that is gone, so the reference lists every public
+  prop. It checks that each prop **is there**, not what its row says.
+
+**What CI cannot see**, and review has to: a prop's **default** and the **type and description written in its row** (the types report holds the
+prop, not the default, which lives in the implementation, and the rows are written by hand), a behaviour that changes with the same
+types, how a component looks (the pixel tests catch it, a person decides if it is on purpose), and what a token value means.
 
 The classification is deliberately strict: a line that changes (an optional prop that becomes required, a union that loses a member) counts
 as a break, and so does a union that gains one, because the old line is gone. If that is wrong for a case, say why in the changeset

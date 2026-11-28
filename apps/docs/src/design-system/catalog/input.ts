@@ -25,6 +25,7 @@ export const inputMeta: ComponentMeta = {
       'Reserve the hint/error row\'s height even with neither set, several fields validating at once (e.g. a login form submitted empty) then invalidate in place instead of the whole form growing under the user.',
       'false',
     ),
+    R('containerStyle', 'React.CSSProperties', 'Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell).'),
   ],
   code: `<Input
   label="WhatsApp"

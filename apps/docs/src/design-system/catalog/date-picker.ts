@@ -26,6 +26,8 @@ export const datePickerMeta: ComponentMeta = {
       "'pt-BR'",
     ),
     R('preserveHelperSpace', 'boolean', "Reserve the hint/error row's height even with neither set, see Input.", 'false'),
+    R('id', 'string', 'The id of the trigger button, so an external `<label htmlFor>` can point at it. Generated when omitted.'),
+    R('containerStyle', 'React.CSSProperties', 'Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell).'),
   ],
   code: `<DatePicker
   label="Date of birth"

@@ -16,6 +16,8 @@ export const fileUploadMeta: ComponentMeta = {
     R('prompt', 'string', 'Text inside the empty drop area.'),
     R('label / hint / error / required / disabled', '-', 'Same label contract as Input. The `aria-invalid` / `aria-describedby` wiring is on the drop zone (and on Replace once a file is chosen), since the file input itself is hidden. A single rejected file counts as an error; the "skipped N" note of `multiple` does not. With a `label`, the drop zone is named by it followed by the prompt ("Document Drag a file here, or click to choose"), since the label cannot reach the hidden input. `required` draws the asterisk only: the zone is a button, which cannot carry `aria-required`.'),
     R('preserveHelperSpace', 'boolean', "Reserve the hint/error row's height even with neither set, see Input.", 'false'),
+    R('id', 'string', 'The id of the file input, so an external `<label htmlFor>` can point at it. Generated when omitted.'),
+    R('containerStyle', 'React.CSSProperties', 'Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell).'),
   ],
   code: `<FileUpload
   label="Profile photo"

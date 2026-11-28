@@ -15,6 +15,7 @@ export const searchInputMeta: ComponentMeta = {
     R('clearLabel', 'string', 'aria-label for the × button.', "'Clear search'"),
     R('placeholder', 'string', '', "'Search…'"),
     R('label / hint / error / size / disabled / preserveHelperSpace', '-', 'Passed through to `Input`.'),
+    R('containerStyle', 'React.CSSProperties', 'Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell).'),
   ],
   code: `<SearchInput
   placeholder="Buscar cliente"

@@ -11,6 +11,7 @@ export const textareaMeta: ComponentMeta = {
     R('rows', 'number', 'Initial height in lines.', '4'),
     R('showCount', 'boolean', 'Show a `n / max` character counter on the hint row. Implied when `maxLength` is set. It counts the field\'s real value, also when a form library or code writes it (`reset()`, `setValue()`, `el.value = …`).', 'false'),
     R('preserveHelperSpace', 'boolean', "Reserve the hint/error row's height even with neither set, see Input.", 'false'),
+    R('containerStyle', 'React.CSSProperties', 'Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell).'),
   ],
   code: `<Textarea label="Any notes?" rows={3} hint="Optional." />`,
   examples: [

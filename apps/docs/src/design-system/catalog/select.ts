@@ -17,6 +17,9 @@ export const selectMeta: ComponentMeta = {
     R('disabled', 'boolean', 'Disabled fill and text, not-allowed cursor.', 'false'),
     R('name', 'string', 'Mirrored to a hidden input so the value can be submitted in a form.'),
     R('preserveHelperSpace', 'boolean', "Reserve the hint/error row's height even with neither set, see Input.", 'false'),
+    R('aria-label', 'string', 'Accessible name for the trigger. Only needed when there is no visible `label` (a compact row where the context is already clear). Takes precedence over `label` if both are set: do not pass both.'),
+    R('id', 'string', 'The id of the trigger, so an external `<label htmlFor>` can point at it. Generated when omitted.'),
+    R('containerStyle', 'React.CSSProperties', 'Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell).'),
   ],
   code: `<Select
   label="Duration"

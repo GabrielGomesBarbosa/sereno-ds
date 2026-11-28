@@ -17,6 +17,8 @@ export const avatarUploadMeta: ComponentMeta = {
     R('allowCamera', 'boolean', 'Whether to allow taking a photo via camera (omit "Take a photo" option and camera modal). Useful for logos.', 'true'),
     R('label / hint / error / required / disabled', '-', 'Same label contract as Input. The `aria-invalid` / `aria-describedby` wiring is on the pencil button, since the file input itself is hidden. A rejected pick (type, size, unreadable) counts as an error. `required` draws the asterisk only: the pencil is a button, which cannot carry `aria-required`.'),
     R('preserveHelperSpace', 'boolean', "Reserve the hint/error row's height even with neither set, see Input.", 'false'),
+    R('id', 'string', 'The id of the file input, so an external `<label htmlFor>` can point at it. Generated when omitted.'),
+    R('containerStyle', 'React.CSSProperties', 'Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell).'),
   ],
   code: `<AvatarUpload
   label="Profile photo"

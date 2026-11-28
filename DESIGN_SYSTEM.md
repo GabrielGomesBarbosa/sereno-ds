@@ -207,6 +207,7 @@ Square icon-only control for bars, card corners and top bars. Always pass `label
 | `variant` | `'ghost' \| 'secondary' \| 'primary' \| 'success' \| 'warning' \| 'error'` | `'ghost'` | Visual role. Semantic fills follow the same words as `Badge` / `Alert`. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Square side (32 / 40 / 48px). |
 | `children` | `React.ReactNode` | - | The icon (Lucide 20px, stroke 1.75). |
+| `disabled` | `boolean` | `false` | Native `disabled`: the muted fill and text, no hover or press, out of the tab order. |
 
 #### Examples
 
@@ -811,6 +812,8 @@ Data table: a **compound component**. Cells hold real JSX; structure, density, d
 | `Table.HeaderCell · srOnly` | `boolean` | - | Visually-hide the header label (e.g. an actions column): still read by assistive tech. |
 | `Table.Cell / Table.HeaderCell · align` | `'left' \| 'center' \| 'right'` | `'left'` | Text alignment. Right for numbers. |
 | `Table.Cell · wrap` | `boolean` | `false` | Let this cell wrap. Cells are `nowrap` by default so `minWidth` can do its job, opt one column back in for long free text. |
+| `regionLabel` | `string` | `caption` | Accessible name for the scrollable region. Defaults to `caption`; set it when the region needs a name other than the caption. |
+| `Table.Cell / Table.HeaderCell · width` | `number \| string` | - | Width of the cell; a number is pixels. Set it on the header cell to size the whole column. |
 
 #### Examples
 
@@ -930,6 +933,7 @@ Single-line text field with label, hint and error state.
 | `type` | `'text' \| 'password' \| 'email' \| …` | `'text'` | Native input type. `password` adds a show/hide eye toggle at the end of the field. |
 | `showCount` | `boolean` | `false` | Show a `n / max` character counter on the hint row. Implied when `maxLength` is set. It counts the field's real value, also when a form library or code writes it (`reset()`, `setValue()`, `el.value = …`). |
 | `preserveHelperSpace` | `boolean` | `false` | Reserve the hint/error row's height even with neither set, several fields validating at once (e.g. a login form submitted empty) then invalidate in place instead of the whole form growing under the user. |
+| `containerStyle` | `React.CSSProperties` | - | Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell). |
 
 #### Examples
 
@@ -1030,6 +1034,7 @@ Multi-line field for booking notes and service descriptions.
 | `rows` | `number` | `4` | Initial height in lines. |
 | `showCount` | `boolean` | `false` | Show a `n / max` character counter on the hint row. Implied when `maxLength` is set. It counts the field's real value, also when a form library or code writes it (`reset()`, `setValue()`, `el.value = …`). |
 | `preserveHelperSpace` | `boolean` | `false` | Reserve the hint/error row's height even with neither set, see Input. |
+| `containerStyle` | `React.CSSProperties` | - | Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell). |
 
 #### Examples
 
@@ -1081,6 +1086,9 @@ Single choice from ≤12 flat options. A hand-rolled listbox: the same in every 
 | `disabled` | `boolean` | `false` | Disabled fill and text, not-allowed cursor. |
 | `name` | `string` | - | Mirrored to a hidden input so the value can be submitted in a form. |
 | `preserveHelperSpace` | `boolean` | `false` | Reserve the hint/error row's height even with neither set, see Input. |
+| `aria-label` | `string` | - | Accessible name for the trigger. Only needed when there is no visible `label` (a compact row where the context is already clear). Takes precedence over `label` if both are set: do not pass both. |
+| `id` | `string` | - | The id of the trigger, so an external `<label htmlFor>` can point at it. Generated when omitted. |
+| `containerStyle` | `React.CSSProperties` | - | Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell). |
 
 #### Examples
 
@@ -1201,6 +1209,9 @@ Single choice from a list you search by typing: the Select for a list too long t
 | `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | The built-in texts (placeholder, loading, no results, the × and the chevron). The real Sereno product always renders pt-BR, `'en'` exists for an English-speaking docs/demo audience. |
 | `labels` | `Partial<AutocompleteLabels>` | - | Change any one of those texts: `placeholder`, `clear`, `open`, `close`, `loading`, `empty`, `results(count)`. |
 | `preserveHelperSpace` | `boolean` | `false` | Reserve the hint/error row's height even with neither set, see Input. |
+| `aria-label` | `string` | - | Accessible name for the text box. Only needed when there is no visible `label`. Takes precedence over `label` if both are set: do not pass both. |
+| `id` | `string` | - | The id of the text box, so an external `<label htmlFor>` can point at it. Generated when omitted. |
+| `containerStyle` | `React.CSSProperties` | - | Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell). |
 
 #### Examples
 
@@ -1495,6 +1506,8 @@ Instant-apply toggle for settings rows. Never inside a form that has a "Save" bu
 | `disabled` | `boolean` | `false` | Dims the row, not-allowed cursor, drops out of the tab order. |
 | `size` | `'sm' \| 'md'` | `'md'` | Track size: `sm` for dense settings lists. Matches `Checkbox` / `Radio`. |
 | `onChange` | `(e: { target: { checked: boolean } }) => void` | - | Fired on toggle (click, or Space / Enter when focused). |
+| `aria-label` | `string` | - | Accessible name for the `role="switch"` element. Defaults to `label`; only pass it for a label-less switch (an icon-only row). |
+| `style` | `React.CSSProperties` | - | Merged onto the root element, after the component's own styles. |
 
 #### Examples
 
@@ -1715,6 +1728,8 @@ A single date, no time, no slots; that’s `DateTimePicker`. A text-field-styled
 | `clearLabel` | `string` | `locale-dependent` | aria-label for the clear (×) button that appears once a value is set. |
 | `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | The real Sereno product always renders pt-BR, `'en'` exists for an English-speaking docs/demo audience, not for the product itself. |
 | `preserveHelperSpace` | `boolean` | `false` | Reserve the hint/error row's height even with neither set, see Input. |
+| `id` | `string` | - | The id of the trigger button, so an external `<label htmlFor>` can point at it. Generated when omitted. |
+| `containerStyle` | `React.CSSProperties` | - | Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell). |
 
 #### Examples
 
@@ -1785,6 +1800,8 @@ A period: a start and an end date, no time. A text-field-styled trigger opens th
 | `clearLabel` | `string` | `locale-dependent` | aria-label for the clear (×) button that appears once a value is set. |
 | `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | The real Sereno product always renders pt-BR, `'en'` exists for an English-speaking docs/demo audience, not for the product itself. |
 | `preserveHelperSpace` | `boolean` | `false` | Reserve the hint/error row's height even with neither set, see Input. |
+| `id` | `string` | - | The id of the trigger button, so an external `<label htmlFor>` can point at it. Generated when omitted. |
+| `containerStyle` | `React.CSSProperties` | - | Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell). |
 
 #### Examples
 
@@ -1927,6 +1944,8 @@ Pick one file (click, keyboard or drag-and-drop) with a local preview. No upload
 | `prompt` | `string` | - | Text inside the empty drop area. |
 | `label / hint / error / required / disabled` | `-` | - | Same label contract as Input. The `aria-invalid` / `aria-describedby` wiring is on the drop zone (and on Replace once a file is chosen), since the file input itself is hidden. A single rejected file counts as an error; the "skipped N" note of `multiple` does not. With a `label`, the drop zone is named by it followed by the prompt ("Document Drag a file here, or click to choose"), since the label cannot reach the hidden input. `required` draws the asterisk only: the zone is a button, which cannot carry `aria-required`. |
 | `preserveHelperSpace` | `boolean` | `false` | Reserve the hint/error row's height even with neither set, see Input. |
+| `id` | `string` | - | The id of the file input, so an external `<label htmlFor>` can point at it. Generated when omitted. |
+| `containerStyle` | `React.CSSProperties` | - | Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell). |
 
 #### Examples
 
@@ -2002,6 +2021,8 @@ Profile-photo picker: an avatar disc with a pencil button, a library / camera / 
 | `allowCamera` | `boolean` | `true` | Whether to allow taking a photo via camera (omit "Take a photo" option and camera modal). Useful for logos. |
 | `label / hint / error / required / disabled` | `-` | - | Same label contract as Input. The `aria-invalid` / `aria-describedby` wiring is on the pencil button, since the file input itself is hidden. A rejected pick (type, size, unreadable) counts as an error. `required` draws the asterisk only: the pencil is a button, which cannot carry `aria-required`. |
 | `preserveHelperSpace` | `boolean` | `false` | Reserve the hint/error row's height even with neither set, see Input. |
+| `id` | `string` | - | The id of the file input, so an external `<label htmlFor>` can point at it. Generated when omitted. |
+| `containerStyle` | `React.CSSProperties` | - | Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell). |
 
 #### Examples
 
@@ -2059,6 +2080,7 @@ Don't:
 | `clearLabel` | `string` | `'Clear search'` | aria-label for the × button. |
 | `placeholder` | `string` | `'Search…'` |  |
 | `label / hint / error / size / disabled / preserveHelperSpace` | `-` | - | Passed through to `Input`. |
+| `containerStyle` | `React.CSSProperties` | - | Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell). |
 
 #### Examples
 
@@ -2620,6 +2642,7 @@ Transient confirmation of a completed action. `<Toast>` is the card; `<ToastProv
 | `<ToastProvider> duration` | `number` | `4000` | Default auto-dismiss in ms. Per-call `duration: 0` makes one stick. |
 | `useToast() → toast` | `(msg, opts?) => string & { success, error, warning, info, neutral }` | - | Fire a toast; returns its id. `toast.success("Saved")`, `toast("Link copied")`. |
 | `useToast() → dismiss` | `(id?: string) => void` | - | `dismiss(id)` removes one; `dismiss()` clears them all. |
+| `progress` | `{ ms: number; paused?: boolean }` | - | The auto-dismiss countdown bar along the bottom edge: `ms` is the full duration, `paused` freezes it. `ToastProvider` wires this, you rarely set it by hand. |
 
 #### Examples
 

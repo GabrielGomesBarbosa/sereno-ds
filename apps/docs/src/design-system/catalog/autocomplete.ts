@@ -26,6 +26,9 @@ export const autocompleteMeta: ComponentMeta = {
     R('locale', "'pt-BR' | 'en'", "The built-in texts (placeholder, loading, no results, the × and the chevron). The real Sereno product always renders pt-BR, `'en'` exists for an English-speaking docs/demo audience.", "'pt-BR'"),
     R('labels', 'Partial<AutocompleteLabels>', 'Change any one of those texts: `placeholder`, `clear`, `open`, `close`, `loading`, `empty`, `results(count)`.'),
     R('preserveHelperSpace', 'boolean', "Reserve the hint/error row's height even with neither set, see Input.", 'false'),
+    R('aria-label', 'string', 'Accessible name for the text box. Only needed when there is no visible `label`. Takes precedence over `label` if both are set: do not pass both.'),
+    R('id', 'string', 'The id of the text box, so an external `<label htmlFor>` can point at it. Generated when omitted.'),
+    R('containerStyle', 'React.CSSProperties', 'Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell).'),
   ],
   code: `<Autocomplete
   label="City"
