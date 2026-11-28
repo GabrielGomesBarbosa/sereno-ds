@@ -403,7 +403,6 @@ export interface DateTimePickerProps extends Omit<React_2.HTMLAttributes<HTMLDiv
     selectedDate?: number;
     // (undocumented)
     selectedTime?: string;
-    timeLabel?: string;
     times?: (string | TimeSlot)[];
     unavailable?: number[];
     year?: number;

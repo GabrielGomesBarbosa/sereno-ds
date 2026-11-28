@@ -111,8 +111,6 @@ export interface DateTimePickerProps extends Omit<React.HTMLAttributes<HTMLDivEl
   dayDots?: CalendarDayDots;
   /** What a screen reader says for a dot with no `label` of its own, after the day number. Defaults to the `locale`-appropriate text ("com marcador" / "marked"). */
   dayDotLabel?: string;
-  /** Defaults to the `locale`-appropriate label ("Horários disponíveis" / "Available times"). */
-  timeLabel?: string;
   /**
    * The real Sereno product always renders pt-BR - this only exists so the
    * docs showcase can demo an English-speaking consumer without forking the
@@ -146,7 +144,6 @@ export const DateTimePicker = React.forwardRef<HTMLDivElement, DateTimePickerPro
     renderDay,
     dayDots,
     dayDotLabel,
-    timeLabel,
     locale = 'pt-BR',
     style,
     ...rest
@@ -154,7 +151,7 @@ export const DateTimePicker = React.forwardRef<HTMLDivElement, DateTimePickerPro
   ref,
 ) {
   const copy = TEXT[locale];
-  const label = timeLabel ?? copy.timeLabel;
+  const label = copy.timeLabel;
   // If any slot in the list tracks capacity, plain slots grow the same
   // two-line layout with a generic "available" filler instead of leaving a
   // shorter, blank-looking card next to its neighbors (SS-64 follow-up).
