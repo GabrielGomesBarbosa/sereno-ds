@@ -18,6 +18,7 @@ export const toastMeta: ComponentMeta = {
     R('<ToastProvider> duration', 'number', 'Default auto-dismiss in ms. Per-call `duration: 0` makes one stick.', '4000'),
     R('useToast() → toast', "(msg, opts?) => string & { success, error, warning, info, neutral }", 'Fire a toast; returns its id. `toast.success("Saved")`, `toast("Link copied")`.'),
     R('useToast() → dismiss', '(id?: string) => void', '`dismiss(id)` removes one; `dismiss()` clears them all.'),
+    R('progress', '{ ms: number; paused?: boolean }', 'The auto-dismiss countdown bar along the bottom edge: `ms` is the full duration, `paused` freezes it. `ToastProvider` wires this, you rarely set it by hand.'),
   ],
   code: `const { toast } = useToast();
 toast.success('Booking confirmed', {

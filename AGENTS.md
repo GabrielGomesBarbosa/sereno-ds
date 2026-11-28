@@ -34,6 +34,16 @@ of the sidebar). A demo helper used by more than one component goes in
 `demos/_shared.tsx`; the `R` row helper and `SEMANTIC_TONES` for the catalogue are in
 `catalog/_shared.ts`.
 
+**The prop tables cannot drift from the types (#137).** `npm run check:props-docs` (CI, in
+the first job) reads the exported `*Props` types of `@sereno-ds/ui` with the TypeScript
+compiler API and fails when a prop a component declares has no row in its catalogue file, or
+a row documents a prop the component no longer has (a rename is both). A row may name several
+props (`label / hint / error / required`) or a sub-component's (`SidebarNav.Item · value`), which
+are documented under the parent. A prop that should not have a row (a `children`, a prop only
+the parent sets) goes in `scripts/props-docs-allowlist.json` **with its reason**, and an entry
+that excuses nothing any more fails too. It checks that each prop is *there*: the type, default
+and description columns are still written, and reviewed, by hand.
+
 **Where the work is tracked.** On GitHub: issues in this repository plus the
 [Sereno DS project](https://github.com/users/GabrielGomesBarbosa/projects/5) (see
 [Board flow](#board-flow-required)). Everything before that lived in Jira (project
@@ -549,6 +559,7 @@ jest-axe, jsdom: `npm test`) and **pixel tests** (Playwright in a pinned Docker 
 ```bash
 npm run lint && npm run typecheck && npm test && npm run build   # turbo, all workspaces
 npm run check:dashes            # no em dash in any tracked file (SS-330)
+npm run check:props-docs        # every prop of a component has a row in its catalogue file, and no row is stale (#137)
 npm run test:visual             # pixel tests, when the change touches how something looks (needs Docker)
 ```
 

@@ -13,6 +13,8 @@ export const switchMeta: ComponentMeta = {
     R('disabled', 'boolean', 'Dims the row, not-allowed cursor, drops out of the tab order.', 'false'),
     R('size', "'sm' | 'md'", 'Track size: `sm` for dense settings lists. Matches `Checkbox` / `Radio`.', "'md'"),
     R('onChange', '(e: { target: { checked: boolean } }) => void', 'Fired on toggle (click, or Space / Enter when focused).'),
+    R('aria-label', 'string', 'Accessible name for the `role="switch"` element. Defaults to `label`; only pass it for a label-less switch (an icon-only row).'),
+    R('style', 'React.CSSProperties', 'Merged onto the root element, after the component\'s own styles.'),
   ],
   code: `<Switch
   label="Aceitar agendamentos online"

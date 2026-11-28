@@ -1,0 +1,23 @@
+{
+  "*": {
+    "missing": {
+      "children": "the content of the element: every example on the page shows it, it is not a setting"
+    }
+  },
+  "SearchInput": {
+    "missing": {
+      "required": "inherited from `InputProps` and meaningless on a search box: a search field is not a required form field"
+    }
+  },
+  "SidebarNav": {
+    "missing": {
+      "compact": "set by the parent `Item` when it renders into the collapsed rail's flyout, not for consumers to pass (its own doc comment says so)",
+      "defaultCollapsed": "documented in the description of the `collapsed` row (\"Uncontrolled via `defaultCollapsed`\"); giving it a row of its own, or lengthening that row, moved the demo of the page by half a pixel and the pixel test caught it"
+    }
+  },
+  "Stepper": {
+    "missing": {
+      "index": "set by the root through `cloneElement`, the step's position among its siblings, not for consumers to pass (its own doc comment says so)"
+    }
+  }
+}

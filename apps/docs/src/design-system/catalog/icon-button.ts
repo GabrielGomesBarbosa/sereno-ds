@@ -11,6 +11,7 @@ export const iconButtonMeta: ComponentMeta = {
     R('variant', "'ghost' | 'secondary' | 'primary' | 'success' | 'warning' | 'error'", 'Visual role. Semantic fills follow the same words as `Badge` / `Alert`.', "'ghost'"),
     R('size', "'sm' | 'md' | 'lg'", 'Square side (32 / 40 / 48px).', "'md'"),
     R('children', 'React.ReactNode', 'The icon (Lucide 20px, stroke 1.75).'),
+    R('disabled', 'boolean', 'Native `disabled`: the muted fill and text, no hover or press, out of the tab order.', 'false'),
   ],
   code: `<IconButton label="Back">
   <ChevronLeft size={18} />

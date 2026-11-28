@@ -30,6 +30,9 @@ jobs:
 
       - run: npm ci
 
+      # The prop tables of the docs against the real `*Props` types (#137): a prop with no row, or a row for a prop that is gone.
+      - run: npm run check:props-docs
+
       # Turbo resolves the order (build the packages before typecheck / build apps).
       - run: npm run lint
       - run: npm run typecheck

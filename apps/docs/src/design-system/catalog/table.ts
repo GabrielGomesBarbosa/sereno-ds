@@ -18,6 +18,8 @@ export const tableMeta: ComponentMeta = {
     R('Table.HeaderCell · srOnly', 'boolean', 'Visually-hide the header label (e.g. an actions column): still read by assistive tech.'),
     R('Table.Cell / Table.HeaderCell · align', "'left' | 'center' | 'right'", 'Text alignment. Right for numbers.', "'left'"),
     R('Table.Cell · wrap', 'boolean', 'Let this cell wrap. Cells are `nowrap` by default so `minWidth` can do its job, opt one column back in for long free text.', 'false'),
+    R('regionLabel', 'string', 'Accessible name for the scrollable region. Defaults to `caption`; set it when the region needs a name other than the caption.', 'caption'),
+    R('Table.Cell / Table.HeaderCell · width', 'number | string', 'Width of the cell; a number is pixels. Set it on the header cell to size the whole column.'),
   ],
   code: `<Table caption="Clients" density="compact" stickyHeader>
   <Table.Head>
