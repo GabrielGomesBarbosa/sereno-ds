@@ -62,19 +62,10 @@ export const drawerMeta: ComponentMeta = {
     {
       id: 'sizes',
       title: 'Sizes',
-      description: '`size` is the panel width: `sm` (320), `md` (400), `lg` (480). It never exceeds the screen; `width` takes an explicit pixel value instead.',
-      code: `<Drawer size="lg" open={open} onClose={close}>
+      description: '`size` is the panel width: `sm` (320), `md` (400), `lg` (480), `xl` (640), `xxl` (800). It never exceeds the screen, and on a phone every size is the same bottom sheet; `width` takes an explicit pixel value instead. The wide ones are for a table or a report you read beside the page.',
+      code: `<Drawer size="xl" open={open} onClose={close}>
   <Drawer.Header title="Report"><Drawer.Close /></Drawer.Header>
   <Drawer.Body>{/* wide content */}</Drawer.Body>
-</Drawer>`,
-    },
-    {
-      id: 'wide',
-      title: 'Wide',
-      description: '`xl` (640) and `xxl` (800) are for a table or a report you read beside the page. On a screen narrower than the panel it takes the whole width, and on a phone it is the usual bottom sheet.',
-      code: `<Drawer size="xxl" modal={false} open={open} onClose={close}>
-  <Drawer.Header title="Weekly report"><Drawer.Close /></Drawer.Header>
-  <Drawer.Body>{/* a wide table */}</Drawer.Body>
 </Drawer>`,
     },
     {
