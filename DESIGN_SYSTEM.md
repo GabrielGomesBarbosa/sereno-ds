@@ -13,7 +13,7 @@ Shared by `Badge`, `Alert` and `Toast`: the same five words everywhere: `success
 - **Core**: Actions, status pills and identity. (Typography, Button, IconButton, Badge, StatusDot, Card, ActionCard, StatCard, Divider, Avatar, Brand, Menu, Table)
 - **Forms**: Fields, selects, toggles and the calendar. (Input, Textarea, Select, Autocomplete, Checkbox, Radio, Switch, DateTimePicker, DatePicker, DateRangePicker, CalendarLegend, FileUpload, AvatarUpload, SearchInput)
 - **Navigation**: Headers, tabs and progress. (TopBar, Tabs, BottomNav, SidebarNav, Stepper, Pagination)
-- **Feedback**: Notices, confirmations and loading. (Alert, Toast, Dialog, Skeleton, EmptyState)
+- **Feedback**: Notices, confirmations and loading. (Alert, Toast, Dialog, Drawer, Skeleton, EmptyState)
 
 ## Core
 
@@ -2817,6 +2817,109 @@ Don't:
 - A `Dialog` for information that would fit in an in-page `Alert`.
 - A tall form with no `dividers`: the header scrolls away with it.
 - `dismissible={false}` as a default: most dialogs should let a scrim click out.
+
+### Drawer
+
+A panel that slides in from the side, a **compound component** built like `Dialog`. Portalled to `<body>` and fixed to the viewport. **Modal** by default (a scrim, the page scroll locked, focus kept inside); with `modal={false}` the page behind it stays visible and usable, for a panel you change a setting in while you look at the page. On a phone it becomes a bottom sheet. Needs the `sereno-fade-in` keyframes and the `.sereno-drawer*` rules of `styles.css` on the host.
+
+#### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `boolean` | `true` | Controls visibility. |
+| `onClose` | `() => void` | - | Called on scrim click (modal), on Escape, and by `Drawer.Close`. |
+| `side` | `'right' \| 'left'` | `'right'` | The edge it slides in from on a screen wider than a phone. On a phone (560px and under) it is a bottom sheet whichever side it was asked for. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Panel width: 320 / 400 / 480 px. Never wider than the screen. |
+| `modal` | `boolean` | `true` | When `false`: no scrim, no page scroll lock, no focus trap, the page behind stays clickable and scrollable, and Escape closes it only while the focus is inside it. |
+| `dismissible` | `boolean` | `true` | When false, a scrim click and Escape no longer close it, only `Drawer.Close`, a footer action, or open={false}. |
+| `dividers` | `boolean` | `false` | Hairline rules between header / body / footer; the body scrolls on its own. |
+| `width` | `number` | - | Explicit pixel width: overrides size. |
+| `Drawer.Header · title / description` | `string` | - | Both optional. The title names the panel for assistive technology. Put `Drawer.Close` here too, if you want one. |
+| `Drawer.Body` | `React.ReactNode` | - | The scrolling content area. It takes the height that is left, so the footer stays at the bottom. |
+| `Drawer.Footer` | `React.ReactNode` | - | Action buttons, right-aligned. |
+| `Drawer.Footer · fill` | `boolean` | `false` | The buttons share the row and grow to fill it, instead of hugging the right edge. Same as `Dialog.Footer`. |
+| `Drawer.Close` | `-` | - | A ✕ button that calls the root’s `onClose`. Nothing renders one unless you add it. |
+
+#### Examples
+
+**Modal (default)**: Slides in from the right over a scrim, with the page scroll locked and the focus kept inside. A scrim click, `Escape` and `Drawer.Close` all close it. On a phone the same drawer is a bottom sheet with a grabber.
+
+```tsx
+<Drawer open={open} onClose={() => setOpen(false)}>
+  <Drawer.Header title="Booking details" description="Marina Alves, Tuesday 14:30"><Drawer.Close /></Drawer.Header>
+  <Drawer.Body>{/* the details */}</Drawer.Body>
+  <Drawer.Footer>
+    <Button variant="ghost" onClick={() => setOpen(false)}>Close</Button>
+    <Button>Reschedule</Button>
+  </Drawer.Footer>
+</Drawer>
+```
+
+**Beside the page (not modal)**: `modal={false}` keeps the page usable: no scrim, no scroll lock, no focus trap, and a click on the page does not close it. Use it for settings you change while you look at the page. `Escape` closes it only while the focus is inside it, and the drawer sits over the edge of the page: it does not move the page’s content aside.
+
+```tsx
+<Drawer modal={false} open={open} onClose={() => setOpen(false)}>
+  <Drawer.Header title="Customize"><Drawer.Close /></Drawer.Header>
+  <Drawer.Body>{/* controls that change the page behind */}</Drawer.Body>
+</Drawer>
+```
+
+**Left side**: `side="left"` slides in from the left, for navigation or a list you pick from. `size="sm"` is a 320 px panel.
+
+```tsx
+<Drawer side="left" size="sm" open={open} onClose={() => setOpen(false)}>
+  <Drawer.Header title="Clients"><Drawer.Close /></Drawer.Header>
+  <Drawer.Body>{/* a list */}</Drawer.Body>
+</Drawer>
+```
+
+**Sizes**: `size` is the panel width: `sm` (320), `md` (400), `lg` (480). It never exceeds the screen; `width` takes an explicit pixel value instead.
+
+```tsx
+<Drawer size="lg" open={open} onClose={close}>
+  <Drawer.Header title="Report"><Drawer.Close /></Drawer.Header>
+  <Drawer.Body>{/* wide content */}</Drawer.Body>
+</Drawer>
+```
+
+**Long content**: Set `dividers` for a hairline rule under the header and above the footer. The body scrolls on its own between them, so the title and the actions stay in view.
+
+```tsx
+<Drawer dividers open={open} onClose={close}>
+  <Drawer.Header title="Terms of service"><Drawer.Close /></Drawer.Header>
+  <Drawer.Body>{/* long, scrolling content */}</Drawer.Body>
+  <Drawer.Footer>{footer}</Drawer.Footer>
+</Drawer>
+```
+
+**Form and popups inside**: Inputs, a `Select` and a `DatePicker` sit inside a `Drawer.Body` like in a `Dialog`. A popup opened inside is drawn over the drawer, and `Escape` closes the popup first and the drawer on the next press.
+
+```tsx
+<Drawer open={open} onClose={close}>
+  <Drawer.Header title="New booking"><Drawer.Close /></Drawer.Header>
+  <Drawer.Body>
+    <Input label="Client" />
+    <Select label="Service" options={services} />
+    <DatePicker label="Date" />
+  </Drawer.Body>
+  <Drawer.Footer>{footer}</Drawer.Footer>
+</Drawer>
+```
+
+#### Guidelines
+
+Do:
+- A short title that names what the panel is for.
+- `modal={false}` when the person needs to see the page while they change something in the panel.
+- `modal` (the default) when the panel asks for a decision or holds a task to finish: details, a form, a filter list.
+- `dividers` whenever the body can scroll.
+- A visible way out: a `Drawer.Close` or a footer button, as well as Escape.
+
+Don't:
+- A `Drawer` for a short confirmation: a `Dialog` is the right size for that.
+- A modal drawer for something the person wants to compare with the page behind it: it hides the page.
+- Content that must always be on screen: a drawer is for what you open and close.
+- `dismissible={false}` as a default.
 
 ### Skeleton
 

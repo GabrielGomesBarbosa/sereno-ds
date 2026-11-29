@@ -14,6 +14,7 @@ attr data-preview
 attr data-preview-end
 attr data-range-edge
 attr data-selected
+attr data-side
 attr data-size
 attr data-sortable
 attr data-state
@@ -30,6 +31,10 @@ class sereno-choice
 class sereno-dialog-close
 class sereno-dialog-footer
 class sereno-dismiss
+class sereno-drawer
+class sereno-drawer-close
+class sereno-drawer-grabber
+class sereno-drawer-scrim
 class sereno-dtp-days
 class sereno-dtp-dot
 class sereno-dtp-grid

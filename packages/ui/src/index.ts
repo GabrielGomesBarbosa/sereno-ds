@@ -77,6 +77,7 @@ export {
   type ToastPosition,
 } from './feedback/ToastProvider';
 export { Dialog, type DialogProps, type DialogHeaderProps, type DialogBodyProps, type DialogFooterProps } from './feedback/Dialog';
+export { Drawer, type DrawerProps, type DrawerHeaderProps, type DrawerBodyProps, type DrawerFooterProps } from './feedback/Drawer';
 export { Skeleton, type SkeletonProps } from './feedback/Skeleton';
 export { EmptyState, type EmptyStateProps } from './feedback/EmptyState';
 

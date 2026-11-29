@@ -38,7 +38,7 @@ const MAX_PRESS_PER_EXAMPLE = 3;
 const PRESSABLE = 'button:not([aria-haspopup]):not([aria-expanded]), [role=button]:not([aria-haspopup]):not([aria-expanded])';
 
 /** Pages whose demos are buttons that open something (a dialog, a toast) with no `aria-haspopup` to say so. */
-const OPENS_ON_ANY_BUTTON = new Set(['dialog', 'toast']);
+const OPENS_ON_ANY_BUTTON = new Set(['dialog', 'drawer', 'toast']);
 
 /**
  * The docs scroll inside a panel, and a scroll offset with a fractional part moves every element by a
@@ -375,9 +375,9 @@ for (const meta of COMPONENTS) {
         const overlays = await newOverlayBoxes(page, before);
         const shown = frame(previewBox, overlays);
         // A dialog is alone on a plain background, near the demo or not: what is behind it is the rest of the page,
-        // which changes with every example added. (Only the Dialog page: the calendar popup of a date picker has
+        // which changes with every example added. (Only the Dialog and Drawer pages: the calendar popup of a date picker has
         // role=dialog too, and a toast of the docs lives inside its demo; both are photographed with it.)
-        const dialogPage = meta.slug === 'dialog';
+        const dialogPage = meta.slug === 'dialog' || meta.slug === 'drawer';
         const alone = shown.far || dialogPage;
         if (alone) await hidePageBehind(page);
         let box = shown.box;

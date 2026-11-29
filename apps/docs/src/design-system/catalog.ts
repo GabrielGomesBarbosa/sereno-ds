@@ -39,6 +39,7 @@ import { paginationMeta } from './catalog/pagination';
 import { alertMeta } from './catalog/alert';
 import { toastMeta } from './catalog/toast';
 import { dialogMeta } from './catalog/dialog';
+import { drawerMeta } from './catalog/drawer';
 import { skeletonMeta } from './catalog/skeleton';
 import { emptyStateMeta } from './catalog/empty-state';
 
@@ -127,6 +128,7 @@ export const COMPONENTS: ComponentMeta[] = [
   alertMeta,
   toastMeta,
   dialogMeta,
+  drawerMeta,
   skeletonMeta,
   emptyStateMeta,
 ];
