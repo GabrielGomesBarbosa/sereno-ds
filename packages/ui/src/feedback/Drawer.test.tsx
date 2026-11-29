@@ -56,8 +56,10 @@ describe('Drawer', () => {
     panel = screen.getByRole('dialog');
     expect(panel).toHaveAttribute('data-side', 'left');
     expect(panel.style.getPropertyValue('--sd-w')).toBe('320px');
-    rerender(<Drawer open size="lg"><Drawer.Body>x</Drawer.Body></Drawer>);
-    expect(screen.getByRole('dialog').style.getPropertyValue('--sd-w')).toBe('480px');
+    for (const [size, px] of [['lg', '480px'], ['xl', '640px'], ['xxl', '800px']] as const) {
+      rerender(<Drawer open size={size}><Drawer.Body>x</Drawer.Body></Drawer>);
+      expect(screen.getByRole('dialog').style.getPropertyValue('--sd-w'), size).toBe(px);
+    }
     rerender(<Drawer open size="lg" width={520}><Drawer.Body>x</Drawer.Body></Drawer>);
     expect(screen.getByRole('dialog').style.getPropertyValue('--sd-w'), 'an explicit width overrides the size').toBe('520px');
   });

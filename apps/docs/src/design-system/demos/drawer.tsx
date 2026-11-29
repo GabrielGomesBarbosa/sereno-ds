@@ -106,6 +106,26 @@ function DrawerSizes() {
   );
 }
 
+const WIDE = ['xl', 'xxl'] as const;
+
+function DrawerWide() {
+  const [size, setSize] = React.useState<(typeof WIDE)[number] | null>(null);
+  return (
+    <div style={row}>
+      {WIDE.map((s) => (
+        <Button key={s} variant="secondary" onClick={() => setSize(s)}>
+          {s}
+        </Button>
+      ))}
+      <Drawer open={size !== null} size={size ?? 'xl'} onClose={() => setSize(null)}>
+        <Drawer.Header title={`size="${size ?? 'xl'}"`} description="The wide panels are 640 and 800 px, for a table or a report you read beside the page. On a narrower screen they take all of it.">
+          <Drawer.Close />
+        </Drawer.Header>
+      </Drawer>
+    </div>
+  );
+}
+
 function DrawerDividers() {
   const [open, setOpen] = React.useState(false);
   return (
@@ -175,6 +195,7 @@ export const drawerDemos: Record<string, React.FC> = {
   'non-modal': DrawerNonModal,
   left: DrawerLeft,
   sizes: DrawerSizes,
+  wide: DrawerWide,
   dividers: DrawerDividers,
   form: DrawerForm,
 };

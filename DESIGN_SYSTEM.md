@@ -2314,13 +2314,16 @@ Desktop primary navigation: a **compound component**, the counterpart to `Bottom
 | `collapsible` | `boolean` | `true` | Show the round collapse toggle on the sidebar’s right edge. |
 | `header` | `React.ReactNode` | - | Brand / logo slot at the top. |
 | `footer` | `React.ReactNode` | - | Slot pinned to the bottom (user card, plan nudge). Hidden while collapsed. |
-| `labels` | `{ expand?, collapse? }` | - | Text for the collapse toggle. |
-| `disabled` | `boolean` | `false` | Disables every `Item` / `SubItem` at once, a gated area, an account that isn’t active yet. An item can opt back in with its own `disabled={false}`. The collapse toggle, `header` and `footer` stay live: they aren’t destinations. |
+| `searchable` | `boolean` | `false` | A search field above the list that filters it, on its own row between the header and the list (not a child pinned inside the scroll area, which let the list show through and made it tremble). Matches an item’s `label` and `keywords`; a `Section` whose label matches shows all its items; a branch whose `SubItem`s match opens. `/` and Ctrl or Cmd+K focus it, Esc clears it, Enter opens the best match, and picking anything clears it. Hidden while collapsed. |
+| `labels` | `{ expand?, collapse?, search?, clearSearch?, noResults?, results? }` | - | The words the nav says: the collapse toggle, and for `searchable` the placeholder and name of the field (`search`), its clear button, what the list says when nothing matches (`noResults`, `{query}` is the text typed) and the count a screen reader hears (`results`, `{count}`). |
+| `disabled` | `boolean` | `false` | Disables every `Item` / `SubItem` at once, a gated area, an account that isn’t active yet. An item can opt back in with its own `disabled={false}`. The collapse toggle, `header`, the search and `footer` stay live: they aren’t destinations. |
 | `SidebarNav.Section · label` | `string` | - | Small uppercase heading above the block. Omit for an unlabelled group: the divider still shows. |
 | `SidebarNav.Item · value / label / icon / count` | `string / string / ReactNode / number` | - | This destination’s identity, label, leading icon, and a trailing count chip. |
 | `SidebarNav.Item · href` | `string` | - | Renders this leaf through `linkComponent` instead of a `<button>`. Ignored while `disabled`. |
+| `SidebarNav.Item · keywords` | `string[]` | - | Extra words `searchable` matches besides the label: a slug, a synonym, an old name. |
 | `SidebarNav.Item · disabled` | `boolean` | `inherits root` | Not selectable. Inherits the root’s `disabled` when unset; an explicit `false` opts back in. `aria-disabled` + out of the Tab order, never a link, a parent doesn’t toggle or open its flyout. Can still be the current page (`aria-current`), just muted. |
 | `SidebarNav.SubItem · value / label / count` | `string / string / number` | - | A second-level destination, nested inside an `Item`. |
+| `SidebarNav.SubItem · keywords` | `string[]` | - | Extra words `searchable` matches besides the label. |
 | `SidebarNav.SubItem · disabled` | `boolean` | `inherits parent` | Not selectable. Inherits from its parent `Item`; an explicit value wins. |
 
 #### Examples
@@ -2829,7 +2832,7 @@ A panel that slides in from the side, a **compound component** built like `Dialo
 | `open` | `boolean` | `true` | Controls visibility. |
 | `onClose` | `() => void` | - | Called on scrim click (modal), on Escape, and by `Drawer.Close`. |
 | `side` | `'right' \| 'left'` | `'right'` | The edge it slides in from on a screen wider than a phone. On a phone (560px and under) it is a bottom sheet whichever side it was asked for. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Panel width: 320 / 400 / 480 px. Never wider than the screen. |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| 'xxl'` | `'md'` | Panel width: 320 / 400 / 480 / 640 / 800 px. Never wider than the screen. |
 | `modal` | `boolean` | `true` | When `false`: no scrim, no page scroll lock, no focus trap, the page behind stays clickable and scrollable, and Escape closes it only while the focus is inside it. |
 | `dismissible` | `boolean` | `true` | When false, a scrim click and Escape no longer close it, only `Drawer.Close`, a footer action, or open={false}. |
 | `dividers` | `boolean` | `false` | Hairline rules between header / body / footer; the body scrolls on its own. |
@@ -2879,6 +2882,15 @@ A panel that slides in from the side, a **compound component** built like `Dialo
 <Drawer size="lg" open={open} onClose={close}>
   <Drawer.Header title="Report"><Drawer.Close /></Drawer.Header>
   <Drawer.Body>{/* wide content */}</Drawer.Body>
+</Drawer>
+```
+
+**Wide**: `xl` (640) and `xxl` (800) are for a table or a report you read beside the page. On a screen narrower than the panel it takes the whole width, and on a phone it is the usual bottom sheet.
+
+```tsx
+<Drawer size="xxl" modal={false} open={open} onClose={close}>
+  <Drawer.Header title="Weekly report"><Drawer.Close /></Drawer.Header>
+  <Drawer.Body>{/* a wide table */}</Drawer.Body>
 </Drawer>
 ```
 

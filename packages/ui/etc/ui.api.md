@@ -503,7 +503,7 @@ export interface DrawerProps extends React_2.HTMLAttributes<HTMLDivElement> {
     // (undocumented)
     open?: boolean;
     side?: 'right' | 'left';
-    size?: 'sm' | 'md' | 'lg';
+    size?: 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
     width?: number;
 }
 

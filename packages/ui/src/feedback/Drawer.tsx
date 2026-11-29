@@ -38,8 +38,8 @@ export interface DrawerProps extends React.HTMLAttributes<HTMLDivElement> {
   onClose?: () => void;
   /** The edge it slides in from on a screen wider than a phone. On a phone it is always a bottom sheet. */
   side?: 'right' | 'left';
-  /** Panel width: 320 / 400 / 480 px, never wider than the screen. */
-  size?: 'sm' | 'md' | 'lg';
+  /** Panel width: 320 / 400 / 480 / 640 / 800 px, never wider than the screen. */
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
   /**
    * `true` (default): a scrim, the page scroll locked, focus kept inside. `false`: none of those, the page behind stays usable, and Escape
    * only closes it while the focus is inside it.
@@ -58,7 +58,7 @@ export type DrawerHeaderProps = DialogHeaderProps;
 export type DrawerBodyProps = DialogBodyProps;
 export type DrawerFooterProps = DialogFooterProps;
 
-const SIZE_W = { sm: 320, md: 400, lg: 480 } as const;
+const SIZE_W = { sm: 320, md: 400, lg: 480, xl: 640, xxl: 800 } as const;
 
 /** A part of the panel, with the error of a part rendered outside a `Drawer` worded for the Drawer. */
 function part<P extends object>(name: string, Part: React.ComponentType<P>) {

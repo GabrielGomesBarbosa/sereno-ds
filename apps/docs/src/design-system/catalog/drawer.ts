@@ -11,7 +11,7 @@ export const drawerMeta: ComponentMeta = {
     R('open', 'boolean', 'Controls visibility.', 'true'),
     R('onClose', '() => void', 'Called on scrim click (modal), on Escape, and by `Drawer.Close`.'),
     R('side', "'right' | 'left'", 'The edge it slides in from on a screen wider than a phone. On a phone (560px and under) it is a bottom sheet whichever side it was asked for.', "'right'"),
-    R('size', "'sm' | 'md' | 'lg'", 'Panel width: 320 / 400 / 480 px. Never wider than the screen.', "'md'"),
+    R('size', "'sm' | 'md' | 'lg' | 'xl' | 'xxl'", 'Panel width: 320 / 400 / 480 / 640 / 800 px. Never wider than the screen.', "'md'"),
     R('modal', 'boolean', 'When `false`: no scrim, no page scroll lock, no focus trap, the page behind stays clickable and scrollable, and Escape closes it only while the focus is inside it.', 'true'),
     R('dismissible', 'boolean', 'When false, a scrim click and Escape no longer close it, only `Drawer.Close`, a footer action, or open={false}.', 'true'),
     R('dividers', 'boolean', 'Hairline rules between header / body / footer; the body scrolls on its own.', 'false'),
@@ -66,6 +66,15 @@ export const drawerMeta: ComponentMeta = {
       code: `<Drawer size="lg" open={open} onClose={close}>
   <Drawer.Header title="Report"><Drawer.Close /></Drawer.Header>
   <Drawer.Body>{/* wide content */}</Drawer.Body>
+</Drawer>`,
+    },
+    {
+      id: 'wide',
+      title: 'Wide',
+      description: '`xl` (640) and `xxl` (800) are for a table or a report you read beside the page. On a screen narrower than the panel it takes the whole width, and on a phone it is the usual bottom sheet.',
+      code: `<Drawer size="xxl" modal={false} open={open} onClose={close}>
+  <Drawer.Header title="Weekly report"><Drawer.Close /></Drawer.Header>
+  <Drawer.Body>{/* a wide table */}</Drawer.Body>
 </Drawer>`,
     },
     {
