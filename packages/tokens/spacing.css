@@ -1,13 +1,18 @@
 :root{
---space-0:0px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:20px;
---space-6:24px;--space-7:32px;--space-8:40px;--space-9:48px;--space-10:64px;--space-11:80px;--space-12:96px;
+/* The density multiplier (#195): 1 is the Sereno look, below 1 is denser, above 1 is roomier. It scales the space scale, the gutters, the
+   stacks, the control heights and the two bars; not the text sizes, the icons, the tap target floor, the container widths or the
+   breakpoints. Documented range 0.9 to 1.1. It is read where the tokens are declared, so set `--scaling` on `:root` (a wrapper would
+   not reach tokens already computed). */
+--scaling:1;
+--space-0:0px;--space-1:calc(4px * var(--scaling));--space-2:calc(8px * var(--scaling));--space-3:calc(12px * var(--scaling));--space-4:calc(16px * var(--scaling));--space-5:calc(20px * var(--scaling));
+--space-6:calc(24px * var(--scaling));--space-7:calc(32px * var(--scaling));--space-8:calc(40px * var(--scaling));--space-9:calc(48px * var(--scaling));--space-10:calc(64px * var(--scaling));--space-11:calc(80px * var(--scaling));--space-12:calc(96px * var(--scaling));
 
---gutter-mobile:20px;--gutter-desktop:32px;
---stack-tight:8px;--stack-default:16px;--stack-loose:24px;--stack-section:40px;
---control-height-sm:32px;--control-height-md:40px;--control-height-lg:48px;--control-height-xl:56px;
+--gutter-mobile:calc(20px * var(--scaling));--gutter-desktop:calc(32px * var(--scaling));
+--stack-tight:calc(8px * var(--scaling));--stack-default:calc(16px * var(--scaling));--stack-loose:calc(24px * var(--scaling));--stack-section:calc(40px * var(--scaling));
+--control-height-sm:calc(32px * var(--scaling));--control-height-md:calc(40px * var(--scaling));--control-height-lg:calc(48px * var(--scaling));--control-height-xl:calc(56px * var(--scaling));
 --tap-target-min:44px;
 --container-narrow:480px;--container-content:760px;--container-app:1240px;
---bottom-nav-height:64px;--topbar-height:60px;--sidebar-width:248px;
+--bottom-nav-height:calc(64px * var(--scaling));--topbar-height:calc(60px * var(--scaling));--sidebar-width:248px;
 
 /* Layout grid - no column system by design; layout is flex / CSS grid bounded by
    the container widths above. These are the canonical breakpoints (reference -
