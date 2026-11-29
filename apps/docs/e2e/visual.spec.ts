@@ -46,7 +46,7 @@ const OPENS_ON_ANY_BUTTON = new Set(['dialog', 'toast']);
  * (found while building this suite: the same image differed by 1 to 2 pixels between runs). So nothing may
  * scroll: the window is made as tall as the page, and every element keeps the position the layout gave it.
  */
-async function fitViewportToPage(page: Page) {
+async function fitViewportToPage(page: Page, room = 0) {
   const needed = await page.evaluate(() => {
     let best = document.documentElement.scrollHeight;
     document.querySelectorAll('*').forEach((e) => {
@@ -56,27 +56,49 @@ async function fitViewportToPage(page: Page) {
     return best;
   });
   const width = page.viewportSize()!.width;
-  await page.setViewportSize({ width, height: Math.min(16000, needed + 200) });
+  await page.setViewportSize({ width, height: Math.min(16000, needed + 200 + room) });
   await page.waitForTimeout(200);
 }
 
 /**
- * Puts an example on a whole pixel. Its picture must depend on the example and on nothing else, but the example
- * sits at a fractional position that is the sum of the heights of everything above it on the page: add or
- * change an example above it by half a pixel and every picture below moves by half a pixel and fails, though
- * its component did not change (found by running the suite on a PR that adds an example to the Dialog page).
- * The section is nudged by the fraction (a margin, so the layout stays honest) so that the demo starts on a
- * whole pixel, horizontally and vertically. Call it again after every reload.
+ * The browser paints the page in tiles, and in the pinned Docker image the picture of a thin icon or of the edge of a
+ * rounded corner depends, by one to a few colour levels, on where it falls in its tile: the same demo at two whole-pixel
+ * positions gives two different pictures, and the pictures repeat every `TILE_PERIOD` pixels (measured on the SidebarNav
+ * demos: the image at a top of 489 and at 743 is identical to the bit, 490 and 744 too, and so on). The tile is 256 pixels
+ * with a pixel of border on each side, so the period is 254.
+ *
+ * That is why `pin()` has to do more than put the demo on a whole pixel (#177): edit the text above a demo, a line more
+ * or a row more, and the demo moves by a whole number of pixels that is not a multiple of 254, so it falls differently in
+ * its tile and a thin icon is drawn a few levels differently; on the SidebarNav page that was one pixel over the limit
+ * (a flake on CI, and a failure after an innocent edit of the text of a docs page). A demo is now moved down, by at most 253 pixels, to
+ * where its top is a multiple of 254, so its picture depends on the demo and on nothing above it.
+ */
+const TILE_PERIOD = 254;
+
+/**
+ * Puts an example where its picture depends on the example and on nothing else. Two things above it would change that
+ * and are both cancelled with a margin on its section (so the layout stays honest):
+ *   - a fraction of a pixel: the example sits at a fractional position that is the sum of the heights of everything above
+ *     it on the page, so add or change an example above it by half a pixel and every picture below moves by half a pixel and
+ *     fails, though its component did not change (found by running the suite on a PR that adds an example to the Dialog
+ *     page). The demo is put on a whole pixel, horizontally and vertically;
+ *   - its place in the raster tiles (`TILE_PERIOD`): its top is moved down to a multiple of the tile period.
+ * Call it again after every reload.
  */
 async function pin(preview: Locator) {
-  await preview.evaluate((el) => {
+  await preview.evaluate((el, period) => {
     const section = el.closest('section') as HTMLElement;
+    const margin = (side: 'marginTop' | 'marginLeft', by: number) => {
+      if (by) section.style[side] = `${(parseFloat(section.style[side]) || 0) + by}px`;
+    };
     const r = el.getBoundingClientRect();
-    const fy = r.top - Math.round(r.top);
-    const fx = r.left - Math.round(r.left);
-    if (fy) section.style.marginTop = `${(parseFloat(section.style.marginTop) || 0) - fy}px`;
-    if (fx) section.style.marginLeft = `${(parseFloat(section.style.marginLeft) || 0) - fx}px`;
-  });
+    margin('marginTop', -(r.top - Math.round(r.top)));
+    margin('marginLeft', -(r.left - Math.round(r.left)));
+    // Where the demo is in the page, not in the window: the docs scroll inside a panel on a desktop, in the page on a phone.
+    const main = document.querySelector('main.ds-main') as HTMLElement | null;
+    const top = Math.round(el.getBoundingClientRect().top + (main ? main.scrollTop : 0) + window.scrollY);
+    margin('marginTop', (period - (top % period)) % period);
+  }, TILE_PERIOD);
 }
 
 /** What opens (a list, a menu, a dialog, a toast) is photographed in a window of this height... */
@@ -159,7 +181,7 @@ const SETTLED = `*, *::before, *::after {
   user-select: none !important;
 }`;
 
-async function openComponentPage(page: Page, category: string, slug: string) {
+async function openComponentPage(page: Page, category: string, slug: string, examples: number) {
   await page.clock.setFixedTime(FIXED_TIME);
   await page.goto(`/design-system/${category}/${slug}/`);
   await page.addStyleTag({ content: SETTLED });
@@ -167,7 +189,8 @@ async function openComponentPage(page: Page, category: string, slug: string) {
   await page.evaluate(() => document.fonts.ready);
   await page.locator('[data-example-preview]').first().waitFor();
   await page.waitForTimeout(300); // hydration of the client demos
-  await fitViewportToPage(page);
+  // `pin()` moves each example down by up to a tile period: the window has to be as tall as the page will be.
+  await fitViewportToPage(page, TILE_PERIOD * examples);
   await page.mouse.move(0, 0);
 }
 
@@ -247,10 +270,11 @@ function frame(preview: Box, overlays: Box[]): { box: Box; far: boolean } {
 
 for (const meta of COMPONENTS) {
   test(`${meta.category}/${meta.slug}`, async ({ page }, testInfo) => {
-    await openComponentPage(page, meta.category, meta.slug);
+    const examples = examplesFor(meta);
+    await openComponentPage(page, meta.category, meta.slug, examples.length);
     const withStates = testInfo.project.name === 'light';
 
-    for (const ex of examplesFor(meta)) {
+    for (const ex of examples) {
       const preview = page.locator(`section#${ex.id} [data-example-preview]`);
       await pin(preview);
       await expect.soft(preview).toHaveScreenshot(`${meta.slug}--${ex.id}.png`);
@@ -305,7 +329,7 @@ for (const meta of COMPONENTS) {
       const openCount = Math.min(await triggers.count(), MAX_OPEN_PER_EXAMPLE);
       for (let j = 0; j < openCount; j++) {
         // Every opening starts on a freshly loaded page: nothing focused, hovered or scrolled by what came before.
-        if (j === 0) await openComponentPage(page, meta.category, meta.slug);
+        if (j === 0) await openComponentPage(page, meta.category, meta.slug, examples.length);
         await pin(preview);
         await placeInWindow(page, preview);
         const before = await fixedPaths(page);
@@ -333,7 +357,7 @@ for (const meta of COMPONENTS) {
         }
         await shotAround(page, box, `${meta.slug}--${ex.id}--open-${j}.png`, 8);
         // a clean page for the next one: nothing left open, nothing scrolled
-        await openComponentPage(page, meta.category, meta.slug);
+        await openComponentPage(page, meta.category, meta.slug, examples.length);
       }
     }
   });
