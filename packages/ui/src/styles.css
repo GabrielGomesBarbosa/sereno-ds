@@ -391,8 +391,13 @@ textarea.sereno-field {
 
 /* ── Dismiss ✕ (Alert / Toast) ─────────────────────────────────────────────
    Ghost icon button on a tinted surface - tint the hover from currentColor so
-   it reads on every tone. */
-.sereno-dismiss { transition: opacity var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+   it reads on every tone. The glyph is a little quieter at rest (0.8) and full
+   on hover and focus. It is 0.8 and not lower because the glyph is a control:
+   WCAG 1.4.11 asks 3:1 and, in the light theme, the worst tone (success) is
+   3.43:1 at 0.8 against 2.43:1 at the 0.6 it had (#176). It is here, not inline,
+   so that the hover and focus rules below can win over it, and so is the
+   transparent fill, for the same reason: the hover tint never showed while it was inline. */
+.sereno-dismiss { opacity: 0.8; background: transparent; transition: opacity var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .sereno-dismiss:hover { opacity: 1; background: color-mix(in srgb, currentColor 14%, transparent); }
 .sereno-dismiss:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: 1px; }
 

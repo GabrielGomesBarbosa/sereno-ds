@@ -121,6 +121,77 @@ for (const meta of COMPONENTS) {
   });
 }
 
+/**
+ * The dismiss "x" of `Alert` and `Toast` (#176). axe does not measure icons, so nothing above sees it, but the glyph is the whole
+ * control and WCAG 2.2 SC 1.4.11 (non-text contrast) asks 3:1 for it. It was drawn at `opacity: 0.6` and measured 2.4 to 2.6:1 on the
+ * coloured tones of the light theme.
+ *
+ * A docs page shows one dismiss button each, in one tone only, so the button is copied into a box painted with each tone's own
+ * colours: what is measured is the real element with the real stylesheet (the computed opacity, the computed colours), once per
+ * tone, in the theme of the project (`axe-light`, `axe-dark`). The glyph's colour is the text colour at that opacity over the box.
+ */
+const DISMISS_MIN_CONTRAST = 3;
+const DISMISS_TONES: Record<string, Array<[tone: string, bg: string, fg: string]>> = {
+  'feedback/alert': [
+    ['info', '--status-info-bg', '--status-info-fg'],
+    ['success', '--status-success-bg', '--status-success-fg'],
+    ['warning', '--status-warning-bg', '--status-warning-fg'],
+    ['error', '--status-error-bg', '--status-error-fg'],
+  ],
+  'feedback/toast': [
+    ['neutral', '--bg-inverse', '--text-inverse'],
+    ['info', '--status-info-bg', '--status-info-fg'],
+    ['success', '--status-success-bg', '--status-success-fg'],
+    ['warning', '--status-warning-bg', '--status-warning-fg'],
+    ['error', '--status-error-bg', '--status-error-fg'],
+  ],
+};
+
+for (const [pagePath, tones] of Object.entries(DISMISS_TONES)) {
+  test(`${pagePath}: the dismiss x is at least ${DISMISS_MIN_CONTRAST}:1 on every tone (WCAG 1.4.11, axe does not measure icons)`, async ({ page }, testInfo) => {
+    await openPage(page, `/design-system/${pagePath}/`);
+    const measured = await page.evaluate((list) => {
+      const source = document.querySelector('.sereno-dismiss');
+      if (!source) throw new Error('this docs page shows no dismiss button to measure');
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+      // Any CSS colour (rgb, hex, color-mix) as sRGB 0..255.
+      const rgb = (css: string): number[] => {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = '#000';
+        ctx.fillStyle = css;
+        ctx.fillRect(0, 0, 1, 1);
+        const d = ctx.getImageData(0, 0, 1, 1).data;
+        return [d[0], d[1], d[2]];
+      };
+      const linear = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+      const luminance = ([r, g, b]: number[]) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+      return list.map(([tone, bgVar, fgVar]) => {
+        const box = document.createElement('div');
+        box.style.cssText = `position:absolute;left:0;top:0;background:var(${bgVar});color:var(${fgVar})`;
+        const button = source.cloneNode(true) as HTMLElement;
+        box.appendChild(button);
+        document.body.appendChild(box);
+        const bg = rgb(getComputedStyle(box).backgroundColor);
+        const fg = rgb(getComputedStyle(button).color);
+        const opacity = parseFloat(getComputedStyle(button).opacity);
+        box.remove();
+        const glyph = fg.map((c, i) => opacity * c + (1 - opacity) * bg[i]);
+        const [hi, lo] = [luminance(glyph), luminance(bg)].sort((a, b) => b - a);
+        return { tone, opacity, ratio: (hi + 0.05) / (lo + 0.05) };
+      });
+    }, tones);
+
+    const scheme = testInfo.project.name.replace('axe-', '');
+    const failing = measured.filter((m) => m.ratio < DISMISS_MIN_CONTRAST);
+    expect(
+      failing.map((m) => `${m.tone}: ${m.ratio.toFixed(2)}:1 at opacity ${m.opacity}`),
+      `the dismiss x of ${pagePath} in the ${scheme} theme is under ${DISMISS_MIN_CONTRAST}:1 (WCAG 1.4.11): raise the opacity of .sereno-dismiss or drop it`,
+    ).toEqual([]);
+  });
+}
+
 test('the baseline: every entry says why it is there, names a real page and is listed once', () => {
   const pages = new Set(COMPONENTS.map((m) => `${m.category}/${m.slug}`));
   const seen = new Set<string>();

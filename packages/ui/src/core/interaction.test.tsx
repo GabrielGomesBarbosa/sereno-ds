@@ -21,6 +21,8 @@ import { CalendarLegend } from '../forms/CalendarLegend';
 import { MenuOption } from '../_internal/MenuOption';
 import { Stepper } from '../navigation/Stepper';
 import { SidebarNav } from '../navigation/SidebarNav';
+import { Alert } from '../feedback/Alert';
+import { Toast } from '../feedback/Toast';
 
 afterEach(cleanup);
 
@@ -700,6 +702,28 @@ describe('the stylesheet has the rules the components rely on', () => {
     );
     const area = container.querySelector<HTMLElement>('.sereno-sidenav')!;
     expect(area.getAttribute('style')).toMatch(/padding: 0(px)? var\(--space-3\) var\(--space-2\)/);
+  });
+
+  it('the dismiss x of Alert and Toast: the resting opacity and fill are in the stylesheet (so hover and focus win), and it is not under 0.8 (#176)', () => {
+    // An inline `opacity` beats `.sereno-dismiss:hover { opacity: 1 }`, so the hover and focus rules did nothing while it was inline;
+    // and at the 0.6 it had, the glyph measured 2.4 to 2.6:1 on the coloured tones of the light theme (3:1 is needed, WCAG 1.4.11).
+    const rest = /\.sereno-dismiss \{\s*opacity: ([\d.]+);/.exec(css);
+    expect(rest, 'the resting opacity of .sereno-dismiss').not.toBeNull();
+    expect(Number(rest![1])).toBeGreaterThanOrEqual(0.8);
+    expect(css).toMatch(/\.sereno-dismiss \{\s*opacity: [\d.]+;\s*background: transparent;/);
+    expect(css).toMatch(/\.sereno-dismiss:hover \{\s*opacity: 1;\s*background: color-mix/);
+    expect(css).toMatch(/\.sereno-dismiss:focus-visible \{\s*opacity: 1;/);
+    render(
+      <>
+        <Alert title="A" onDismiss={() => {}} />
+        <Toast title="T" onClose={() => {}} />
+      </>,
+    );
+    for (const name of ['Dispensar', 'Fechar']) {
+      const button = screen.getByRole('button', { name });
+      expect(button.style.opacity, `${name}: no inline opacity`).toBe('');
+      expect(button.style.background, `${name}: no inline background`).toBe('');
+    }
   });
 
   it('Checkbox and Radio: the border colour at rest, and the hover one only on an enabled box inside the hovered row', () => {
