@@ -57,6 +57,11 @@ jobs:
         run: npm publish --dry-run --workspace=@sereno-ds/tokens
       - name: "@sereno-ds/ui: tarball contents"
         run: npm publish --dry-run --workspace=@sereno-ds/ui
+      # What a consumer pays (#185): one import of the built package bundled alone and held to a committed gzip budget
+      # (packages/ui/etc/size-budget.json), and a check that a single component is still a small share of the whole package, that is,
+      # that tree-shaking works. Rewrite the budget with `npm run size:update` when growth is on purpose.
+      - name: Size budget and tree-shaking
+        run: npm run check:size
       # The tarballs as a consumer's tooling reads them (#169): publint checks the `exports` map and that every file it names is
       # packed; attw (esm-only: both packages are ESM only) checks that the types resolve under `node16` and `bundler`. The .css
       # entry points are left out of attw on purpose: it only understands JS and types and reports them as unresolved.
