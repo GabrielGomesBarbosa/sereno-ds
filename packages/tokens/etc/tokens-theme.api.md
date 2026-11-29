@@ -5,7 +5,53 @@
 ```ts
 
 // @public
+export interface Adjustment {
+    // (undocumented)
+    from: string;
+    // (undocumented)
+    reason: string;
+    // (undocumented)
+    theme: ThemeName;
+    // (undocumented)
+    to: string;
+    // (undocumented)
+    token: string;
+}
+
+// @public
+export function checkTheme(palette: Palette, overrides?: Partial<ThemeFit>): PairResult[];
+
+// @public
+export function contrastRatio(a: string, b: string): number;
+
+// @public
 export function createPalette(seed: string): Palette;
+
+// @public
+export function fitTheme(palette: Palette): {
+    overrides: ThemeFit;
+    adjustments: Adjustment[];
+    results: PairResult[];
+};
+
+// @public
+export type Overrides = Record<string, string>;
+
+// @public
+export interface PairResult {
+    // (undocumented)
+    against: string;
+    // (undocumented)
+    min: number;
+    // (undocumented)
+    ok: boolean;
+    // (undocumented)
+    ratio: number;
+    // (undocumented)
+    theme: ThemeName;
+    // (undocumented)
+    token: string;
+}
 
 // @public
 export type Palette = Record<PaletteStep, string>;
@@ -15,6 +61,17 @@ export const PALETTE_STEPS: readonly [50, 100, 200, 300, 400, 500, 600, 700, 800
 
 // @public (undocumented)
 export type PaletteStep = (typeof PALETTE_STEPS)[number];
+
+// @public
+export interface ThemeFit {
+    // (undocumented)
+    dark: Overrides;
+    // (undocumented)
+    light: Overrides;
+}
+
+// @public
+export type ThemeName = 'light' | 'dark';
 
 // (No @packageDocumentation comment for this package)
 

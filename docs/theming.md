@@ -168,9 +168,43 @@ profile of the Sereno brand scale in OKLCH (`src/theme/reference.ts`, kept in st
 lightness curve, the same chroma shape (held inside the sRGB gamut) and the same small hue drift, with the chosen colour as the solid step, `600`.
 From the Sereno colour it **reproduces the Sereno scale exactly**, so the default does not move. A grey, a white and a black give a grey scale.
 
-What it does **not** do yet: check contrast. A pale colour makes a pale `600`, which is not a text colour. The next step of the engine fits the
-semantic pairs to WCAG AA and reports what it changed ([#199](https://github.com/GabrielGomesBarbosa/sereno-ds/issues/199)); until then a scale
-from `createPalette` is a starting point, not a guarantee. It throws a `TypeError` for something that is not a hex colour.
+What `createPalette` does **not** do is check contrast: a pale colour makes a pale `600`, which is not a text colour. That is what `fitTheme` is for.
+
+### `fitTheme`: contrast that holds, with a report of what it changed
+
+```ts
+import { createPalette, fitTheme } from '@sereno-ds/tokens/theme';
+
+const { overrides, adjustments, results } = fitTheme(createPalette('#EAB308')); // a yellow
+// overrides.light: {
+//   '--text-brand': 'var(--brand-800)', '--text-link': 'var(--brand-800)', '--border-focus': 'var(--brand-800)',
+//   '--interactive-primary-fg': '#0F1220',            // dark text on a yellow button
+//   '--interactive-primary-hover': 'var(--brand-500)', '--interactive-primary-active': 'var(--brand-400)', ... }
+// adjustments[0]: { theme: 'light', token: '--text-brand',
+//   from: 'brand-600 #EAB308, 1.62:1 at the worst', to: 'brand-800 #806100, 4.89:1 at the worst',
+//   reason: 'The brand text colour must be 4.5:1 against --bg-surface, --bg-canvas, --bg-brand-soft; the darker step 800 holds it' }
+```
+
+For each token that reads the brand scale it checks the default step against what the token is read on and, when it fails WCAG AA, points the token at the
+nearest step of the **same scale** that holds: a text colour goes darker on the light theme and lighter on the dark one; the text on the solid fill goes to
+white, to the dark of the dark theme (`#0F1220`) or to black; hover and active move the way that keeps that text readable. It **never changes the scale, the hue
+or the colour you chose**: the solid stays exactly your colour, only the tokens around it read a different step. `overrides` has only the tokens that differ from the
+default reading, so **from the Sereno colour it is empty and `adjustments` has nothing in it**. `checkTheme(palette, overrides)` measures every pair, and
+`contrastRatio(a, b)` is the WCAG ratio of two hex colours (both for a report in a page).
+
+The pairs, in both themes (the minimum is 4.5:1 for text, 3:1 for a border):
+
+| Token | Read on |
+|---|---|
+| `--text-brand` | `--bg-surface`, `--bg-canvas`, `--bg-brand-soft` |
+| `--text-link` | `--bg-surface`, `--bg-canvas` |
+| `--text-link-hover` | `--bg-surface` |
+| `--interactive-primary-fg` | `--interactive-primary`, its hover and its active step |
+| `--border-focus` (3:1) | `--bg-surface`, `--bg-canvas` |
+| `--status-info-fg` | `--status-info-bg` |
+
+A test checks this against `colors.css` itself (not against the tables of the code) for 370 colours, including white, black, a pure yellow and a pale one.
+It throws a `TypeError` for something that is not a hex colour.
 
 ## The literal colours that are not part of a theme
 
@@ -185,11 +219,10 @@ The components and `styles.css` are free of literal colours except three, each d
 
 ## What a theme must keep true
 
-The accessibility of the semantic pairs is part of the feature, not a later check (WCAG 2.2 AA): the brand text on the surface, the canvas and the
-soft brand background (4.5:1), the text on the primary fill and on its hover and active (4.5:1), the focus colour against the surface (3:1), and the
-glyph pairs of the controls that read the brand scale (3:1), in both themes. The engine guarantees them and says what it adjusted
-([#199](https://github.com/GabrielGomesBarbosa/sereno-ds/issues/199)); until then, a hand made theme has to check them itself (the axe job of this
-repository checks the docs in the default look only).
+The accessibility of the semantic pairs is part of the feature, not a later check (WCAG 2.2 AA): the pairs of the table in the engine section, in both
+themes. `fitTheme` guarantees them for a scale made by `createPalette` and says what it adjusted. A hand made theme has to check them itself: `checkTheme` and
+`contrastRatio` are exported for that. What is **not** covered: a colour that you put on top of the brand of your own, and the status colours (they are
+not part of a theme).
 
 ## How this document stays true
 

@@ -4,3 +4,6 @@
  */
 export { createPalette, PALETTE_STEPS } from './theme/palette.js';
 export type { Palette, PaletteStep } from './theme/palette.js';
+export { checkTheme, fitTheme } from './theme/fit.js';
+export type { Adjustment, Overrides, PairResult, ThemeFit, ThemeName } from './theme/fit.js';
+export { contrastRatio } from './theme/contrast.js';

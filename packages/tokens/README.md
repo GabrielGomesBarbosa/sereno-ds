@@ -66,5 +66,16 @@ import { createPalette } from '@sereno-ds/tokens/theme';
 const brand = createPalette('#0D9488'); // { 50: '#EAF4F3', ..., 600: '#0D9488', ..., 950: '#032421' }
 ```
 
-The colour is the solid step (`600`), exactly; the others follow the lightness curve and chroma shape of the Sereno brand scale. It does not
-check contrast yet: see [`docs/theming.md`](https://github.com/GabrielGomesBarbosa/sereno-ds/blob/main/docs/theming.md).
+The colour is the solid step (`600`), exactly; the others follow the lightness curve and chroma shape of the Sereno brand scale.
+
+`fitTheme(palette)` makes the theme accessible (WCAG AA) without touching the scale or your colour: it points the tokens that read the brand at the nearest step
+that holds the contrast, and says what it changed. From the Sereno colour it changes nothing.
+
+```ts
+import { createPalette, fitTheme } from '@sereno-ds/tokens/theme';
+
+const { overrides, adjustments } = fitTheme(createPalette('#EAB308'));
+// overrides.light['--text-brand'] === 'var(--brand-800)'; overrides.light['--interactive-primary-fg'] === '#0F1220'
+```
+
+See [`docs/theming.md`](https://github.com/GabrielGomesBarbosa/sereno-ds/blob/main/docs/theming.md).
