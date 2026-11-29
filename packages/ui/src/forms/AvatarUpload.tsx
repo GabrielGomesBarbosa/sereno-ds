@@ -431,7 +431,7 @@ function MenuItem({ icon, label, onClick, danger }: { icon: React.ReactNode; lab
         alignItems: 'center',
         gap: 'var(--space-2)',
         width: '100%',
-        minHeight: 40,
+        minHeight: 'var(--control-height-md)',
         padding: '0 var(--space-3)',
         border: 'none',
         borderRadius: 'var(--radius-sm)',

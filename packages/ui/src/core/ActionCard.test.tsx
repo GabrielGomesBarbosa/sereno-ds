@@ -191,7 +191,7 @@ describe('ActionCard: icon and trailing', () => {
     render(<ActionCard title="A" icon={icon} />);
     const tile = screen.getByTestId('icon').parentElement as HTMLElement;
     expect(tile).toHaveAttribute('aria-hidden', 'true');
-    expect(style(tile)).toContain('width: 40px');
+    expect(style(tile)).toContain('width: calc(40px * var(--scaling))'); // 40px at the default scaling of 1
   });
 
   it('no icon, no tile', () => {
