@@ -91,8 +91,8 @@ Each token below is what a component reads. `light` and `dark` say what it point
 | `--interactive-secondary-active` | literal #DAE0EA | literal #3C4553 |
 | `--interactive-secondary-fg` | neutral-800 | literal #E9ECF3 |
 | `--interactive-accent` | accent-500 | accent-400 |
-| `--interactive-accent-hover` | accent-600 | accent-300 |
-| `--interactive-accent-active` | accent-700 | accent-200 |
+| `--interactive-accent-hover` | accent-400 | accent-300 |
+| `--interactive-accent-active` | accent-300 | accent-200 |
 | `--interactive-accent-fg` | literal #04231F | literal #04231F |
 | `--interactive-success` | green-600 | literal #4FC189 |
 | `--interactive-success-hover` | green-700 | literal #6FD3A2 |
@@ -137,7 +137,7 @@ Each token below is what a component reads. `light` and `dark` say what it point
 ### What reads the colour scales
 
 - **`brand`**: the light theme reads the steps 50, 100, 400, 500, 600, 700, 800; the dark theme reads 200, 300, 400, 500.
-- **`accent`**: the light theme reads the steps 100, 500, 600, 700; the dark theme reads 200, 300, 400, 500.
+- **`accent`**: the light theme reads the steps 100, 300, 400, 500, 700; the dark theme reads 200, 300, 400, 500.
 - **37 semantic tokens are a literal colour in at least one theme**, not a step of a scale (the tuned greys of the canvas and the borders, the on-colour text of the fills, the overlays): a theme that keeps the neutral scale keeps them.
 
 ### What reads a step of a scale directly
@@ -217,7 +217,7 @@ const { css, variables, adjustments } = createTheme({ brand: '#0D9488', radius: 
 Every option is optional; what is left out stays the Sereno look, and `createTheme()` itself is the Sereno values, so applying it changes nothing (a test checks every value against the token files).
 `radius` (`none`, `small`, `medium`, `large`, `full`) sets `--radius-factor` to 0, 0.6, 1, 1.5, 3; `density` (`compact`, `default`, `comfortable`) sets `--scaling` to 0.9, 1, 1.1;
 `fonts` are family names for the three font variables (loading the files is the app's job; a name that is not letters, digits, spaces and hyphens throws). `brand` and `accent` go through
-the engine and the contrast fit; for the accent only the default state of the fill is guaranteed, because the Sereno accent itself does not hold 4.5:1 on hover and active with its dark text on the light theme.
+the engine and the contrast fit, and for the accent too the label on the fill holds 4.5:1 in all three states (rest, hover and pressed), in both themes: a dark label (the Sereno accent's) makes the fill go lighter on hover and press, a white one darker. (Until #214 the Sereno accent did not: its hover and press went darker under the dark label, 3.95:1 and 2.74:1 on the light theme.)
 
 `css` is for the whole page, loaded after `tokens.css`: the multipliers and fonts on `:root`, the scales on `:root, [data-theme="light"]` (where `colors.css` declares them), the light overrides on
 `:root:not([data-theme="dark"]), [data-theme="light"]` (not `:root` alone, which would also match a dark page and win over the dark values) and the dark overrides on `[data-theme="dark"]`. There is no `toCss({ selector })`

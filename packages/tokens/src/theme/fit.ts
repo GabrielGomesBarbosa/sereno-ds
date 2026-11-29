@@ -144,6 +144,69 @@ function stepsFrom(from: PaletteStep, darker: boolean): PaletteStep[] {
   return darker ? PALETTE_STEPS.filter((s) => s >= from) : [...PALETTE_STEPS].filter((s) => s <= from).reverse();
 }
 
+/** What `fitFill` needs to know about a scale and the fill that reads it. */
+export interface FillSpec {
+  /** The scale: step number to colour. */
+  palette: Record<number, string>;
+  /** The steps the scale has, ascending. */
+  steps: readonly number[];
+  /** The name of the scale, for the words of an adjustment (`brand-700`). */
+  scale: 'brand' | 'accent';
+  /** The name of the fill, for the words of an adjustment (`the primary fill`). */
+  fill: 'primary' | 'accent';
+  theme: ThemeName;
+  /** The steps `colors.css` points the rest, hover and active tokens of the fill at. */
+  defaults: { solid: number; hover: number; active: number };
+  defaultFg: string;
+  /** The foregrounds the fit may put on the solid, in the order it prefers them. */
+  foregrounds: readonly string[];
+  /** The tokens of the foreground, the hover and the active fill, for the overrides. */
+  tokens: { fg: string; hover: string; active: string };
+}
+
+/**
+ * The fit of a solid fill (a button), the same for the brand and for the accent: the fill keeps the colour the person chose and what gives is the
+ * foreground on it (the theme's own if it holds 4.5:1, then white, then the dark of the theme, then black, then whichever is best) and the way the
+ * hover and the active fill move: with a light foreground they go darker, with a dark one lighter, which is what keeps the contrast. The defaults are
+ * kept when they already fit, so the Sereno scale has nothing to override. Returns only what differs from the defaults.
+ */
+export function fitFill(spec: FillSpec): { overrides: Overrides; adjustments: Adjustment[] } {
+  const { palette, steps, scale, fill, theme, defaults, defaultFg, foregrounds, tokens } = spec;
+  const overrides: Overrides = {};
+  const adjustments: Adjustment[] = [];
+  const describe = (hex: string, step: number) => `${scale}-${step} ${hex}`;
+  const solid = palette[defaults.solid];
+  const fg = [defaultFg, ...foregrounds].find((f) => contrastRatio(f, solid) >= TEXT_MIN) ?? foregrounds.reduce((a, b) => (contrastRatio(b, solid) > contrastRatio(a, solid) ? b : a));
+  if (fg !== defaultFg) {
+    overrides[tokens.fg] = fg;
+    adjustments.push({
+      theme,
+      token: tokens.fg,
+      from: `${defaultFg}, ${fixed(contrastRatio(defaultFg, solid))}:1 on the solid`,
+      to: `${fg}, ${fixed(contrastRatio(fg, solid))}:1 on the solid`,
+      reason: `The text on the ${fill} fill must be ${TEXT_MIN}:1; ${defaultFg} did not hold it on ${solid}`,
+    });
+  }
+  // With a light foreground the hover and the active step go darker, with a dark one lighter: that is what keeps the contrast.
+  const goDarker = !isDark(fg);
+  const direction = (goDarker ? steps.filter((s) => s >= defaults.solid) : [...steps].filter((s) => s <= defaults.solid).reverse()).slice(1);
+  const holds = (s: number) => contrastRatio(fg, palette[s]) >= TEXT_MIN;
+  const monotone = goDarker ? defaults.hover > defaults.solid && defaults.active > defaults.hover : defaults.hover < defaults.solid && defaults.active < defaults.hover;
+  if (!(monotone && holds(defaults.hover) && holds(defaults.active))) {
+    const hover = direction.find(holds) ?? defaults.solid;
+    const active = direction.filter((s) => (goDarker ? s > hover : s < hover)).find(holds) ?? hover;
+    if (hover !== defaults.hover) {
+      overrides[tokens.hover] = `var(--${scale}-${hover})`;
+      adjustments.push({ theme, token: tokens.hover, from: describe(palette[defaults.hover], defaults.hover), to: describe(palette[hover], hover), reason: `With a ${goDarker ? 'light' : 'dark'} foreground on the fill, hover goes ${goDarker ? 'darker' : 'lighter'}` });
+    }
+    if (active !== defaults.active) {
+      overrides[tokens.active] = `var(--${scale}-${active})`;
+      adjustments.push({ theme, token: tokens.active, from: describe(palette[defaults.active], defaults.active), to: describe(palette[active], active), reason: `With a ${goDarker ? 'light' : 'dark'} foreground on the fill, active goes ${goDarker ? 'darker' : 'lighter'}` });
+    }
+  }
+  return { overrides, adjustments };
+}
+
 /**
  * Makes a theme accessible: finds, for each token that reads the brand scale, whether its default step passes WCAG AA against what it is read on, and,
  * when it does not, points the token at the nearest step of the same scale that does (a text colour goes darker on the light theme and lighter on the
@@ -192,37 +255,19 @@ export function fitTheme(palette: Palette): { overrides: ThemeFit; adjustments: 
     fitRole('infoFg', [['--status-info-bg', bg.infoBg]], TEXT_MIN, 'The text of the info tone');
 
     // The solid fill keeps the colour the person chose: what gives is the foreground on it, and the way hover and active move.
-    const solid = palette[step.solid];
-    const defaultFg = DEFAULT_FG[theme];
-    const fg = [defaultFg, ...FOREGROUNDS].find((f) => contrastRatio(f, solid) >= TEXT_MIN) ?? FOREGROUNDS.reduce((a, b) => (contrastRatio(b, solid) > contrastRatio(a, solid) ? b : a));
-    if (fg !== defaultFg) {
-      ov[TOKEN.fg] = fg;
-      adjustments.push({
-        theme,
-        token: TOKEN.fg,
-        from: `${defaultFg}, ${fixed(contrastRatio(defaultFg, solid))}:1 on the solid`,
-        to: `${fg}, ${fixed(contrastRatio(fg, solid))}:1 on the solid`,
-        reason: `The text on the primary fill must be ${TEXT_MIN}:1; ${defaultFg} did not hold it on ${solid}`,
-      });
-    }
-    // With a light foreground the hover and the active step go darker, with a dark one lighter: that is what keeps the contrast.
-    const goDarker = !isDark(fg);
-    const direction = stepsFrom(step.solid, goDarker).slice(1);
-    const holds = (s: PaletteStep) => contrastRatio(fg, palette[s]) >= TEXT_MIN;
-    const monotone = goDarker ? step.hover > step.solid && step.active > step.hover : step.hover < step.solid && step.active < step.hover;
-    const defaultsFit = monotone && holds(step.hover) && holds(step.active);
-    if (!defaultsFit) {
-      const hover = direction.find(holds) ?? step.solid;
-      const active = direction.filter((s) => (goDarker ? s > hover : s < hover)).find(holds) ?? hover;
-      if (hover !== step.hover) {
-        ov[TOKEN.hover] = `var(--brand-${hover})`;
-        adjustments.push({ theme, token: TOKEN.hover, from: describe(palette[step.hover], step.hover), to: describe(palette[hover], hover), reason: `With a ${goDarker ? 'light' : 'dark'} foreground on the fill, hover goes ${goDarker ? 'darker' : 'lighter'}` });
-      }
-      if (active !== step.active) {
-        ov[TOKEN.active] = `var(--brand-${active})`;
-        adjustments.push({ theme, token: TOKEN.active, from: describe(palette[step.active], step.active), to: describe(palette[active], active), reason: `With a ${goDarker ? 'light' : 'dark'} foreground on the fill, active goes ${goDarker ? 'darker' : 'lighter'}` });
-      }
-    }
+    const fill = fitFill({
+      palette,
+      steps: PALETTE_STEPS,
+      scale: 'brand',
+      fill: 'primary',
+      theme,
+      defaults: { solid: step.solid, hover: step.hover, active: step.active },
+      defaultFg: DEFAULT_FG[theme],
+      foregrounds: FOREGROUNDS,
+      tokens: { fg: TOKEN.fg, hover: TOKEN.hover, active: TOKEN.active },
+    });
+    Object.assign(ov, fill.overrides);
+    adjustments.push(...fill.adjustments);
   }
   return { overrides, adjustments, results: checkTheme(palette, overrides) };
 }
