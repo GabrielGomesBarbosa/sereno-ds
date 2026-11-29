@@ -25,7 +25,7 @@
     "check:props-docs": "tsx scripts/check-props-docs.ts",
     "check:consumer": "node scripts/consumer-smoke.mjs",
     "gen:theming": "node scripts/gen-theming.mjs",
-    "check:packages": "publint packages/ui --strict && publint packages/tokens --strict && attw --pack packages/ui --profile esm-only --exclude-entrypoints ./styles.css && attw --pack packages/tokens --profile esm-only --entrypoints ./breakpoints",
+    "check:packages": "publint packages/ui --strict && publint packages/tokens --strict && attw --pack packages/ui --profile esm-only --exclude-entrypoints ./styles.css && attw --pack packages/tokens --profile esm-only --entrypoints ./breakpoints ./theme",
     "check:size": "node scripts/check-bundle-size.mjs",
     "size:update": "node scripts/check-bundle-size.mjs --update",
     "gen:brand-images": "node scripts/generate-brand-images.mjs",

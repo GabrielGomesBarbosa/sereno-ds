@@ -149,6 +149,29 @@ A component should read the semantic layer; these read a step of the brand or ac
 
 <!-- contract:end -->
 
+## The engine: `createPalette`
+
+`@sereno-ds/tokens/theme` makes the brand scale of a theme from one colour ([#198](https://github.com/GabrielGomesBarbosa/sereno-ds/issues/198)).
+Pure TypeScript, no runtime dependency (the OKLab and OKLCH maths is in the package and tested):
+
+```ts
+import { createPalette } from '@sereno-ds/tokens/theme';
+
+const brand = createPalette('#0D9488');
+// { 50: '#EAF4F3', 100: '#D8EDEA', 200: '#B8DFDA', 300: '#8ECDC5', 400: '#61BAAF', 500: '#2BA699',
+//   600: '#0D9488', 700: '#04756C', 800: '#055851', 900: '#0A3F3A', 950: '#032421' }
+// 600 is the colour you gave, exactly
+```
+
+It does **not** use 24 hand tuned scales the way the Radix palette tool does: it builds from **our own** curve, the lightness, chroma and hue
+profile of the Sereno brand scale in OKLCH (`src/theme/reference.ts`, kept in step with `colors.css` by a test). A colour of another hue gets the same
+lightness curve, the same chroma shape (held inside the sRGB gamut) and the same small hue drift, with the chosen colour as the solid step, `600`.
+From the Sereno colour it **reproduces the Sereno scale exactly**, so the default does not move. A grey, a white and a black give a grey scale.
+
+What it does **not** do yet: check contrast. A pale colour makes a pale `600`, which is not a text colour. The next step of the engine fits the
+semantic pairs to WCAG AA and reports what it changed ([#199](https://github.com/GabrielGomesBarbosa/sereno-ds/issues/199)); until then a scale
+from `createPalette` is a starting point, not a guarantee. It throws a `TypeError` for something that is not a hex colour.
+
 ## The literal colours that are not part of a theme
 
 The components and `styles.css` are free of literal colours except three, each decided, and a test (`scripts/literal-colors.test.mjs`, in

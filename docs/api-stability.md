@@ -68,16 +68,17 @@ needs something from the app (a stylesheet import, a prop) says so under "What c
 
 ## How it is enforced
 
-Four snapshots of the public surface are committed, and CI judges a pull request by what it does to them.
+Five snapshots of the public surface are committed, and CI judges a pull request by what it does to them.
 
 | Snapshot | What it holds | Made by |
 |---|---|---|
 | `packages/ui/etc/ui.api.md` | every exported declaration of `@sereno-ds/ui`, with its props | `api-extractor`, from the built `.d.ts` |
 | `packages/ui/etc/ui.styles.txt` | the `sereno-*` classes and the `data-*` attributes of `styles.css` | `scripts/api-surface.mjs` |
 | `packages/tokens/etc/tokens.api.md` | the `./breakpoints` module | `api-extractor` |
+| `packages/tokens/etc/tokens-theme.api.md` | the `./theme` module, the theme engine (#192) | `api-extractor` |
 | `packages/tokens/etc/tokens.names.txt` | the custom property names the token CSS declares | `scripts/api-surface.mjs` |
 
-- **`npm run api:update`** regenerates all four. Run it when you change an export, a prop, a token or a class, and commit the result:
+- **`npm run api:update`** regenerates all five. Run it when you change an export, a prop, a token or a class, and commit the result:
   its diff **is** the API change, in the review.
 - **`npm run api:check`** (CI, the `public API surface` job) fails when a committed snapshot is not the one the code produces.
 - **`node scripts/api-surface.mjs changeset --base origin/main`** (CI, on a pull request) compares the snapshots with the base and fails
