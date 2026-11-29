@@ -226,6 +226,12 @@ textarea.sereno-field {
   scrollbar-width: thin;
   scrollbar-color: var(--border-default) transparent;
 }
+/* The space above the first item. It is a spacer inside the scroll area, not `padding-top` on it: padding would leave a
+   strip above a child pinned with `position: sticky; top: 0`, and the list would scroll through that strip (#175). */
+.sereno-sidenav::before {
+  content: '';
+  flex: 0 0 var(--space-2);
+}
 .sereno-sidenav::-webkit-scrollbar {
   width: 6px;
 }

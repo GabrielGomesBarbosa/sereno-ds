@@ -689,6 +689,19 @@ describe('the stylesheet has the rules the components rely on', () => {
     expect(css).toMatch(/\.sereno-sidenav-row:hover \{\s*background: var\(--sd-bg-hover, var\(--sd-bg, transparent\)\);/);
   });
 
+  it('SidebarNav scroll area: the space above the first item is a spacer that scrolls away, not padding (#175)', () => {
+    // A child pinned with `position: sticky; top: 0` sticks at the content edge of the scroll area, so any padding-top is a strip
+    // above it that the list scrolls through. The same 8px is a flex spacer instead, and the area itself has no top padding.
+    expect(css).toMatch(/\.sereno-sidenav::before \{\s*content: '';\s*flex: 0 0 var\(--space-2\);\s*\}/);
+    const { container } = render(
+      <SidebarNav value="a" collapsible={false}>
+        <SidebarNav.Item value="b" label="B" />
+      </SidebarNav>,
+    );
+    const area = container.querySelector<HTMLElement>('.sereno-sidenav')!;
+    expect(area.getAttribute('style')).toMatch(/padding: 0(px)? var\(--space-3\) var\(--space-2\)/);
+  });
+
   it('Checkbox and Radio: the border colour at rest, and the hover one only on an enabled box inside the hovered row', () => {
     expect(css).toMatch(/\.sereno-check,\s*\.sereno-radio \{\s*border-color: var\(--sd-bd, var\(--border-strong\)\);/);
     expect(css).toContain('.sereno-choice:hover .sereno-check:where(:not(:disabled))');

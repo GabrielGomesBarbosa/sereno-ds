@@ -7,8 +7,9 @@ Two layers, for two different kinds of mistake:
 | **Behavior tests** | a component that does the wrong thing: a click that does nothing, a key that does not move the focus, a state that does not change, a missing label | Vitest, Testing Library, user-event, jest-axe (in jsdom) | `npm test`, in CI |
 | **Visual regression tests** | a component that **looks** different: one pixel of colour, spacing, border, font, shadow, in any theme, at phone width, on hover, pressed, on focus, when it opens | Playwright, in a pinned Docker image | `npm run test:visual`, in CI |
 
-Two more checks run in the same Playwright command and keep **no reference images**: the `forced` project (Windows High Contrast,
-#135) and the `axe-light` / `axe-dark` projects (accessibility in the real browser, #142), described below.
+Three more checks run in the same Playwright command and keep **no reference images**: the `forced` project (Windows High Contrast,
+#135), the `axe-light` / `axe-dark` projects (accessibility in the real browser, #142) and the `layout` project (where things are
+on the docs shell, #175), described below.
 
 They do not replace each other. jsdom has no layout, no `:hover`, no `:focus-visible` and no real theme, so a
 behavior test passes while a padding changes by 2 px; and a screenshot cannot tell that a click handler is wired
@@ -91,6 +92,12 @@ examples are positional (`:nth-child`), so adding an example above an entry can 
 The baseline is empty since #156 fixed the last of the violations it started with, so axe now fails on any violation at all:
 fix it, and only if that cannot be done in the same PR open an issue and baseline the entry with its `issue` number.
 Run it with `bash scripts/visual.sh --project=axe-light --project=axe-dark` (add `-g core/button` for one page).
+
+**The `layout` project checks where things are, not how they look** (#175, `e2e/sidebar-pinned.spec.ts`). It reads positions in the
+real browser, so it has no reference images: while the docs sidebar (and the mobile drawer) is scrolled to several offsets, nothing may
+show above what it pins at the top (its search field), and at rest the field and the first item are where they always were. The first
+check fails on the old `padding-top` of the `SidebarNav` scroll area, the second guards against moving the list. Run it with
+`bash scripts/visual.sh --project=layout`.
 
 The tests live in `apps/docs/e2e/visual.spec.ts` and the settings in `apps/docs/playwright.config.ts`. The demos
 are marked with `data-example-preview` (`apps/docs/src/design-system/ExampleSection.tsx`), which is what the tests
