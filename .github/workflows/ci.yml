@@ -63,6 +63,24 @@ jobs:
       - name: Lint the packed packages (publint, attw)
         run: npm run check:packages
 
+  # The packages the way a consumer uses them (#183). `@sereno-ds/ui` declares `react >=18` as a peer and the repo's own suite runs on
+  # React 19, so the 18 was a promise nobody tested. The script packs both packages, installs the tarballs in a fresh folder with
+  # React 18 and with React 19, and checks that they export what the build does, type-check (skipLibCheck off) against the matching
+  # @types/react, pass the smoke suite (every component, axe) as installed packages, and bundle with vite; then it runs the whole unit
+  # suite of packages/ui on React 18 in an isolated copy. It needs the network (npm install). The same command runs locally.
+  consumer:
+    name: consumer (react 18 and 19)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build --workspace=@sereno-ds/tokens --workspace=@sereno-ds/ui
+      - run: npm run check:consumer
+
   # The public API surface (#170, docs/api-stability.md): four snapshots are committed in packages/*/etc (the api-extractor
   # report of each package, the token names, the sereno-* classes and data-* hooks). The job fails when a snapshot is not the one
   # the code produces (run `npm run api:update` and commit it: the diff is the API change), and, on a pull request, when a
