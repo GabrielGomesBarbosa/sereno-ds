@@ -146,6 +146,9 @@ const SHELL_PAGES: Array<[name: string, path: string]> = [
   ['theme preview', '/theme-preview/'],
   ['theme preview, teal, light', '/theme-preview/?brand=0d9488&mode=light'],
   ['theme preview, teal, dark', '/theme-preview/?brand=0d9488&mode=dark'],
+  // The playground (#203): the Sereno look, and a made theme with the preview in dark (the iframe is scanned with the page).
+  ['theme playground', '/design-system/theme/'],
+  ['theme playground, teal, dark preview', '/design-system/theme/?t=s1.0d9488..lc.Lora.DM_Sans.&mode=dark'],
 ];
 
 for (const [name, path] of SHELL_PAGES) {

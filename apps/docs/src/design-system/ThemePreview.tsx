@@ -22,7 +22,9 @@ import { parsePreviewParams } from './previewParams';
  */
 
 const STYLE_ID = 'sereno-theme-preview';
+/** The messages between the playground and this page: the playground sends `{ type: THEME_MESSAGE, search }`, this page says `{ type: READY_MESSAGE }` once it listens. */
 export const THEME_MESSAGE = 'sereno-theme';
+export const READY_MESSAGE = 'sereno-theme-ready';
 
 const col: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' };
 const row: React.CSSProperties = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-3)' };
@@ -163,6 +165,8 @@ export function ThemePreview() {
       }
     };
     window.addEventListener('message', onMessage);
+    // The host cannot know when this page is listening (the frame's `load` can come before the page is interactive): it is told, and answers with the theme.
+    if (window.parent !== window) window.parent.postMessage({ type: READY_MESSAGE }, window.location.origin);
     return () => window.removeEventListener('message', onMessage);
   }, []);
 

@@ -54,6 +54,14 @@ describe('createTheme options', () => {
     expect(() => createTheme({ density: 'tight' as never })).toThrow(/density is "tight": expected compact, default, comfortable/);
   });
 
+  it('does not take the name of something every object has for a radius or a density', () => {
+    // `'constructor' in RADII` is true, and RADII['constructor'] is a function: it used to end up in the stylesheet as --radius-factor
+    for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+      expect(() => createTheme({ radius: name as never }), name).toThrow(/radius is/);
+      expect(() => createTheme({ density: name as never }), name).toThrow(/density is/);
+    }
+  });
+
   it('refuses a font name that could break out of the stylesheet (it can come from a URL)', () => {
     for (const bad of ['Evil"; } body { display: none', 'a;b', 'x{y}', 'quote"', 'back\\slash', 'new\nline', '', ' leading', 'a'.repeat(70), 'url(x)']) {
       expect(() => createTheme({ fonts: { body: bad } }), JSON.stringify(bad)).toThrow(TypeError);
