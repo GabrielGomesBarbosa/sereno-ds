@@ -422,7 +422,9 @@ previews (test locally + on the branch).
   `fonts/README.md`): the build must never download a font, a failed download once
   failed a Railway deploy (SS-570). Never `next/font/google`, never a CDN. The
   `--font-inter` / `--font-manrope` / `--font-jetbrains-mono` vars are the
-  `@sereno-ds/ui` contract.
+  `@sereno-ds/ui` contract. The docs also load four families for the theme
+  playground (`apps/docs/src/design-system/fonts.ts` lists them; a new one needs
+  its file, its OFL licence and an entry there, and `preload: false`).
 - **Theming:** always through `next-themes`, via `@sereno-ds/ui`'s own
   `ThemeProvider` (`packages/ui/src/theme/ThemeProvider.tsx`) - it writes
   `data-theme="light|dark"` on `<html>`, the exact hook every token file

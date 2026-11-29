@@ -2,9 +2,10 @@
 
 import * as React from 'react';
 import { useSearchParams } from 'next/navigation';
-import { createTheme } from '@sereno-ds/tokens/theme';
+import { createTheme, type Theme } from '@sereno-ds/tokens/theme';
 import { Alert, Badge, Button, Card, DatePicker, Dialog, Input, Select, StatCard, Switch, Table, Tabs, ToastProvider, useToast } from '@sereno-ds/ui';
 import { CalendarCheck, Info } from 'lucide-react';
+import { localFontCss } from './fonts';
 import { parsePreviewParams } from './previewParams';
 
 /**
@@ -68,7 +69,7 @@ function Screen() {
       </section>
 
       <Alert tone="info" title="Reminders are on" icon={<Info size={18} strokeWidth={1.75} />} action={<Button size="sm" variant="secondary">Review</Button>}>
-        Clients get a message 24 hours before each session.
+        Clients get a message 24 hours before each session, from the template <code style={{ fontFamily: 'var(--font-mono)', fontSize: '0.92em' }}>reminder_24h</code>.
       </Alert>
 
       <Card padding="lg" style={col}>
@@ -167,11 +168,14 @@ export function ThemePreview() {
 
   const { options, mode } = React.useMemo(() => parsePreviewParams(search), [search]);
   const css = React.useMemo(() => {
+    let theme: Theme;
     try {
-      return createTheme(options).css;
+      theme = createTheme(options);
     } catch {
-      return createTheme().css; // not reachable with what parsePreviewParams lets through: a theme the engine refuses must not blank the page
+      theme = createTheme(); // not reachable with what parsePreviewParams lets through: a theme the engine refuses must not blank the page
     }
+    // A family the docs ship (src/design-system/fonts.ts) is reached through the variable next/font/local made for it; any other name is left as written.
+    return theme.css + localFontCss(theme.variables.root);
   }, [options]);
 
   React.useEffect(() => {

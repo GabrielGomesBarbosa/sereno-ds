@@ -14,6 +14,15 @@ const inter = localFont({ src: '../../../fonts/Inter-latin.woff2', weight: '400 
 const manrope = localFont({ src: '../../../fonts/Manrope-latin.woff2', weight: '500 800', style: 'normal', variable: '--font-manrope', display: 'swap' });
 const jetbrainsMono = localFont({ src: '../../../fonts/JetBrainsMono-latin.woff2', weight: '400 500', style: 'normal', variable: '--font-jetbrains-mono', display: 'swap' });
 
+// The fonts of the theme playground (#202, list in src/design-system/fonts.ts): `preload: false`, so no page asks for them up front. The browser
+// fetches a file only when something on the page is set in that family, which is what the theme preview does when a theme names it.
+// The range is the weights the components use (400 to 700); each file is variable and has the whole axis.
+const dmSans = localFont({ src: '../../../fonts/DMSans-latin.woff2', weight: '400 700', style: 'normal', variable: '--font-dm-sans', display: 'swap', preload: false });
+const sourceSans3 = localFont({ src: '../../../fonts/SourceSans3-latin.woff2', weight: '400 700', style: 'normal', variable: '--font-source-sans-3', display: 'swap', preload: false });
+const spaceGrotesk = localFont({ src: '../../../fonts/SpaceGrotesk-latin.woff2', weight: '400 700', style: 'normal', variable: '--font-space-grotesk', display: 'swap', preload: false });
+const lora = localFont({ src: '../../../fonts/Lora-latin.woff2', weight: '400 700', style: 'normal', variable: '--font-lora', display: 'swap', preload: false, adjustFontFallback: 'Times New Roman' });
+const PLAYGROUND_FONTS = [dmSans, sourceSans3, spaceGrotesk, lora].map((f) => f.variable).join(' ');
+
 // The number of primitives is the catalogue's, not typed by hand (it was 30 here long after it was 37).
 const COUNT = COMPONENTS.length;
 
@@ -41,7 +50,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${manrope.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${manrope.variable} ${jetbrainsMono.variable} ${PLAYGROUND_FONTS}`}>
       <body>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
