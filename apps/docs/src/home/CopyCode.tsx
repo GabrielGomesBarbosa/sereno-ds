@@ -23,8 +23,10 @@ export function CopyCode({ code, children }: { code: string; children: React.Rea
         position: 'relative',
         margin: 'var(--space-2) 0 0',
         borderRadius: 'var(--radius-md)',
-        background: 'var(--bg-inverse)',
-        color: 'var(--text-inverse)',
+        // A dark pill in both themes: the colours of its words are made for a dark background, and `--bg-inverse` turns light in the
+        // dark theme (the teal string was 1.64:1 there, #189).
+        background: 'var(--neutral-900)',
+        color: 'var(--neutral-0)',
       }}
     >
       <pre

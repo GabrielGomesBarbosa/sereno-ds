@@ -77,8 +77,9 @@ clicks each trigger, moves the cursor with the arrow key, and checks the active 
 **The `axe-light` and `axe-dark` projects are accessibility tests in the real browser** (#142, `e2e/a11y.spec.ts`). `jest-axe` runs
 in jsdom, which has no colours and no layout, so it cannot see a contrast problem; these projects run
 [axe](https://github.com/dequelabs/axe-core) on every docs page in the light and the dark theme and fail on any violation of
-WCAG 2.x A and AA (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`). They scan the demos (`[data-example-preview]`, never the
-docs shell) and what each demo's triggers open (a list, a menu, a calendar, a dialog), about a minute for the whole site. They
+WCAG 2.x A and AA (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`). They scan the demos (`[data-example-preview]`) and what each
+demo's triggers open (a list, a menu, a calendar, a dialog), **and the docs shell** around them (the header, the version chip, the
+sidebar; the home page, the overview and the Tokens page are scanned whole, with no baseline: #189), about two minutes for the whole site. They
 keep no reference images; what they keep is a **baseline**, `apps/docs/e2e/a11y-baseline.json`, the violations that already
 exist, so the job was green on day one:
 
