@@ -227,7 +227,7 @@ package version.
   a visible change (a colour, a size) is `minor` too, not `patch`.
 - **The public surface is committed and checked (#170).** A PR that changes an export, a prop,
   a token name or a `sereno-*` class / `data-*` hook runs `npm run api:update` and commits the
-  four snapshots in `packages/*/etc/`: their diff is the API change, in the review. CI (the
+  five snapshots in `packages/*/etc/`: their diff is the API change, in the review. CI (the
   `public API surface` job) fails when a snapshot is not the one the code produces, and, on a
   PR, when the surface changed and the PR has no changeset of the level it needs (a line removed
   or changed is a break, a line only added an addition; both are `minor` while we are 0.x,
