@@ -104,11 +104,11 @@ and the reviewer decides; the check only asks for the level.
 1.0 is cut when the list below is all true, and the decision is made then, not before. It is also a task list on
 [#136](https://github.com/GabrielGomesBarbosa/sereno-ds/issues/136).
 
-- [ ] This contract is written and linked from `AGENTS.md`, the root README and the `@sereno-ds/ui` README.
-- [ ] CI fails on an API change without a changeset of the right level, and on a broken tarball.
-- [ ] Forced colors and accessibility are covered for every component, with no axe baseline entry
+- [x] This contract is written and linked from `AGENTS.md`, the root README and the `@sereno-ds/ui` README.
+- [x] CI fails on an API change without a changeset of the right level, and on a broken tarball.
+- [x] Forced colors and accessibility are covered for every component, with no axe baseline entry
       ([#135](https://github.com/GabrielGomesBarbosa/sereno-ds/issues/135)).
-- [ ] The docs cannot drift from the types: props tables generated or checked
+- [x] The docs cannot drift from the types: props tables generated or checked
       ([#137](https://github.com/GabrielGomesBarbosa/sereno-ds/issues/137)).
 - [ ] No breaking change is planned for the near term: nothing listed in a component's page as "will change", no open decision on a
       public name.
