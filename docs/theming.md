@@ -206,6 +206,23 @@ The pairs, in both themes (the minimum is 4.5:1 for text, 3:1 for a border):
 A test checks this against `colors.css` itself (not against the tables of the code) for 370 colours, including white, black, a pure yellow and a pale one.
 It throws a `TypeError` for something that is not a hex colour.
 
+### `createTheme`: everything in one call
+
+```ts
+import { createTheme } from '@sereno-ds/tokens/theme';
+
+const { css, variables, adjustments } = createTheme({ brand: '#0D9488', radius: 'large', density: 'compact', fonts: { body: 'Poppins' } });
+```
+
+Every option is optional; what is left out stays the Sereno look, and `createTheme()` itself is the Sereno values, so applying it changes nothing (a test checks every value against the token files).
+`radius` (`none`, `small`, `medium`, `large`, `full`) sets `--radius-factor` to 0, 0.6, 1, 1.5, 3; `density` (`compact`, `default`, `comfortable`) sets `--scaling` to 0.9, 1, 1.1;
+`fonts` are family names for the three font variables (loading the files is the app's job; a name that is not letters, digits, spaces and hyphens throws). `brand` and `accent` go through
+the engine and the contrast fit; for the accent only the default state of the fill is guaranteed, because the Sereno accent itself does not hold 4.5:1 on hover and active with its dark text on the light theme.
+
+`css` is for the whole page, loaded after `tokens.css`: the multipliers and fonts on `:root`, the scales on `:root, [data-theme="light"]` (where `colors.css` declares them), the light overrides on
+`:root:not([data-theme="dark"]), [data-theme="light"]` (not `:root` alone, which would also match a dark page and win over the dark values) and the dark overrides on `[data-theme="dark"]`. There is no `toCss({ selector })`
+on purpose: a custom selector would silently not work, for the reason in the gotcha above.
+
 ## The literal colours that are not part of a theme
 
 The components and `styles.css` are free of literal colours except three, each decided, and a test (`scripts/literal-colors.test.mjs`, in

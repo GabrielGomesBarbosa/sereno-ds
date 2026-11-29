@@ -46,13 +46,13 @@ export default defineConfig({
   },
   projects: [
     // The pixel tests: three looks of the same pages.
-    { name: 'light', testIgnore: /forced-colors|a11y|sidebar-pinned|token-multipliers/, use: { viewport: { width: 1280, height: 900 }, colorScheme: 'light' } },
-    { name: 'dark', testIgnore: /forced-colors|a11y|sidebar-pinned|token-multipliers/, use: { viewport: { width: 1280, height: 900 }, colorScheme: 'dark' } },
-    { name: 'mobile', testIgnore: /forced-colors|a11y|sidebar-pinned|token-multipliers/, use: { viewport: { width: 375, height: 812 }, colorScheme: 'light' } },
+    { name: 'light', testIgnore: /forced-colors|a11y|sidebar-pinned|token-multipliers|theme-engine/, use: { viewport: { width: 1280, height: 900 }, colorScheme: 'light' } },
+    { name: 'dark', testIgnore: /forced-colors|a11y|sidebar-pinned|token-multipliers|theme-engine/, use: { viewport: { width: 1280, height: 900 }, colorScheme: 'dark' } },
+    { name: 'mobile', testIgnore: /forced-colors|a11y|sidebar-pinned|token-multipliers|theme-engine/, use: { viewport: { width: 375, height: 812 }, colorScheme: 'light' } },
     // Where things are, and what the tokens compute to, not how they look. #175 (e2e/sidebar-pinned.spec.ts): nothing may show above what
     // the docs sidebar pins at its top. #191 (e2e/token-multipliers.spec.ts): the radius and spacing multipliers move what the
-    // components draw. Not pixel tests either.
-    { name: 'layout', testMatch: /(sidebar-pinned|token-multipliers)\.spec\.ts/, use: { viewport: { width: 1280, height: 900 }, colorScheme: 'light' } },
+    // components draw. #200 (e2e/theme-engine.spec.ts): the CSS of createTheme() moves the components, in both themes. Not pixel tests either.
+    { name: 'layout', testMatch: /(sidebar-pinned|token-multipliers|theme-engine)\.spec\.ts/, use: { viewport: { width: 1280, height: 900 }, colorScheme: 'light' } },
     // Windows High Contrast (#135): not a pixel test, it checks that every focusable element still shows a focus
     // indicator when the browser forces system colours and drops box-shadows (e2e/forced-colors.spec.ts).
     { name: 'forced', testMatch: /forced-colors\.spec\.ts/, use: { viewport: { width: 1280, height: 900 }, colorScheme: 'light', forcedColors: 'active' } },
