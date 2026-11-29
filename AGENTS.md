@@ -539,6 +539,9 @@ jest-axe, jsdom: `npm test`) and **pixel tests** (Playwright in a pinned Docker 
   browser, on the demos and on what they open. A new WCAG 2.x A or AA violation fails the job: fix it. Only when it cannot be fixed in the same
   PR, add it to `apps/docs/e2e/a11y-baseline.json` with a `reason` (what is wrong, what the fix is) or an `issue`; and when you fix an
   entry of that file, delete it (a stale entry fails too). Never add one just to get a green run.
+- **The `layout` Playwright project** (`apps/docs/e2e/sidebar-pinned.spec.ts`, #175) checks where things sit on the docs shell, with no
+  reference images: nothing may show above what the docs sidebar pins at its top. A component whose scroll area takes a pinned
+  child must not pad the top of that area (padding is a strip above a `position: sticky; top: 0` child): use a spacer that scrolls away.
 - **Pixel tests have no visible tolerance** (`maxDiffPixels: 0`; only a rounding difference of 1 to 2 levels of
   255 in a colour channel is ignored, see `docs/testing.md`). If one fails, it is a regression until proven
   otherwise: fix the code.

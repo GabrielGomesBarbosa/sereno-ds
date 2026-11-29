@@ -2390,6 +2390,7 @@ Do:
 - Group into 2–4 labelled sections; keep each to ~6 items.
 - Keep a locked destination visible but `disabled` when hiding it would confuse (a higher plan, an inactive account), and explain why somewhere near.
 - Second level only one deep: no grandchildren.
+- To keep something above the list while it scrolls (a search field), give it `position: sticky; top: 0` and an opaque background. The scroll area has no top padding, so it sits flush and nothing shows above it.
 - On mobile it hides; `BottomNav` takes over under 900px.
 
 Don't:

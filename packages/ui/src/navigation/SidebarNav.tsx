@@ -211,7 +211,9 @@ function SidebarNavRoot({
             flex: 1,
             overflowY: 'auto',
             overflowX: 'hidden',
-            padding: 'var(--space-2) var(--space-3)',
+            // No padding on top: it would be a strip above anything pinned with `position: sticky; top: 0` that the
+            // content scrolls through (#175). The same 8px is a `::before` spacer (styles.css) that scrolls away instead.
+            padding: '0 var(--space-3) var(--space-2)',
             display: 'flex',
             flexDirection: 'column',
           })}

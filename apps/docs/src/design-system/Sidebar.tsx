@@ -113,9 +113,11 @@ export function Sidebar() {
           position: 'sticky',
           top: 0,
           zIndex: 2,
-          // Cancel the scroll area's own padding so the field sits where the first item
-          // used to and the opaque background covers items scrolling underneath it.
-          margin: 'calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) var(--space-2)',
+          // Cancel the scroll area's side padding so the opaque background spans the whole width and covers the items
+          // scrolling underneath it. There is no top offset to cancel: the scroll area has no top padding (its 8px is a
+          // spacer that scrolls away, #175), so `top: 0` is flush with the header and nothing shows above the field.
+          // No bottom margin either: the list starts right under the field, as it always has.
+          margin: '0 calc(-1 * var(--space-3))',
           padding: 'var(--space-2) var(--space-3)',
           background: 'var(--bg-surface)',
         }}
