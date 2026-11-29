@@ -86,6 +86,10 @@ Four snapshots of the public surface are committed, and CI judges a pull request
   `scripts/api-surface-lib.mjs`, with its tests.
 - **`publint` and `attw`** run on the packed tarballs (`npm run check:packages`, the `npm publish --dry-run` job): the `exports` map, and
   that the types resolve under `node16` and `bundler`.
+- **`npm run check:consumer`** (CI, the `consumer` job, [#183](https://github.com/GabrielGomesBarbosa/sereno-ds/issues/183)) installs the
+  packed tarballs in a fresh app with **React 18 and with React 19** and checks that they export what the build does, type-check against the
+  matching `@types/react`, pass the smoke suite as installed packages and bundle with vite; it also runs the whole unit suite on React 18.
+  So the `react >=18` peer range is a tested promise, and a change that only works on one major fails here.
 
 - **`npm run check:props-docs`** (CI, [#137](https://github.com/GabrielGomesBarbosa/sereno-ds/issues/137)) fails when a prop a component
   declares has no row in its page of the component reference, or a row documents a prop that is gone, so the reference lists every public

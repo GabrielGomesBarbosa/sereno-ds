@@ -23,6 +23,7 @@
     "api:update": "turbo run build --filter=@sereno-ds/ui --filter=@sereno-ds/tokens && node scripts/api-surface.mjs update",
     "api:check": "turbo run build --filter=@sereno-ds/ui --filter=@sereno-ds/tokens && node scripts/api-surface.mjs check",
     "check:props-docs": "tsx scripts/check-props-docs.ts",
+    "check:consumer": "node scripts/consumer-smoke.mjs",
     "check:packages": "publint packages/ui --strict && publint packages/tokens --strict && attw --pack packages/ui --profile esm-only --exclude-entrypoints ./styles.css && attw --pack packages/tokens --profile esm-only --entrypoints ./breakpoints",
     "gen:brand-images": "node scripts/generate-brand-images.mjs",
     "gen:component-docs": "tsx scripts/generate-design-system-docs.ts",

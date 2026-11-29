@@ -166,6 +166,25 @@ that is a bug in the test, not a reason to refresh them.
 Add it to the docs catalog and write its demo as you always do (see `AGENTS.md`). The tests find it, and `npm run test:visual:update` creates its images. Review them: a demo that
 looks wrong should be fixed before its picture becomes the reference.
 
+### The packages as a consumer uses them (React 18 and 19)
+
+`@sereno-ds/ui` declares `react >=18` and `react-dom >=18` as peers. The suites above run on React 19, so on their own they say
+nothing about 18 (#183). `npm run check:consumer` (needs `npm run build` first and the network) is the check: it packs the two
+packages, installs the tarballs in a fresh folder with React 18 and again with React 19, and for each:
+
+1. the installed package exports exactly the names the build does (no file of the tarball lost) and the entry points resolve;
+2. `tsc --noEmit` on a file that uses the components, with `skipLibCheck: false` and the `@types/react` of that major, so a
+   declaration that only compiles on one of them fails;
+3. the smoke suite of the package (every component rendered, plus axe) runs against the **installed** package;
+4. `vite build` of a tiny app that imports the package, the two stylesheets and the tokens.
+
+Then, once, the whole unit suite of `packages/ui` runs on React 18 in an isolated copy with a real install (an alias to a second
+copy of React does not work: the two are mixed and React fails with "an element from an older version"). Shown to fail, each with a
+throwaway change: a tarball that loses files (4 checks fail), a React 19 only hook in a component (the 18 smoke suite and the unit
+suite fail, the 19 passes) and a React 19 only type in a prop (the 18 type-check fails). `--react 18` limits it to one major,
+`--skip-unit` leaves the unit suite out, `--keep` leaves the folder to look at; about 35 seconds. It is the `consumer` job of
+`ci.yml`. Its pure parts have tests in `scripts/consumer-lib.test.mjs` (`npm run test:scripts`).
+
 ### How the pixels are kept stable
 
 A visual test that fails at random is worse than none, so the suite is built to be deterministic, and each of these
