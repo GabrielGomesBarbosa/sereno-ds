@@ -22,9 +22,10 @@ export function generateScale(seed: string, reference: Reference): Record<number
   const { steps, seedStep, L: refL, k, dH } = reference;
   const j = steps.indexOf(seedStep);
   const last = steps.length - 1;
-  // Where the lightest and the darkest steps go: the reference's, or, for a seed outside that range, just past the seed.
+  // Where the lightest and the darkest steps go: the reference's, or, for a seed outside that range, just past the seed. A seed as light as the
+  // reference's own keeps the reference's dark end (halving its lightness would move it for a reference whose dark end is not that far down).
   const top = Math.max(refL[0], base.L + (1 - base.L) * 0.5);
-  const bottom = Math.min(refL[last], base.L * 0.5);
+  const bottom = base.L >= refL[j] - 1e-3 ? refL[last] : Math.min(refL[last], base.L * 0.5);
   const grey = base.C < ACHROMATIC;
 
   const out: Record<number, string> = {};

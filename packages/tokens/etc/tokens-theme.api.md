@@ -28,6 +28,19 @@ export function contrastRatio(a: string, b: string): number;
 export function createPalette(seed: string): Palette;
 
 // @public
+export function createTheme(options?: ThemeOptions): Theme;
+
+// @public
+export const DENSITIES: {
+    readonly compact: 0.9;
+    readonly default: 1;
+    readonly comfortable: 1.1;
+};
+
+// @public (undocumented)
+export type Density = keyof typeof DENSITIES;
+
+// @public
 export function fitTheme(palette: Palette): {
     overrides: ThemeFit;
     adjustments: Adjustment[];
@@ -63,6 +76,33 @@ export const PALETTE_STEPS: readonly [50, 100, 200, 300, 400, 500, 600, 700, 800
 export type PaletteStep = (typeof PALETTE_STEPS)[number];
 
 // @public
+export const RADII: {
+    readonly none: 0;
+    readonly small: 0.6;
+    readonly medium: 1;
+    readonly large: 1.5;
+    readonly full: 3;
+};
+
+// @public (undocumented)
+export type Radius = keyof typeof RADII;
+
+// @public (undocumented)
+export const SERENO_ACCENT = "#0FA695";
+
+// @public
+export const SERENO_BRAND = "#4A55B4";
+
+// @public (undocumented)
+export interface Theme {
+    adjustments: Adjustment[];
+    css: string;
+    results: PairResult[];
+    // (undocumented)
+    variables: ThemeVariables;
+}
+
+// @public
 export interface ThemeFit {
     // (undocumented)
     dark: Overrides;
@@ -72,6 +112,31 @@ export interface ThemeFit {
 
 // @public
 export type ThemeName = 'light' | 'dark';
+
+// @public
+export interface ThemeOptions {
+    accent?: string;
+    brand?: string;
+    // (undocumented)
+    density?: Density;
+    fonts?: {
+        display?: string;
+        body?: string;
+        mono?: string;
+    };
+    // (undocumented)
+    radius?: Radius;
+}
+
+// @public
+export interface ThemeVariables {
+    // (undocumented)
+    dark: Overrides;
+    // (undocumented)
+    light: Overrides;
+    // (undocumented)
+    root: Record<string, string>;
+}
 
 // (No @packageDocumentation comment for this package)
 
