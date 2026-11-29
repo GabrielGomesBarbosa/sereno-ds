@@ -225,6 +225,8 @@ textarea.sereno-field {
 .sereno-sidenav {
   scrollbar-width: thin;
   scrollbar-color: var(--border-default) transparent;
+  /* The list scrolls in its own box: reaching its end must not hand the scroll to whatever is behind it, or the page moves under the finger. */
+  overscroll-behavior: contain;
 }
 /* The space above the first item. It is a spacer inside the scroll area, not `padding-top` on it: padding would leave a
    strip above a child pinned with `position: sticky; top: 0`, and the list would scroll through that strip (#175). */
@@ -232,6 +234,8 @@ textarea.sereno-field {
   content: '';
   flex: 0 0 var(--space-2);
 }
+/* Under a `toolbar` the list starts right at the toolbar's bottom padding: the spacer would add a second gap. */
+.sereno-sidenav[data-below-toolbar]::before { display: none; }
 .sereno-sidenav::-webkit-scrollbar {
   width: 6px;
 }

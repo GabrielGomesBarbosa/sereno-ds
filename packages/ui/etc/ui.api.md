@@ -713,6 +713,7 @@ export interface SidebarNavItemProps {
     disabled?: boolean;
     href?: string;
     icon?: React_2.ReactNode;
+    keywords?: string[];
     // (undocumented)
     label: string;
     // (undocumented)
@@ -730,16 +731,20 @@ export interface SidebarNavProps extends Omit<React_2.HTMLAttributes<HTMLElement
     disabled?: boolean;
     footer?: React_2.ReactNode;
     header?: React_2.ReactNode;
-    // (undocumented)
     labels?: {
         expand?: string;
         collapse?: string;
+        search?: string;
+        clearSearch?: string;
+        noResults?: string;
+        results?: string;
     };
     linkComponent?: React_2.ElementType;
     // (undocumented)
     onChange?: (value: string) => void;
     // (undocumented)
     onCollapsedChange?: (collapsed: boolean) => void;
+    searchable?: boolean;
     // (undocumented)
     value?: string;
 }
@@ -757,6 +762,7 @@ export interface SidebarNavSubItemProps {
     // (undocumented)
     count?: number;
     disabled?: boolean;
+    keywords?: string[];
     // (undocumented)
     label: string;
     // (undocumented)

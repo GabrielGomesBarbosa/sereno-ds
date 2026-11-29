@@ -15,9 +15,14 @@ export interface SidebarNavContextValue {
   closeFlyoutNow: () => void;
   showTip: (label: string, rect: DOMRect) => void;
   hideTip: () => void;
+  /** What the built-in search is filtering by (trimmed). Empty when it is off, empty, or the rail is collapsed: nothing is filtered. */
+  query: string;
 }
 
 export const SidebarNavContext = React.createContext<SidebarNavContextValue | null>(null);
+
+/** `true` inside a `Section` whose label matches the search: its items all show. */
+export const SectionMatchedContext = React.createContext(false);
 
 /** An `Item`'s effective `disabled`, handed to its `SubItem`s so they inherit from their parent (which itself inherited the root's). */
 export const ParentDisabledContext = React.createContext<boolean | undefined>(undefined);

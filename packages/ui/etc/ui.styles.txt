@@ -1,4 +1,5 @@
 attr data-active
+attr data-below-toolbar
 attr data-clickable
 attr data-collapsed
 attr data-current

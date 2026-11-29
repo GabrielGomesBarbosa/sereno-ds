@@ -18,16 +18,18 @@ export const sidebarNavMeta: ComponentMeta = {
     R('collapsible', 'boolean', 'Show the round collapse toggle on the sidebar’s right edge.', 'true'),
     R('header', 'React.ReactNode', 'Brand / logo slot at the top.'),
     R('footer', 'React.ReactNode', 'Slot pinned to the bottom (user card, plan nudge). Hidden while collapsed.'),
-    R('labels', '{ expand?, collapse? }', 'Text for the collapse toggle.'),
+    R('searchable', 'boolean', 'A search field above the list that filters it, on its own row between the header and the list (not a child pinned inside the scroll area, which let the list show through and made it tremble). Matches an item’s `label` and `keywords`; a `Section` whose label matches shows all its items; a branch whose `SubItem`s match opens. `/` and Ctrl or Cmd+K focus it, Esc clears it, Enter opens the best match, and picking anything clears it. Hidden while collapsed.', 'false'),
+    R('labels', '{ expand?, collapse?, search?, clearSearch?, noResults?, results? }', 'The words the nav says: the collapse toggle, and for `searchable` the placeholder and name of the field (`search`), its clear button, what the list says when nothing matches (`noResults`, `{query}` is the text typed) and the count a screen reader hears (`results`, `{count}`).'),
     R(
       'disabled',
       'boolean',
-      'Disables every `Item` / `SubItem` at once, a gated area, an account that isn’t active yet. An item can opt back in with its own `disabled={false}`. The collapse toggle, `header` and `footer` stay live: they aren’t destinations.',
+      'Disables every `Item` / `SubItem` at once, a gated area, an account that isn’t active yet. An item can opt back in with its own `disabled={false}`. The collapse toggle, `header`, the search and `footer` stay live: they aren’t destinations.',
       'false',
     ),
     R('SidebarNav.Section · label', 'string', 'Small uppercase heading above the block. Omit for an unlabelled group: the divider still shows.'),
     R('SidebarNav.Item · value / label / icon / count', 'string / string / ReactNode / number', 'This destination’s identity, label, leading icon, and a trailing count chip.'),
     R('SidebarNav.Item · href', 'string', 'Renders this leaf through `linkComponent` instead of a `<button>`. Ignored while `disabled`.'),
+    R('SidebarNav.Item · keywords', 'string[]', 'Extra words `searchable` matches besides the label: a slug, a synonym, an old name.'),
     R(
       'SidebarNav.Item · disabled',
       'boolean',
@@ -35,6 +37,7 @@ export const sidebarNavMeta: ComponentMeta = {
       'inherits root',
     ),
     R('SidebarNav.SubItem · value / label / count', 'string / string / number', 'A second-level destination, nested inside an `Item`.'),
+    R('SidebarNav.SubItem · keywords', 'string[]', 'Extra words `searchable` matches besides the label.'),
     R('SidebarNav.SubItem · disabled', 'boolean', 'Not selectable. Inherits from its parent `Item`; an explicit value wins.', 'inherits parent'),
   ],
   code: `<SidebarNav value={view} onChange={setView} header={<Wordmark />} footer={<UserCard />}>
