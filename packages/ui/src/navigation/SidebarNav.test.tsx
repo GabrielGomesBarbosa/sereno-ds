@@ -276,6 +276,185 @@ describe('SidebarNav', () => {
     });
   });
 
+  describe('searchable', () => {
+    function Searchable({ collapsed, onChange, labels, disabled }: { collapsed?: boolean; onChange?: (v: string) => void; labels?: React.ComponentProps<typeof SidebarNav>['labels']; disabled?: boolean }) {
+      return (
+        <SidebarNav value="agenda" onChange={onChange} collapsed={collapsed} collapsible={false} searchable labels={labels} disabled={disabled} header={<span>Brand</span>}>
+          <SidebarNav.Section>
+            <SidebarNav.Item value="agenda" label="Agenda" />
+            <SidebarNav.Item value="clients" label="Clients" keywords={['patients', 'people']} />
+          </SidebarNav.Section>
+          <SidebarNav.Section label="Forms">
+            <SidebarNav.Item value="date" label="DatePicker" />
+            <SidebarNav.Item value="datetime" label="DateTimePicker" />
+            <SidebarNav.Item value="finance" label="Finance">
+              <SidebarNav.SubItem value="finance:incoming" label="Incoming" />
+              <SidebarNav.SubItem value="finance:payouts" label="Payouts" keywords={['transfers']} />
+            </SidebarNav.Item>
+          </SidebarNav.Section>
+        </SidebarNav>
+      );
+    }
+    const field = () => screen.getByRole('searchbox', { name: 'Search' });
+    const type = (text: string) => fireEvent.change(field(), { target: { value: text } });
+    const rows = (container: HTMLElement) => Array.from(container.querySelectorAll<HTMLElement>('[data-nav-value]')).map((e) => e.dataset.navValue);
+
+    it('is off by default: no field, no row', () => {
+      const { container } = render(<Basic value="agenda" />);
+      expect(container.querySelector('[data-sidenav-search]')).toBeNull();
+      expect(screen.queryByRole('textbox')).toBeNull();
+    });
+
+    it('is its own row between the header and the list, never inside the scroll area', () => {
+      const { container } = render(<Searchable />);
+      const scroller = container.querySelector('.sereno-sidenav') as HTMLElement;
+      const row = container.querySelector('[data-sidenav-search]') as HTMLElement;
+      expect(row).toContainElement(field());
+      expect(scroller.contains(row), 'a field pinned inside the scroll area is what let the list show through and made it tremble').toBe(false);
+      const kids = Array.from((container.querySelector('nav') as HTMLElement).children);
+      expect(kids.indexOf(row)).toBeGreaterThan(kids.findIndex((r) => r.textContent === 'Brand'));
+      expect(kids.indexOf(row) + 1).toBe(kids.indexOf(scroller));
+      expect(scroller).toHaveAttribute('data-below-toolbar');
+    });
+
+    it('filters by label, ignoring case, spaces and punctuation, and says how many match', () => {
+      const { container } = render(<Searchable />);
+      type('date time');
+      expect(rows(container)).toEqual(['datetime']);
+      expect(screen.getByRole('status')).toHaveTextContent('1 result');
+      type('DATE');
+      expect(rows(container)).toEqual(['date', 'datetime']);
+      expect(screen.getByRole('status')).toHaveTextContent('2 results');
+    });
+
+    it('matches the keywords too, and shows nothing it should not', () => {
+      const { container } = render(<Searchable />);
+      type('patients');
+      expect(rows(container)).toEqual(['clients']);
+    });
+
+    it('hides a section whose items all miss, and a section whose label matches shows every item', () => {
+      const { container } = render(<Searchable />);
+      type('agenda');
+      expect(rows(container)).toEqual(['agenda']);
+      expect(screen.queryByText('Forms')).toBeNull();
+      type('forms');
+      expect(rows(container)).toEqual(['date', 'datetime', 'finance']);
+      expect(screen.getByText('Forms')).toBeInTheDocument();
+    });
+
+    it('opens a branch whose SubItems match, and shows only those; a parent that matches shows them all', () => {
+      const { container } = render(<Searchable />);
+      type('transfers');
+      expect(rows(container)).toEqual(['finance', 'finance:payouts']);
+      type('finance');
+      expect(rows(container)).toEqual(['finance']); // the parent matched by itself: the accordion keeps its own state
+      fireEvent.click(container.querySelector('[data-nav-value="finance"]') as HTMLElement);
+      expect(rows(container)).toEqual(['finance', 'finance:incoming', 'finance:payouts']);
+    });
+
+    it('says so when nothing matches, in the words it was given', () => {
+      render(<Searchable labels={{ noResults: 'Nothing called “{query}”.' }} />);
+      type('zzz');
+      expect(screen.getByRole('status')).toHaveTextContent('Nothing called “zzz”.');
+    });
+
+    it('takes its words from labels: the placeholder, the accessible name, the clear button and the count', () => {
+      render(<Searchable labels={{ search: 'Buscar', clearSearch: 'Limpar', results: '{count} achados' }} />);
+      const input = screen.getByRole('searchbox', { name: 'Buscar' });
+      expect(input).toHaveAttribute('placeholder', 'Buscar');
+      fireEvent.change(input, { target: { value: 'agenda' } });
+      expect(screen.getByRole('button', { name: 'Limpar' })).toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent('1 achados');
+    });
+
+    it('Enter opens the best match: an exact or prefix hit beats a plain contains, and between equals the shorter label ("date" is DatePicker)', () => {
+      const onChange = vi.fn();
+      render(<Searchable onChange={onChange} />);
+      type('date');
+      fireEvent.keyDown(field(), { key: 'Enter' });
+      expect(onChange).toHaveBeenCalledWith('date');
+      onChange.mockClear();
+      type('ing'); // "Incoming" has it inside; "Finance" does not; nothing starts with it
+      fireEvent.keyDown(field(), { key: 'Enter' });
+      expect(onChange).toHaveBeenCalledWith('finance:incoming');
+    });
+
+    it('Enter with no match does nothing, and picking anything clears the search', () => {
+      const onChange = vi.fn();
+      const { container } = render(<Searchable onChange={onChange} />);
+      type('zzz');
+      fireEvent.keyDown(field(), { key: 'Enter' });
+      expect(onChange).not.toHaveBeenCalled();
+      type('clients');
+      fireEvent.click(container.querySelector('[data-nav-value="clients"]') as HTMLElement);
+      expect(onChange).toHaveBeenCalledWith('clients');
+      expect(field()).toHaveValue('');
+      expect(rows(container)).toContain('agenda');
+    });
+
+    it('never offers a disabled item to Enter', () => {
+      const onChange = vi.fn();
+      render(<Searchable onChange={onChange} disabled />);
+      type('agenda');
+      fireEvent.keyDown(field(), { key: 'Enter' });
+      expect(onChange).not.toHaveBeenCalled();
+      expect(field(), 'the field is not a destination: it stays live').not.toBeDisabled();
+    });
+
+    it('Escape clears it', () => {
+      const { container } = render(<Searchable />);
+      type('agenda');
+      fireEvent.keyDown(field(), { key: 'Escape' });
+      expect(field()).toHaveValue('');
+      expect(rows(container)).toHaveLength(5); // the finance branch is closed again
+    });
+
+    it('is hidden while collapsed, like the footer, and the list shows in full then', () => {
+      const { container, rerender } = render(<Searchable />);
+      type('agenda');
+      rerender(<Searchable collapsed />);
+      expect(container.querySelector('[data-sidenav-search]')).toBeNull();
+      expect(rows(container)).toHaveLength(5);
+      expect(container.querySelector('.sereno-sidenav')).not.toHaveAttribute('data-below-toolbar');
+    });
+
+    it('"/" and Ctrl or Cmd+K focus the field, but "/" typed into another field stays a character', () => {
+      render(
+        <>
+          <input aria-label="Other" />
+          <Searchable />
+        </>,
+      );
+      // jsdom has no layout: say the field is on screen, as the shortcut asks of the nav that answers
+      Object.defineProperty(field(), 'getClientRects', { value: () => [{}] });
+      fireEvent.keyDown(document.body, { key: '/' });
+      expect(document.activeElement).toBe(field());
+      (document.activeElement as HTMLElement).blur();
+      fireEvent.keyDown(document.body, { key: 'k', ctrlKey: true });
+      expect(document.activeElement).toBe(field());
+      (document.activeElement as HTMLElement).blur();
+      const other = screen.getByRole('textbox', { name: 'Other' });
+      other.focus();
+      fireEvent.keyDown(other, { key: '/' });
+      expect(document.activeElement).toBe(other);
+    });
+
+    it('a modal that does not contain the field owns the keyboard', () => {
+      render(
+        <>
+          <div aria-modal="true" role="dialog">
+            <button>Inside</button>
+          </div>
+          <Searchable />
+        </>,
+      );
+      Object.defineProperty(field(), 'getClientRects', { value: () => [{}] });
+      fireEvent.keyDown(document.body, { key: '/' });
+      expect(document.activeElement).not.toBe(field());
+    });
+  });
+
   describe('label tooltip', () => {
     // jsdom has no layout - fake the ellipsis by giving the label span a
     // scrollWidth wider than its clientWidth (what a truncated one reports).

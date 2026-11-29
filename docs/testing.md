@@ -97,11 +97,13 @@ non-text contrast), because axe does not measure icons (#176). It copies the rea
 reads the computed opacity and colours, so it fails if the opacity of `.sereno-dismiss` is lowered again; it runs in both themes.
 Run it with `bash scripts/visual.sh --project=axe-light --project=axe-dark` (add `-g core/button` for one page).
 
-**The `layout` project checks where things are, not how they look** (#175, `e2e/sidebar-pinned.spec.ts`). It reads positions in the
-real browser, so it has no reference images: while the docs sidebar (and the mobile drawer) is scrolled to several offsets, nothing may
-show above what it pins at the top (its search field), and at rest the field and the first item are where they always were. The first
-check fails on the old `padding-top` of the `SidebarNav` scroll area, the second guards against moving the list. Run it with
-`bash scripts/visual.sh --project=layout`.
+**The `layout` project checks where things are, not how they look** (#175, #218, `e2e/sidebar-pinned.spec.ts`). It reads positions in the
+real browser, so it has no reference images. The docs sidebar (and the mobile drawer) has its search in its own row above the list: the row is as
+wide as the nav's inside and the list's scroll area starts exactly where it ends, at browser zooms from 80 to 150 per cent (which put every box on
+fractional pixels, as a retina screen does); nothing of the list is painted over the row while the list is scrolled to several offsets, whole and
+fractional; the search is not inside the scroll area and nothing there is `position: sticky`; and at rest the field and the first item are where they
+should be. The old sticky field passed the first checks of #175 and still let a hairline of the list through and trembled on a real screen: that
+is why the structure is tested, not only what is on screen. Run it with `bash scripts/visual.sh --project=layout`.
 
 The tests live in `apps/docs/e2e/visual.spec.ts` and the settings in `apps/docs/playwright.config.ts`. The demos
 are marked with `data-example-preview` (`apps/docs/src/design-system/ExampleSection.tsx`), which is what the tests

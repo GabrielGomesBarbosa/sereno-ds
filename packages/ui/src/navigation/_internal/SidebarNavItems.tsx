@@ -3,7 +3,8 @@
 import * as React from 'react';
 import { ChevronDown } from 'lucide-react';
 import { sx } from '../../_internal/style';
-import { ParentDisabledContext, type SidebarNavContextValue, useSidebarNavContext } from './sidebarNavContext';
+import { ParentDisabledContext, SectionMatchedContext, type SidebarNavContextValue, useSidebarNavContext } from './sidebarNavContext';
+import { itemShows, matchRank, matchesOwn, subItemsOf, type SearchableProps } from './sidebarSearch';
 import { SubmenuPopover } from './SidebarSubmenuPopover';
 
 export interface SidebarNavSectionProps {
@@ -34,6 +35,8 @@ export interface SidebarNavItemProps {
    * `aria-current` and the active look, just muted.
    */
   disabled?: boolean;
+  /** Words the built-in search (`searchable`) matches besides the label: a slug, a synonym, the name an old tab used to have. */
+  keywords?: string[];
   /** `SidebarNav.SubItem`s - a second level. Present ⇒ this item is not a destination itself, it toggles them. */
   children?: React.ReactNode;
 }
@@ -42,6 +45,8 @@ export interface SidebarNavSubItemProps {
   value: string;
   label: string;
   count?: number;
+  /** Words the built-in search (`searchable`) matches besides the label. */
+  keywords?: string[];
   /** Not selectable. Inherits from its parent `Item` (which inherits the root); an explicit value wins. Same contract as `SidebarNav.Item`'s `disabled`. */
   disabled?: boolean;
   /** Set by the parent `Item` when rendering this into the collapsed rail's flyout popover - not for consumers to pass. */
@@ -105,16 +110,19 @@ function isKeyboardFocus(el: HTMLElement): boolean {
 }
 
 export function Section({ label, children }: SidebarNavSectionProps) {
-  const { collapsed } = useSidebarNavContext('Section');
+  const { collapsed, query } = useSidebarNavContext('Section');
+  // While searching, a section shows when its own label matches (then all its items do) or when any of its items does.
+  const matched = !!query && !!label && matchRank(query, label) !== null;
+  if (query && !matched && !React.Children.toArray(children).some((c) => !React.isValidElement(c) || itemShows(query, c as React.ReactElement<SearchableProps>, false))) return null;
   return (
     <div className="sereno-sidenav-section" style={sx({ display: 'flex', flexDirection: 'column', gap: 2 })}>
       {label && !collapsed && <span style={groupHead}>{label}</span>}
-      {children}
+      <SectionMatchedContext.Provider value={matched}>{children}</SectionMatchedContext.Provider>
     </div>
   );
 }
 
-export function Item({ value, label, icon, count, href, disabled: disabledProp, children }: SidebarNavItemProps) {
+export function Item({ value, label, icon, count, href, keywords, disabled: disabledProp, children }: SidebarNavItemProps) {
   const {
     value: activeValue,
     disabled: rootDisabled,
@@ -127,12 +135,18 @@ export function Item({ value, label, icon, count, href, disabled: disabledProp, 
     closeFlyoutNow,
     showTip,
     hideTip,
+    query,
   } = useSidebarNavContext('Item');
+  const sectionMatched = React.useContext(SectionMatchedContext);
   // Its own `disabled` wins - including an explicit `false` under a disabled root.
   const disabled = disabledProp ?? rootDisabled;
   const btnRef = React.useRef<HTMLButtonElement>(null);
   const labelRef = React.useRef<HTMLSpanElement>(null);
   const hasChildren = React.Children.count(children) > 0;
+  // Searching: an item shows by its own label, or because its section matched, or through the SubItems that match; those are the ones it shows.
+  const ownMatch = !query || sectionMatched || matchesOwn(query, { label, keywords });
+  const shownSubs = query && !ownMatch ? subItemsOf(children).filter((sub) => matchesOwn(query, sub.props)) : children;
+  const hidden = !!query && !ownMatch && (!hasChildren || (shownSubs as React.ReactElement[]).length === 0);
   const childVals = hasChildren ? childValuesOf(children) : [];
   // Still the current page while disabled (a locked area can be showing you where you are) - just muted.
   const selfActive = activeValue === value && !hasChildren;
@@ -151,7 +165,8 @@ export function Item({ value, label, icon, count, href, disabled: disabledProp, 
   // (only one open at a time), so it lives in the root's flyoutValue, not
   // here, and a disabled parent never opens it.
   const [localOpen, setLocalOpen] = React.useState(() => childActive);
-  const open = collapsed ? !disabled && flyoutValue === value : localOpen;
+  // Searching opens the branches whose SubItems match, so the match is in view.
+  const open = collapsed ? !disabled && flyoutValue === value : localOpen || (!!query && hasChildren && !ownMatch);
 
   const onToggle = () => {
     if (collapsed) {
@@ -161,6 +176,8 @@ export function Item({ value, label, icon, count, href, disabled: disabledProp, 
       setLocalOpen((o) => !o);
     }
   };
+
+  if (hidden) return null;
 
   const rowStyle = sx({
     position: 'relative',
@@ -246,7 +263,7 @@ export function Item({ value, label, icon, count, href, disabled: disabledProp, 
 
   // The flyout popover reuses the same SubItem elements, just 2px shorter to
   // read as a compact menu rather than the accordion's own row height.
-  const compactChildren = React.Children.map(children, (child) =>
+  const compactChildren = React.Children.map(shownSubs, (child) =>
     React.isValidElement<SidebarNavSubItemProps>(child) ? React.cloneElement(child, { compact: true }) : child,
   );
 
@@ -255,6 +272,7 @@ export function Item({ value, label, icon, count, href, disabled: disabledProp, 
       {asLink ? (
         <Link
           href={href}
+          data-nav-value={value}
           className="sereno-sidenav-btn sereno-sidenav-row"
           aria-label={collapsed ? label : undefined}
           aria-current={selfActive ? 'page' : undefined}
@@ -271,6 +289,7 @@ export function Item({ value, label, icon, count, href, disabled: disabledProp, 
         <button
           ref={btnRef}
           type="button"
+          data-nav-value={value}
           className="sereno-sidenav-btn sereno-sidenav-row"
           aria-label={collapsed ? label : undefined}
           aria-current={selfActive ? 'page' : undefined}
@@ -303,7 +322,7 @@ export function Item({ value, label, icon, count, href, disabled: disabledProp, 
             borderLeft: 'var(--border-width-hairline) solid var(--border-default)',
           })}
         >
-          <ParentDisabledContext.Provider value={disabled}>{children}</ParentDisabledContext.Provider>
+          <ParentDisabledContext.Provider value={disabled}>{shownSubs}</ParentDisabledContext.Provider>
         </div>
       )}
 
@@ -327,6 +346,7 @@ export function SubItem({ value, label, count, disabled: disabledProp, compact =
   return (
     <button
       type="button"
+      data-nav-value={value}
       className="sereno-sidenav-btn sereno-sidenav-row"
       aria-current={active ? 'page' : undefined}
       aria-disabled={disabled || undefined}

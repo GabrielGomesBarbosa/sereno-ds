@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom';
 import { ChevronLeft } from 'lucide-react';
 import { sx } from '../_internal/style';
 import { SidebarNavContext, type SidebarNavContextValue } from './_internal/sidebarNavContext';
+import { SearchInput } from '../forms/SearchInput';
+import { bestEntry, collectEntries } from './_internal/sidebarSearch';
 import { Item, Section, SubItem } from './_internal/SidebarNavItems';
 
 export type { SidebarNavItemProps, SidebarNavSectionProps, SidebarNavSubItemProps } from './_internal/SidebarNavItems';
@@ -43,7 +45,21 @@ export interface SidebarNavProps extends Omit<React.HTMLAttributes<HTMLElement>,
   header?: React.ReactNode;
   /** Persistent slot pinned to the bottom (user card, plan nudge). Hidden while collapsed. */
   footer?: React.ReactNode;
-  labels?: { expand?: string; collapse?: string };
+  /**
+   * A search field above the list that filters it. Off by default. It is part of the nav, not something the caller composes inside the scroll area: it
+   * is its own row between the header and the list, so the list scrolls in a box that starts where the row ends and nothing of it can show above,
+   * beside or through the field (a field pinned with `position: sticky` inside a scroller lets a hairline of the list through at fractional pixel
+   * positions, and trembles while it scrolls, #218). It matches an item's `label` and its `keywords`; a `Section` whose label matches shows all
+   * its items; a branch whose `SubItem`s match opens. `/` and Ctrl or Cmd+K focus it, Esc clears it, and Enter opens the best match. Hidden while
+   * collapsed, like `footer`, and the list shows in full then.
+   */
+  searchable?: boolean;
+  /**
+   * The words the nav says. `search` is the placeholder and the accessible name of the search field; `noResults` is what the list says when nothing
+   * matches (`{query}` is the text typed); `results` is what a screen reader hears as the count (`{count}`), the `1` form being `{count} result` when
+   * you leave it out.
+   */
+  labels?: { expand?: string; collapse?: string; search?: string; clearSearch?: string; noResults?: string; results?: string };
   /** Component used to render items that carry `href` (e.g. Next's `Link`). Defaults to `'a'`. */
   linkComponent?: React.ElementType;
   /**
@@ -57,6 +73,9 @@ export interface SidebarNavProps extends Omit<React.HTMLAttributes<HTMLElement>,
   children: React.ReactNode;
 }
 
+/** Visually hidden but still announced - the result count for screen readers. */
+const SR_ONLY: React.CSSProperties = { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 };
+
 const EXPANDED = 248;
 const COLLAPSED = 72;
 
@@ -69,6 +88,7 @@ function SidebarNavRoot({
   collapsible = true,
   header,
   footer,
+  searchable = false,
   labels,
   linkComponent,
   disabled = false,
@@ -117,12 +137,60 @@ function SidebarNavRoot({
     if (!collapsed) setFlyoutValue(null);
   }, [collapsed]);
 
+  // The built-in search. A search is a "jump to": once you have jumped the full list is what you want back, so choosing anything clears it.
+  const [typed, setTyped] = React.useState('');
+  const searching = searchable && !collapsed;
+  const query = searching ? typed.trim() : '';
+  const navRef = React.useRef<HTMLElement>(null);
+  const fieldRef = React.useRef<HTMLInputElement>(null);
+
   const select = (v: string) => {
     closeFlyoutNow();
+    setTyped('');
     onChange?.(v);
   };
 
-  const ctx: SidebarNavContextValue = { value, disabled, select, collapsed, linkComponent, flyoutValue, openFlyout, closeFlyoutSoon, closeFlyoutNow, showTip, hideTip };
+  const ctx: SidebarNavContextValue = { value, disabled, select, collapsed, linkComponent, flyoutValue, openFlyout, closeFlyoutSoon, closeFlyoutNow, showTip, hideTip, query };
+
+  const entries = React.useMemo(
+    () => (query ? collectEntries(query, children, { section: (t) => t === Section, item: (t) => t === Item }, false, disabled) : []),
+    [query, children, disabled],
+  );
+
+  // `/` and Ctrl or Cmd+K focus the field. There can be two navs (a desktop panel and a phone drawer); only the one on screen answers.
+  React.useEffect(() => {
+    if (!searching) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const field = fieldRef.current;
+      if (!field || field.getClientRects().length === 0) return;
+      // A modal that does not contain the field owns the keyboard.
+      const modal = document.querySelector('[aria-modal="true"]');
+      if (modal && !modal.contains(field)) return;
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      const typing = !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      const chord = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k';
+      const slash = e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !typing;
+      if (!chord && !slash) return;
+      e.preventDefault();
+      field.focus();
+      field.select();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [searching]);
+
+  // Enter opens the best match: the row is clicked, so a link navigates and a button selects, exactly as if it had been picked.
+  const openBest = () => {
+    const best = bestEntry(entries);
+    if (!best) return;
+    const row = Array.from(navRef.current?.querySelectorAll<HTMLElement>('[data-nav-value]') ?? []).find((el) => el.dataset.navValue === best.value);
+    if (row) row.click();
+    else select(best.value);
+  };
+
+  const searchLabel = labels?.search ?? 'Search';
+  const noResultsText = (labels?.noResults ?? 'No results for “{query}”.').replace('{query}', query);
+  const countText = (labels?.results ?? (entries.length === 1 ? '{count} result' : '{count} results')).replace('{count}', String(entries.length));
 
   // The collapse control straddles the sidebar's right edge, level with the logo.
   const toggleLabel = collapsed ? labels?.expand ?? 'Expand' : labels?.collapse ?? 'Collapse';
@@ -173,6 +241,7 @@ function SidebarNavRoot({
     <SidebarNavContext.Provider value={ctx}>
       <nav
         {...rest}
+        ref={navRef}
         className={['sereno-sidenav-root', rest.className].filter(Boolean).join(' ')}
         data-collapsed={collapsed ? '' : undefined}
         style={sx({
@@ -205,8 +274,34 @@ function SidebarNavRoot({
           </div>
         )}
 
+        {searching && (
+          <div
+            data-sidenav-search=""
+            // The row between the header and the list. Plain flow: as wide as the nav's inside, nothing painted over it.
+            style={sx({ flex: '0 0 auto', padding: 'var(--space-4) var(--space-3) var(--space-2)' })}
+          >
+            <SearchInput
+              ref={fieldRef}
+              aria-label={searchLabel}
+              aria-keyshortcuts="/ Control+K Meta+K"
+              placeholder={searchLabel}
+              clearLabel={labels?.clearSearch ?? 'Clear search'}
+              value={typed}
+              onValueChange={setTyped}
+              // Runs before the field's own Enter / Esc handling; `preventDefault()` keeps Enter for the best match.
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing && query) {
+                  e.preventDefault();
+                  openBest();
+                }
+              }}
+            />
+          </div>
+        )}
+
         <div
           className="sereno-sidenav"
+          data-below-toolbar={searching ? '' : undefined}
           style={sx({
             flex: 1,
             overflowY: 'auto',
@@ -218,6 +313,18 @@ function SidebarNavRoot({
             flexDirection: 'column',
           })}
         >
+          {query && (
+            <p
+              role="status"
+              style={
+                entries.length === 0
+                  ? { margin: 0, padding: 'var(--space-2) var(--space-3)', fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }
+                  : SR_ONLY
+              }
+            >
+              {entries.length === 0 ? noResultsText : countText}
+            </p>
+          )}
           {children}
         </div>
 

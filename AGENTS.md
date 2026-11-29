@@ -540,9 +540,11 @@ jest-axe, jsdom: `npm test`) and **pixel tests** (Playwright in a pinned Docker 
   PR, add it to `apps/docs/e2e/a11y-baseline.json` with a `reason` (what is wrong, what the fix is) or an `issue`; and when you fix an
   entry of that file, delete it (a stale entry fails too). Never add one just to get a green run. axe does not measure icons: the
   3:1 of the dismiss "x" of `Alert` and `Toast` is its own test in the same file (#176), and a glyph drawn with `opacity` must stay at or above it.
-- **The `layout` Playwright project** (`apps/docs/e2e/sidebar-pinned.spec.ts`, #175) checks where things sit on the docs shell, with no
-  reference images: nothing may show above what the docs sidebar pins at its top. A component whose scroll area takes a pinned
-  child must not pad the top of that area (padding is a strip above a `position: sticky; top: 0` child): use a spacer that scrolls away.
+- **The `layout` Playwright project** (`apps/docs/e2e/sidebar-pinned.spec.ts`, #175, #218) checks where things sit on the docs shell, with no
+  reference images: the sidebar's search is its own row above the list (`SidebarNav` `searchable`), as wide as the nav inside at any browser zoom,
+  and the list starts exactly where it ends. **Never pin something inside a scroll area with `position: sticky` over the content that scrolls under
+  it**: at fractional pixel positions (retina, smooth scroll, zoom) a hairline of the content shows at its edges and it trembles while scrolling.
+  Give it its own row outside the scroller.
 - **The position of a demo in the pixel suite is not free.** `pin()` in `apps/docs/e2e/visual.spec.ts` puts every demo on a whole pixel
   and at a top that is a multiple of the raster tile period (254 px), because the picture of a thin icon depends on where the demo falls
   in its tile (#177), and the pages in `ALONE` (a demo with a sticky bar, a `backdrop-filter` or a scrolling region) are photographed with
