@@ -105,6 +105,10 @@ fractional; the search is not inside the scroll area and nothing there is `posit
 should be. The old sticky field passed the first checks of #175 and still let a hairline of the list through and trembled on a real screen: that
 is why the structure is tested, not only what is on screen. Run it with `bash scripts/visual.sh --project=layout`.
 
+The same project runs `e2e/token-multipliers.spec.ts` (#191): the radius and spacing multipliers of the tokens, set on `:root`, move what the
+components draw, and set on a wrapper they do not (the documented gotcha). The CSS side is `scripts/token-multipliers.test.mjs`
+(`npm run test:scripts`), which reads the token files, so a token added later cannot forget its multiplier.
+
 The tests live in `apps/docs/e2e/visual.spec.ts` and the settings in `apps/docs/playwright.config.ts`. The demos
 are marked with `data-example-preview` (`apps/docs/src/design-system/ExampleSection.tsx`), which is what the tests
 photograph.
