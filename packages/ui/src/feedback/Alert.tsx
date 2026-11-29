@@ -76,9 +76,10 @@ export function Alert({ tone = 'info', title, children, icon, action, onDismiss,
             margin: '-3px -5px 0 0',
             border: 'none',
             borderRadius: 'var(--radius-sm)',
-            background: 'transparent',
             color: 'currentColor',
-            opacity: 0.6,
+            // No `opacity` and no `background` here: an inline value beats the stylesheet's hover and focus rules, so the hover
+            // tint and the full opacity on hover never showed. The opacity was also 0.6, which left the glyph at 2.4 to 2.6:1 on the
+            // coloured tones (3:1 is needed). Both rest values are in `.sereno-dismiss` (#176).
             cursor: 'pointer',
           })}
         >

@@ -77,9 +77,8 @@ export function Toast({ tone = 'neutral', title, description, icon, action, onCl
             margin: '-3px -6px 0 0',
             border: 'none',
             borderRadius: 'var(--radius-sm)',
-            background: 'transparent',
             color: 'currentColor',
-            opacity: 0.6,
+            // No `opacity` and no `background` here, see the dismiss button of `Alert`: they live in `.sereno-dismiss` (#176).
             cursor: 'pointer',
           })}
         >

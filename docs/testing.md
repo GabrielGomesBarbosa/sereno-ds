@@ -91,6 +91,9 @@ An entry is a page (`<category>/<slug>`), the themes, the rule id and the CSS se
 examples are positional (`:nth-child`), so adding an example above an entry can rename it: update the baseline in the same PR.
 The baseline is empty since #156 fixed the last of the violations it started with, so axe now fails on any violation at all:
 fix it, and only if that cannot be done in the same PR open an issue and baseline the entry with its `issue` number.
+The same file has one test that axe cannot be: the **dismiss "x" of `Alert` and `Toast`** must be at least 3:1 on every tone (WCAG 1.4.11,
+non-text contrast), because axe does not measure icons (#176). It copies the real button into a box painted with each tone's colours and
+reads the computed opacity and colours, so it fails if the opacity of `.sereno-dismiss` is lowered again; it runs in both themes.
 Run it with `bash scripts/visual.sh --project=axe-light --project=axe-dark` (add `-g core/button` for one page).
 
 **The `layout` project checks where things are, not how they look** (#175, `e2e/sidebar-pinned.spec.ts`). It reads positions in the

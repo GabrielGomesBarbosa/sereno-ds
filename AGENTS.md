@@ -538,7 +538,8 @@ jest-axe, jsdom: `npm test`) and **pixel tests** (Playwright in a pinned Docker 
 - **axe runs on every docs page in CI** (`apps/docs/e2e/a11y.spec.ts`, the `axe-light` and `axe-dark` Playwright projects, #142), in the real
   browser, on the demos and on what they open. A new WCAG 2.x A or AA violation fails the job: fix it. Only when it cannot be fixed in the same
   PR, add it to `apps/docs/e2e/a11y-baseline.json` with a `reason` (what is wrong, what the fix is) or an `issue`; and when you fix an
-  entry of that file, delete it (a stale entry fails too). Never add one just to get a green run.
+  entry of that file, delete it (a stale entry fails too). Never add one just to get a green run. axe does not measure icons: the
+  3:1 of the dismiss "x" of `Alert` and `Toast` is its own test in the same file (#176), and a glyph drawn with `opacity` must stay at or above it.
 - **The `layout` Playwright project** (`apps/docs/e2e/sidebar-pinned.spec.ts`, #175) checks where things sit on the docs shell, with no
   reference images: nothing may show above what the docs sidebar pins at its top. A component whose scroll area takes a pinned
   child must not pad the top of that area (padding is a strip above a `position: sticky; top: 0` child): use a spacer that scrolls away.
