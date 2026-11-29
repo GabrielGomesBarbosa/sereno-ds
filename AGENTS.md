@@ -545,6 +545,11 @@ jest-axe, jsdom: `npm test`) and **pixel tests** (Playwright in a pinned Docker 
   and the list starts exactly where it ends. **Never pin something inside a scroll area with `position: sticky` over the content that scrolls under
   it**: at fractional pixel positions (retina, smooth scroll, zoom) a hairline of the content shows at its edges and it trembles while scrolling.
   Give it its own row outside the scroller.
+- **A colour in a component comes from a token** (#197, `docs/theming.md`). A theme replaces the brand and accent scales and the semantic layer
+  follows, so a literal colour (`#fff`, `rgba(...)`) in a component or in `styles.css` does not follow a theme: `scripts/literal-colors.test.mjs`
+  fails on one that nobody decided (three are, with their reasons). The contract of which step each semantic token reads is generated into
+  `docs/theming.md` (`npm run gen:theming`), and `scripts/theming-contract.test.mjs` fails when it is out of date, so changing `colors.css`
+  means running it.
 - **A literal pixel size in a component's inline style is a decision** (#196, `docs/theming-audit.md`). The multipliers of the tokens
   (`--scaling` for density, `--radius-factor` for roundness) only reach what is built from them, so a size is written as a token
   (`var(--space-N)`, `var(--control-height-N)`) or `calc(Npx * var(--scaling))`, unless it is a graphic, an icon slot or a content width, which
