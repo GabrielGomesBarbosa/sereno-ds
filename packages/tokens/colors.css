@@ -64,8 +64,8 @@
 --interactive-secondary-active:#DAE0EA;
 --interactive-secondary-fg:var(--neutral-800);
 --interactive-accent:var(--accent-500);
---interactive-accent-hover:var(--accent-600);
---interactive-accent-active:var(--accent-700);
+--interactive-accent-hover:var(--accent-400); /* lighter, not darker: a dark label on a darker fill fell to 3.95:1 (#214) */
+--interactive-accent-active:var(--accent-300); /* the same, it was accent-700 at 2.74:1 */
 --interactive-accent-fg:#04231F; /* dark-on-vivid - white failed AA on accent-500 (SS-45) */
 /* Solid semantic action fills (Button / IconButton). Same words as the tint tones. */
 --interactive-success:var(--green-600);
