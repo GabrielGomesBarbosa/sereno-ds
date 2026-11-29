@@ -117,9 +117,9 @@ const actionBtn = {
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: 6,
-  minHeight: 36,
-  padding: '0 12px',
+  gap: 'calc(6px * var(--scaling))',
+  minHeight: 'calc(36px * var(--scaling))',
+  padding: '0 var(--space-3)',
   borderRadius: 'var(--radius-control)',
   border: '1px solid var(--border-default)',
   background: 'var(--bg-surface)',
@@ -289,8 +289,8 @@ export const FileUpload = React.forwardRef<HTMLInputElement, FileUploadProps>(fu
     >
       <span
         style={sx({
-          width: 96,
-          height: 96,
+          width: 'calc(96px * var(--scaling))',
+          height: 'calc(96px * var(--scaling))',
           flex: '0 0 auto',
           borderRadius: '999px',
           display: 'inline-flex',
@@ -369,7 +369,7 @@ export const FileUpload = React.forwardRef<HTMLInputElement, FileUploadProps>(fu
       ) : one ? (
         <div style={sx({ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-4)' })}>
           <Thumb url={oneUrl} name={typeof one === 'string' ? one.split('/').pop() || one : one.name} size={shape === 'circle' ? 88 : 96} shape={shape} />
-          <div style={sx({ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 })}>
+          <div style={sx({ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' })}>
             <span
               style={sx({
                 fontFamily: 'var(--font-body)',
@@ -385,7 +385,7 @@ export const FileUpload = React.forwardRef<HTMLInputElement, FileUploadProps>(fu
             </span>
             {one instanceof File && <span style={sx({ fontFamily: 'var(--font-body)', fontSize: 'var(--text-xs)', color: 'var(--text-muted)' })}>{fmtSize(one.size)}</span>}
             {!disabled && (
-              <div style={sx({ display: 'flex', gap: 'var(--space-2)', marginTop: 6, flexWrap: 'wrap' })}>
+              <div style={sx({ display: 'flex', gap: 'var(--space-2)', marginTop: 'calc(6px * var(--scaling))', flexWrap: 'wrap' })}>
                 <button type="button" className="ds-affix-btn" onClick={openPicker} {...a11y} style={{ ...actionBtn, color: 'var(--text-primary)' }}>
                   <RefreshCw size={14} strokeWidth={2} /> Replace
                 </button>
@@ -448,8 +448,8 @@ function MultiRow({ file, disabled, onRemove }: { file: File; disabled?: boolean
           onClick={onRemove}
           style={sx({
             flex: '0 0 auto',
-            width: 36,
-            height: 36,
+            width: 'calc(36px * var(--scaling))',
+            height: 'calc(36px * var(--scaling))',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',

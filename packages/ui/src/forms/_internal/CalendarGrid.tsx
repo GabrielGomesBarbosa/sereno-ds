@@ -251,7 +251,7 @@ export function CalendarGrid({
   // `renderDay` needs literal extra height for its own content underneath
   // the day number regardless, so that case always keeps a fixed height.
   const hasSlot = !!renderDay || dayDots !== undefined;
-  const cellSizing: React.CSSProperties = hasSlot ? { height: 48 } : squareCells ? { aspectRatio: '1' } : { height: 38 };
+  const cellSizing: React.CSSProperties = hasSlot ? { height: 'calc(48px * var(--scaling))' } : squareCells ? { aspectRatio: '1' } : { height: 'calc(38px * var(--scaling))' };
   const todayIndex = now.getFullYear() * 12 + now.getMonth();
   const years = Array.from({ length: 12 }, (_, i) => yearBase + i);
   const rovingDay = Math.min(Math.max(1, activeDay), total);
@@ -388,9 +388,9 @@ export function CalendarGrid({
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 4,
+            gap: 'var(--space-1)',
             margin: '0 auto',
-            padding: '4px 8px',
+            padding: 'var(--space-1) var(--space-2)',
             border: 'none',
             borderRadius: 'var(--radius-sm)',
             background: 'transparent',
@@ -425,12 +425,12 @@ export function CalendarGrid({
             className="sereno-dtp-pop"
             style={sx({
               position: 'absolute',
-              top: 'calc(100% + 6px)',
+              top: 'calc(100% + 6px * var(--scaling))',
               left: '50%',
               transform: 'translateX(-50%)',
               zIndex: 20,
-              width: 248,
-              maxWidth: 'calc(100vw - 24px)',
+              width: 'calc(248px * var(--scaling))',
+              maxWidth: 'calc(100vw - var(--space-6))',
               background: 'var(--bg-surface)',
               border: 'var(--border-width-hairline) solid var(--border-default)',
               borderRadius: 'var(--radius-md)',
@@ -461,7 +461,7 @@ export function CalendarGrid({
                   }}
                   style={sx({
                     margin: '0 auto',
-                    padding: '4px 8px',
+                    padding: 'var(--space-1) var(--space-2)',
                     border: 'none',
                     borderRadius: 'var(--radius-sm)',
                     background: 'transparent',

@@ -545,6 +545,10 @@ jest-axe, jsdom: `npm test`) and **pixel tests** (Playwright in a pinned Docker 
   and the list starts exactly where it ends. **Never pin something inside a scroll area with `position: sticky` over the content that scrolls under
   it**: at fractional pixel positions (retina, smooth scroll, zoom) a hairline of the content shows at its edges and it trembles while scrolling.
   Give it its own row outside the scroller.
+- **A literal pixel size in a component's inline style is a decision** (#196, `docs/theming-audit.md`). The multipliers of the tokens
+  (`--scaling` for density, `--radius-factor` for roundness) only reach what is built from them, so a size is written as a token
+  (`var(--space-N)`, `var(--control-height-N)`) or `calc(Npx * var(--scaling))`, unless it is a graphic, an icon slot or a content width, which
+  goes into `scripts/fixed-sizes-allowlist.json` with its reason. `npm run test:scripts` fails on a size that nobody decided.
 - **The position of a demo in the pixel suite is not free.** `pin()` in `apps/docs/e2e/visual.spec.ts` puts every demo on a whole pixel
   and at a top that is a multiple of the raster tile period (254 px), because the picture of a thin icon depends on where the demo falls
   in its tile (#177), and the pages in `ALONE` (a demo with a sticky bar, a `backdrop-filter` or a scrolling region) are photographed with
