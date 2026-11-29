@@ -3,6 +3,7 @@ import { CalendarClock } from 'lucide-react';
 import { Typography } from '@sereno-ds/ui';
 import { DocPage } from '@/design-system/DocPage';
 import { docSectionAnchor } from '@/design-system/TableOfContents';
+import { RoundnessSlider } from '@/design-system/RoundnessSlider';
 
 export const metadata: Metadata = {
   title: 'Tokens · Design System',
@@ -288,6 +289,7 @@ export default function TokensPage() {
         <Typography as="h2" variant="eyebrow" style={SECTION_LABEL_OVERRIDE}>
           Density &amp; roundness
         </Typography>
+        <RoundnessSlider />
         <Typography variant="bodySm" style={{ lineHeight: 1.6, maxWidth: 560 }}>
           The look is two numbers, both <code>1</code> in the Sereno look. <code>--radius-factor</code> multiplies every radius: <code>0</code> is
           square, above <code>1</code> is rounder, and a pill (<code>--radius-pill</code>, <code>--radius-avatar</code>, <code>--radius-chip</code>)
