@@ -209,7 +209,7 @@ apps/
     src/screens/           BookingFlow, Onboarding, CheckInKiosk (the waiting-room call panel), Dashboard/ (one file per view)
     src/domain/            ServiceCard, ProfessionalCard, AppointmentCard, WeeklyScheduleEditor - product cards built on @sereno-ds/ui
     src/lib/mock.ts        mocked data for the 4 screens
-fonts/                     Inter, Manrope, JetBrains Mono (latin, variable woff2) + their OFL licenses; the apps load them with next/font/local
+fonts/                     Inter, Manrope, JetBrains Mono + DM Sans, Source Sans 3, Space Grotesk, Lora (latin, variable woff2) + their OFL licenses; next/font/local
 docs/                      deploy.md (Railway), testing.md (the testing guide), SS-157-demo-to-ds-audit.md
 scripts/                   check-no-em-dash, generate-design-system-docs, generate-brand-images, visual.sh (the Docker runner of the pixel tests)
 .changeset/                pending version notes, consumed by `changeset version`
