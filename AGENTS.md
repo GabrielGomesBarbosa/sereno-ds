@@ -569,6 +569,7 @@ jest-axe, jsdom: `npm test`) and **pixel tests** (Playwright in a pinned Docker 
 ```bash
 npm run lint && npm run typecheck && npm test && npm run build   # turbo, all workspaces
 npm run check:dashes            # no em dash in any tracked file (SS-330)
+npm run check:size              # one import of the built package, bundled alone, under its gzip budget; tree-shaking still works (#185; build the ui first)
 npm run check:props-docs        # every prop of a component has a row in its catalogue file, and no row is stale (#137)
 npm run check:consumer          # the packed packages installed in a fresh app on React 18 and 19: types, smoke suite, vite build (#183; needs the network)
 npm run test:visual             # pixel tests, when the change touches how something looks (needs Docker)

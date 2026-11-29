@@ -94,6 +94,11 @@ Four snapshots of the public surface are committed, and CI judges a pull request
 - **`npm run check:props-docs`** (CI, [#137](https://github.com/GabrielGomesBarbosa/sereno-ds/issues/137)) fails when a prop a component
   declares has no row in its page of the component reference, or a row documents a prop that is gone, so the reference lists every public
   prop. It checks that each prop **is there**, not what its row says.
+- **`npm run check:size`** (CI, the `npm publish --dry-run` job, [#185](https://github.com/GabrielGomesBarbosa/sereno-ds/issues/185)) bundles a
+  few imports of the built `@sereno-ds/ui` (`{ Button }`, `{ Button, Input }`, `{ DatePicker }`, the whole package) and `styles.css`, each alone,
+  and holds their gzip size to the budget committed in `packages/ui/etc/size-budget.json`. It also fails when one component costs more than a
+  quarter of the whole package: that is tree-shaking broken (a module with a side effect at import time, a changed `sideEffects`). When growth is
+  on purpose, `npm run size:update` rewrites the budget and its diff is the size change in the review, like the API snapshots.
 
 **What CI cannot see**, and review has to: a prop's **default** and the **type and description written in its row** (the types report holds the
 prop, not the default, which lives in the implementation, and the rows are written by hand), a behaviour that changes with the same
