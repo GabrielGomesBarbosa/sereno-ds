@@ -223,6 +223,14 @@ the engine and the contrast fit; for the accent only the default state of the fi
 `:root:not([data-theme="dark"]), [data-theme="light"]` (not `:root` alone, which would also match a dark page and win over the dark values) and the dark overrides on `[data-theme="dark"]`. There is no `toCss({ selector })`
 on purpose: a custom selector would silently not work, for the reason in the gotcha above.
 
+### Seeing a theme: `/theme-preview/`
+
+The docs have a page that shows a theme on one realistic screen of real components (cards, a form, a table, tabs, an alert, a dialog, a toast), and nothing else around it, so it can be the inside of an iframe.
+The look is in the URL: `/theme-preview/?brand=0d9488&accent=0fa695&radius=large&density=compact&font=Poppins&mode=dark`. Every parameter is optional, and one that is not understood is ignored (a half typed colour
+leaves the others as they are). `font` sets the display and the body family together, and `display`, `body` and `mono` set one each. The page applies `createTheme()` on `:root`, so the popups, which live under `<body>`,
+follow it. A host page changes the theme without reloading the frame by `postMessage({ type: 'sereno-theme', search: 'brand=...' }, origin)`, the same query string. `mode` is set on `<body>`, never on `<html>`: the page
+is same origin with the docs, and the docs' own light/dark choice (kept in `localStorage`) must not change under it.
+
 ## The literal colours that are not part of a theme
 
 The components and `styles.css` are free of literal colours except three, each decided, and a test (`scripts/literal-colors.test.mjs`, in
