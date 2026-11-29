@@ -9,8 +9,10 @@ import { COMPONENTS, examplesFor } from '../src/design-system/catalog';
  * (colour contrast needs real colours and layout, which the `jest-axe` unit tests cannot have) and fail on any violation of
  * WCAG 2.x A and AA that is not in `a11y-baseline.json`.
  *
- * What is scanned: the demos (`[data-example-preview]`, never the docs shell) and what each demo's triggers open (a list, a
- * menu, a calendar, a dialog), moved with the arrow key like the forced-colors test does. One test per page and per theme.
+ * What is scanned: the demos (`[data-example-preview]`) and what each demo's triggers open (a list, a menu, a calendar, a dialog),
+ * moved with the arrow key like the forced-colors test does, and the rest of the page, the docs shell (the header, the version chip,
+ * the sidebar), since #189 (it was left out before, and had two contrast failures). One test per page and per theme, and one for the
+ * home page, the overview and the Tokens page, which have no demos.
  *
  * The baseline is the list of violations that already exist, so the job is green on day one. It works in both directions:
  *   - a violation that is not in the file fails the test (fix it, or add it with a `reason` or an `issue`);
@@ -52,8 +54,7 @@ const BASELINE_FILE = resolve(__dirname, 'a11y-baseline.json');
 const baseline: Entry[] = (JSON.parse(readFileSync(BASELINE_FILE, 'utf8')) as { entries: Entry[] }).entries;
 const keyOf = (rule: string, target: string) => `${rule} :: ${target}`;
 
-async function scan(page: Page, include: string): Promise<Found[]> {
-  const results = await new AxeBuilder({ page }).include(include).withTags(TAGS).analyze();
+function toFound(results: Awaited<ReturnType<AxeBuilder['analyze']>>): Found[] {
   return results.violations.flatMap((v) =>
     v.nodes.map((n) => ({
       rule: v.id,
@@ -64,6 +65,15 @@ async function scan(page: Page, include: string): Promise<Found[]> {
       html: n.html.replace(/\s+/g, ' ').slice(0, 140),
     })),
   );
+}
+
+async function scan(page: Page, include: string): Promise<Found[]> {
+  return toFound(await new AxeBuilder({ page }).include(include).withTags(TAGS).analyze());
+}
+
+/** The docs shell: the page with its demos taken out (the header, the version chip, the sidebar, the home hero). The demos have their own scan. */
+async function scanShell(page: Page): Promise<Found[]> {
+  return toFound(await new AxeBuilder({ page }).exclude('[data-example-preview]').withTags(TAGS).analyze());
 }
 
 async function openPage(page: Page, path: string) {
@@ -82,6 +92,7 @@ for (const meta of COMPONENTS) {
 
     await openPage(page, path);
     add(await scan(page, '[data-example-preview]'));
+    add(await scanShell(page)); // and the rest of the page: header, version chip, sidebar (#189)
 
     // what the demos open: each trigger on a freshly loaded page, with the cursor moved by the arrow key
     for (const ex of examplesFor(meta)) {
@@ -117,6 +128,31 @@ for (const meta of COMPONENTS) {
     expect(
       fixed.map((e) => `${e.rule} :: ${e.target}`),
       `entries of a11y-baseline.json that axe no longer finds on ${name} (${scheme}): it was fixed, delete the entry (or, if it is still there in the other theme, remove "${scheme}" from its schemes)`,
+    ).toEqual([]);
+  });
+}
+
+/**
+ * The pages that are not a component page (the home page, the overview and the Tokens page), whole: nothing of the docs may fail WCAG
+ * 2.x A or AA (#189). They have no baseline entries, so any violation fails. (The shell of the component pages is scanned in their own
+ * test above.) Before this, axe never looked at the DS's own showcase, and it had a version chip at 4.26:1 and a code pill at 1.64:1.
+ */
+const SHELL_PAGES: Array<[name: string, path: string]> = [
+  ['home', '/'],
+  ['overview', '/design-system/'],
+  ['tokens', '/design-system/tokens/'],
+];
+
+for (const [name, path] of SHELL_PAGES) {
+  test(`shell: ${name}`, async ({ page }, testInfo) => {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(400); // hydration of the client parts
+    const found = await toFound(await new AxeBuilder({ page }).withTags(TAGS).analyze());
+    const scheme = testInfo.project.name.replace('axe-', '');
+    expect(
+      found.map((f) => `${f.rule} (${f.impact}): ${f.help}\n    element: ${f.target}\n    html: ${f.html}\n    ${f.helpUrl}`),
+      `accessibility violations on ${path} (${scheme}): fix them, these pages have no baseline`,
     ).toEqual([]);
   });
 }

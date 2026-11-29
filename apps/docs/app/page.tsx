@@ -115,7 +115,7 @@ export default function Home() {
                 fontFamily: 'var(--font-mono)',
                 fontSize: 'var(--text-2xs)',
                 fontWeight: 600,
-                color: 'var(--text-muted)',
+                color: 'var(--text-secondary)', // not `--text-muted` on `--bg-subtle`: 4.26:1 (#189)
                 padding: '2px 6px',
                 borderRadius: 'var(--radius-sm)',
                 background: 'var(--bg-subtle)',

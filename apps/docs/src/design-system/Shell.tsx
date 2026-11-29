@@ -34,7 +34,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 fontFamily: 'var(--font-mono)',
                 fontSize: 'var(--text-2xs)',
                 fontWeight: 600,
-                color: 'var(--text-muted)',
+                // `--text-secondary`: the pair `--text-muted` on `--bg-subtle` is 4.26:1, under the 4.5:1 this small text needs (#189).
+                color: 'var(--text-secondary)',
                 padding: '2px 6px',
                 borderRadius: 'var(--radius-sm)',
                 background: 'var(--bg-subtle)',
