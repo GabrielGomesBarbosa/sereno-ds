@@ -545,9 +545,10 @@ jest-axe, jsdom: `npm test`) and **pixel tests** (Playwright in a pinned Docker 
   child must not pad the top of that area (padding is a strip above a `position: sticky; top: 0` child): use a spacer that scrolls away.
 - **The position of a demo in the pixel suite is not free.** `pin()` in `apps/docs/e2e/visual.spec.ts` puts every demo on a whole pixel
   and at a top that is a multiple of the raster tile period (254 px), because the picture of a thin icon depends on where the demo falls
-  in its tile (#177). Do not remove it, and do not change the way a demo is placed without checking that an edit of the text above a
-  demo (a spacer of a few pixels above every demo) still leaves every picture identical (all but the sticky `bottom-nav`, `top-bar` and `core/table` pages do today, #180).
-  See `docs/testing.md`, "How the pixels are kept stable".
+  in its tile (#177), and the pages in `ALONE` (a demo with a sticky bar, a `backdrop-filter` or a scrolling region) are photographed with
+  the rest of the page taken out (#180). Do not remove either, and do not change the way a demo is placed without checking that an edit of
+  the text above a demo (a spacer of a few pixels above every demo) still leaves every picture identical. See `docs/testing.md`, "How the
+  pixels are kept stable".
 - **Pixel tests have no visible tolerance** (`maxDiffPixels: 0`; only a rounding difference of 1 to 2 levels of
   255 in a colour channel is ignored, see `docs/testing.md`). If one fails, it is a regression until proven
   otherwise: fix the code.

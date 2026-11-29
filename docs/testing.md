@@ -201,15 +201,22 @@ rules was needed:
   pixels that is not a multiple of 254 and a thin icon came out a few levels different: one pixel over the limit on the
   SidebarNav page, a flake on CI. `pin()` therefore also moves the demo down, by at most 253 px (a margin on its section), to
   where its top is a multiple of 254 (`TILE_PERIOD`), and the window is made `TILE_PERIOD` taller per example to leave room
-  for it. A picture now depends on its example and on nothing else, however much is above it, with one known exception. Checked at
-  the time by putting a 37.4 px spacer above every demo of every page: 105 of the 114 pixel tests passed against the same
-  references, the `sidebar-nav` page included. The 9 that did not are the `bottom-nav`, `top-bar` and `core/table` pages in the three
-  projects: the text inside a `position: sticky` component is painted differently when the text above the demo changes, though every
-  box is at the same place. That was already so before #177 (12 of 12 failed then, `sidebar-nav` too) and it is tracked in #180.
-  An edit of the docs above a demo of those three pages may need their references refreshed until it is fixed.
+  for it. A picture now depends on its example and on nothing else, however much is above it. Checked by putting a 37.4 px spacer
+  (a fraction of a pixel, and not a multiple of 254) above every demo of every page: all 114 pixel tests pass against the same
+  references. To repeat the check, put `<div aria-hidden style={{ height: 37.4 }} />` after the `<header>` of
+  `ComponentView.tsx`, rebuild the docs, run the three pixel projects, and take the line out again.
   (Tried and rejected: photographing the demo as `position: fixed` at a fixed place of the window. It would be the same
   picture wherever the page is, but a fixed layer is painted with grey-scale text anti-aliasing instead of the sub-pixel one
   of the page, which changes the text of every picture of the suite.)
+- **A demo with a layer of its own is photographed alone** (#180). The BottomNav and the TopBar (a `backdrop-filter`, and the TopBar is
+  `position: sticky`) and the Table (a region that scrolls, with a sticky header) are painted by the browser in layers of their own,
+  and the text inside such a layer came out one pixel up or down depending on what was above the demo and on the other demos of the
+  page, though every box was at the same place (found with the spacer above: 9 of 114 pixel tests failed, and they already failed
+  before the tile alignment). For the pages in `ALONE` (`bottom-nav`, `top-bar`, `table`) each example is photographed with the
+  title, the other examples and the rest of the page taken out of the layout (`isolate()`), the list of examples on a whole pixel too
+  (its fraction is what flips the text), and the window cut down to the page that is left (a window as tall as the whole page made the
+  phone Table pictures differ from one run to the next). It is one pixel of text in 32 reference images, and nothing above or below
+  the demo can change it. A new page with a sticky or backdrop-filter demo should be added to `ALONE`.
 - **A dialog is photographed on a plain background.** It opens over whatever the page has at that spot, which changes
   with every edit of the page; the rest of the page is hidden (`hidePageBehind()`) so the dialog is the only thing in
   the picture. (A full-screen dialog is the whole window.) The toast of the docs lives inside its demo, so it is
