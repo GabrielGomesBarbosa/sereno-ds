@@ -141,6 +141,11 @@ const SHELL_PAGES: Array<[name: string, path: string]> = [
   ['home', '/'],
   ['overview', '/design-system/'],
   ['tokens', '/design-system/tokens/'],
+  // The theme preview (#201), in the Sereno look and in a made theme, light and dark: the contrast fit of the engine is only as good as what axe
+  // finds on a whole screen painted with it. `mode` is explicit, so each page is scanned in the theme it names whatever project runs it.
+  ['theme preview', '/theme-preview/'],
+  ['theme preview, teal, light', '/theme-preview/?brand=0d9488&mode=light'],
+  ['theme preview, teal, dark', '/theme-preview/?brand=0d9488&mode=dark'],
 ];
 
 for (const [name, path] of SHELL_PAGES) {
