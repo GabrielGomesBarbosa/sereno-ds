@@ -173,8 +173,8 @@ rules was needed:
 
 - **Nothing scrolls.** The docs scroll inside a panel, and a scroll offset with a fractional part moves every
   element by a fraction of a pixel, which changed the anti-aliasing of rounded corners by one colour level between
-  two runs of the same code. The window is made as tall as the page, so every element keeps the position the
-  layout gave it.
+  two runs of the same code. The window is made as tall as the page (plus the room `pin()` needs, see below), so every
+  element keeps the position the layout gave it.
 - **What opens is photographed at a fixed place of a fixed window.** A popup (a list, a menu, a calendar, a dialog) is
   drawn by the browser in its own layer, and the pixels of a thin icon in it (the check of a list, the arrow of a
   calendar, the X of a dialog) depend, by a colour level or two, on the absolute position where it is drawn. In a
@@ -189,11 +189,27 @@ rules was needed:
   component), the header (it says the version) and the examples before and after (they change when one is added or
   edited). `placeInWindow()` hides all of the docs but the example's own section, so a picture changes when the
   component or its demo changes, and not when something else of the docs does.
-- **Each example is pinned to a whole pixel.** An example sits at a fractional position that is the sum of the
-  heights of everything above it on the page, so adding an example above it (or changing one by half a pixel)
-  would move every picture below by half a pixel and fail them, though their components did not change. Before
-  each picture the section is nudged by that fraction (`pin()` in the spec), so a picture depends on its example
-  and on nothing else. (Found by running the suite on a PR that adds an example to the Dialog page.)
+- **Each example is pinned to a whole pixel, and to a place in the tiles.** An example sits at a fractional position that is
+  the sum of the heights of everything above it on the page, so adding an example above it (or changing one by half a pixel)
+  would move every picture below by half a pixel and fail them, though their components did not change. Before each picture
+  the section is nudged by that fraction (`pin()` in the spec). (Found by running the suite on a PR that adds an example to
+  the Dialog page.) A whole pixel is not enough (#177): the browser paints the page in tiles, and in the pinned image the
+  pixels of a thin icon or of the edge of a rounded corner depend, by one to a few colour levels, on where the demo falls in
+  its tile. The same demo at two whole-pixel tops gives two pictures, and the pictures repeat every 254 px (the tile is 256 px
+  with a pixel of border on each side; measured on the SidebarNav demos: a top of 489 and a top of 743 give the same image to
+  the bit, 490 and 744 too). So an edit of the text above a demo, a line more or a row more, moved it by a whole number of
+  pixels that is not a multiple of 254 and a thin icon came out a few levels different: one pixel over the limit on the
+  SidebarNav page, a flake on CI. `pin()` therefore also moves the demo down, by at most 253 px (a margin on its section), to
+  where its top is a multiple of 254 (`TILE_PERIOD`), and the window is made `TILE_PERIOD` taller per example to leave room
+  for it. A picture now depends on its example and on nothing else, however much is above it, with one known exception. Checked at
+  the time by putting a 37.4 px spacer above every demo of every page: 105 of the 114 pixel tests passed against the same
+  references, the `sidebar-nav` page included. The 9 that did not are the `bottom-nav`, `top-bar` and `core/table` pages in the three
+  projects: the text inside a `position: sticky` component is painted differently when the text above the demo changes, though every
+  box is at the same place. That was already so before #177 (12 of 12 failed then, `sidebar-nav` too) and it is tracked in #180.
+  An edit of the docs above a demo of those three pages may need their references refreshed until it is fixed.
+  (Tried and rejected: photographing the demo as `position: fixed` at a fixed place of the window. It would be the same
+  picture wherever the page is, but a fixed layer is painted with grey-scale text anti-aliasing instead of the sub-pixel one
+  of the page, which changes the text of every picture of the suite.)
 - **A dialog is photographed on a plain background.** It opens over whatever the page has at that spot, which changes
   with every edit of the page; the rest of the page is hidden (`hidePageBehind()`) so the dialog is the only thing in
   the picture. (A full-screen dialog is the whole window.) The toast of the docs lives inside its demo, so it is
