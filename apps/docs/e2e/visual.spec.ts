@@ -101,6 +101,32 @@ async function pin(preview: Locator) {
   }, TILE_PERIOD);
 }
 
+/**
+ * Pages whose demos have a layer of their own in the browser: a bar with `position: sticky` or a `backdrop-filter` (BottomNav,
+ * TopBar) or a region that scrolls with a sticky header (Table). The picture of such a demo is not a function of the demo alone:
+ * with a few pixels of text added above it the text inside the sticky part comes out painted differently, though every box is at
+ * the same place (measured: #180), and it also changes with another demo with a layer of its own close to it. So these pages are
+ * photographed with each example **alone**: the title, the other examples and the rest are taken out of the layout for the
+ * picture, and nothing above or below it can change it.
+ */
+const ALONE = new Set(['bottom-nav', 'top-bar', 'table']);
+
+/** Takes everything of the page but this example out of the layout (`display: none`), so the example is photographed alone. */
+async function isolate(page: Page, exampleId: string) {
+  await page.evaluate((id) => {
+    document.querySelectorAll<HTMLElement>('.cv-article > header, .cv-prevnext').forEach((e) => (e.style.display = 'none'));
+    document.querySelectorAll<HTMLElement>('main section[id]').forEach((e) => (e.style.display = e.id === id ? '' : 'none'));
+    // What is left above the example is the list of sections, and its own position is a fraction of a pixel that depends on
+    // what is above the list (the title, anything a page adds). The sticky bar inside the demo is positioned from it, and
+    // the browser rounds the text of that bar one way or the other by that fraction: one pixel up or down (#180). So the list
+    // is put on a whole pixel too.
+    const section = document.getElementById(id) as HTMLElement;
+    const list = section.parentElement as HTMLElement;
+    const fraction = list.getBoundingClientRect().top - Math.round(list.getBoundingClientRect().top);
+    if (fraction) list.style.marginTop = `${(parseFloat(list.style.marginTop) || 0) - fraction}px`;
+  }, exampleId);
+}
+
 /** What opens (a list, a menu, a dialog, a toast) is photographed in a window of this height... */
 const OPEN_WINDOW_HEIGHT = 1000;
 /** ...with the demo this many pixels below the top of it. */
@@ -276,6 +302,11 @@ for (const meta of COMPONENTS) {
 
     for (const ex of examples) {
       const preview = page.locator(`section#${ex.id} [data-example-preview]`);
+      if (ALONE.has(meta.slug)) {
+        await isolate(page, ex.id);
+        // The window was made as tall as the whole page; with the rest of the page gone, a window that size is mostly empty.
+        await fitViewportToPage(page, TILE_PERIOD);
+      }
       await pin(preview);
       await expect.soft(preview).toHaveScreenshot(`${meta.slug}--${ex.id}.png`);
       if (!withStates) continue;
