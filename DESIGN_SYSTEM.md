@@ -190,6 +190,7 @@ Do:
 
 Don't:
 - Two `accent` buttons competing on the same screen.
+- An `accent` and a `success` fill on the same screen: the Sereno accent is teal and `success` is green, so they read as one meaning. Keep the `success` fill for an approve / reject pair, where no `accent` competes.
 - `ghost` on a tinted surface (the grey hover looks muddy), use `secondary`.
 - All-caps, a period, or "!" in the label.
 - `link` for the primary action; it is only for inline navigation inside text.
