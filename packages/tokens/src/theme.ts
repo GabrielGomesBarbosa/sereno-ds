@@ -9,3 +9,5 @@ export type { Adjustment, Overrides, PairResult, ThemeFit, ThemeName } from './t
 export { contrastRatio } from './theme/contrast.js';
 export { createTheme, DENSITIES, RADII, SERENO_ACCENT, SERENO_BRAND } from './theme/create.js';
 export type { Density, Radius, Theme, ThemeOptions, ThemeVariables } from './theme/create.js';
+export { decodeTheme, encodeTheme } from './theme/code.js';
+export type { DecodedTheme } from './theme/code.js';

@@ -231,6 +231,27 @@ leaves the others as they are). `font` sets the display and the body family toge
 follow it. A host page changes the theme without reloading the frame by `postMessage({ type: 'sereno-theme', search: 'brand=...' }, origin)`, the same query string. `mode` is set on `<body>`, never on `<html>`: the page
 is same origin with the docs, and the docs' own light/dark choice (kept in `localStorage`) must not change under it.
 
+### `encodeTheme` and `decodeTheme`: a theme in a link
+
+```ts
+import { decodeTheme, encodeTheme } from '@sereno-ds/tokens/theme';
+
+encodeTheme({ brand: '#0D9488', radius: 'large', density: 'compact', fonts: { body: 'DM Sans' } }); // 's1.0d9488..lc..DM_Sans.'
+decodeTheme('s1.0d9488..lc..DM_Sans.'); // { brand: '#0d9488', accent: '#0FA695', radius: 'large', density: 'compact', fonts: { body: 'DM Sans' } }
+```
+
+The code is `s1.<brand>.<accent>.<radius><density>.<display>.<body>.<mono>`: the colours are 6 hex digits, the radius is one of `n s m l f` and the density one of `c d x`, a family name writes its spaces as `_`.
+What is the Sereno look is left out, so the look itself is `s1...md...`. There is no character a URL has to escape. `encodeTheme` throws a `TypeError` for what `createTheme` would refuse; `decodeTheme` **never throws**: it returns `null`
+for anything that is not a code this version wrote (the wrong shape or version, a colour that is not 6 hex digits, an unknown radius or density, a family name `createTheme` would refuse, a value that is not a string), and whatever
+it does return is something `createTheme` accepts. A broken link is a reason to start from the Sereno look, not an error.
+
+### Trying a theme: `/design-system/theme/`
+
+The theme playground of the docs puts it together: a brand colour (the native picker and a hex field), roundness, density, the heading and body fonts and light or dark, the preview above in an iframe that follows the controls,
+the **contrast report** (what the fit changed, in words, from `adjustments`, and whether every pair passes), **Copy CSS** and **Copy JSON** (the `createTheme` options and its variables), and the share code, which is also in the link
+(`?t=<code>&mode=dark`) and is saved in the browser. A link wins over what was saved, and a link with a code that cannot be read starts from the Sereno look and says so (it does not fall back to what was saved).
+The fonts it offers are the seven the docs ship (`apps/docs/src/design-system/fonts.ts`); the copied CSS names the family only, so an app has to load the font files itself.
+
 ## The literal colours that are not part of a theme
 
 The components and `styles.css` are free of literal colours except three, each decided, and a test (`scripts/literal-colors.test.mjs`, in

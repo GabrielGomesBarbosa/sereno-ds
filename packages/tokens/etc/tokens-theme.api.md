@@ -31,6 +31,12 @@ export function createPalette(seed: string): Palette;
 export function createTheme(options?: ThemeOptions): Theme;
 
 // @public
+export type DecodedTheme = Required<Pick<ThemeOptions, 'brand' | 'accent' | 'radius' | 'density'>> & Pick<ThemeOptions, 'fonts'>;
+
+// @public
+export function decodeTheme(code: unknown): DecodedTheme | null;
+
+// @public
 export const DENSITIES: {
     readonly compact: 0.9;
     readonly default: 1;
@@ -39,6 +45,9 @@ export const DENSITIES: {
 
 // @public (undocumented)
 export type Density = keyof typeof DENSITIES;
+
+// @public
+export function encodeTheme(options?: ThemeOptions): string;
 
 // @public
 export function fitTheme(palette: Palette): {
