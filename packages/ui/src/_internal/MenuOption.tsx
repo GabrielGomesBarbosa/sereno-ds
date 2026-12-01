@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Check } from 'lucide-react';
+import { concentric, LIST_INSET } from './concentric';
 import { sx } from './style';
 
 type Size = 'sm' | 'md' | 'lg';
@@ -60,7 +61,8 @@ export function MenuOption({ label, selected, active, disabled, coarse, padY, st
         gap: 'var(--space-2)',
         minHeight: coarse ? 44 : undefined,
         padding: `${padY}px var(--space-3)`,
-        borderRadius: 'var(--radius-sm)',
+        // Concentric with the list around it (#224), not a fixed token.
+        borderRadius: concentric(LIST_INSET),
         cursor: disabled ? 'not-allowed' : 'pointer',
         color: disabled ? 'var(--text-disabled)' : 'var(--text-primary)',
         background: active && !disabled ? 'var(--bg-subtle)' : 'transparent',

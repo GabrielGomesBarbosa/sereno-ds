@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { createPortal } from 'react-dom';
+import { concentric, LIST_INSET } from '../_internal/concentric';
 import { sx } from '../_internal/style';
 import { useOutsidePress } from '../_internal/useOutsidePress';
 
@@ -406,7 +407,8 @@ export function Menu({ trigger, adornment, items, children, header, label, align
                         width: '100%',
                         padding: 'var(--space-2) var(--space-3)',
                         border: 'none',
-                        borderRadius: 'var(--radius-sm)',
+                        // Concentric with the panel around it (#224), not a fixed token.
+                        borderRadius: concentric(LIST_INSET),
                         background: active ? 'var(--bg-subtle)' : 'transparent',
                         // The active row is not the DOM-focused element (the panel is), so mark it for keyboard users.
                         boxShadow: active && inputMode === 'keyboard' ? 'var(--focus-ring)' : 'none',
