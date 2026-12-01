@@ -472,6 +472,14 @@ previews (test locally + on the branch).
   closes the Dialog. The `Dialog` already ignores an Esc that is `defaultPrevented`, so
   nothing else is needed. `Dialog.escape.test.tsx` has one case per component that handles
   Esc: a new one adds its case there.
+- **A row inset in a rounded list has a concentric corner (#224).** A highlighted row (an option,
+  a menu item, a flyout item) sits inside a surface that has a border and padding, so its radius is
+  the surface's radius minus that inset, not a token of its own: use `concentric()` from
+  `_internal/concentric.ts` (`LIST_INSET` is the 1px border plus the `--space-1` padding of
+  `menuSurfaceStyle`). A fixed `--radius-sm` looks right only at the Sereno roundness and stops
+  following the corner as `--radius-factor` grows (the list is 30px round at Full, the row was 18px).
+  `concentric-rows.spec.ts` measures the first and last row of the Select, the Autocomplete and the
+  Menu at factors 0, 1 and 3: a new list-like component adds its case there.
 - **A popup that can open inside a `Dialog` must not be clipped by it.** The `Dialog` body
   scrolls and clips an absolute child, so inside a `position: fixed` container the popup is
   portalled to `<body>` (`_internal/useMenuPlacement` answers `'fixed'` there; `Select`,
