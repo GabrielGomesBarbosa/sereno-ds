@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { ChevronDown } from 'lucide-react';
+import { concentric } from '../../_internal/concentric';
 import { sx } from '../../_internal/style';
 import { ParentDisabledContext, SectionMatchedContext, type SidebarNavContextValue, useSidebarNavContext } from './sidebarNavContext';
 import { itemShows, matchRank, matchesOwn, subItemsOf, type SearchableProps } from './sidebarSearch';
@@ -372,7 +373,8 @@ export function SubItem({ value, label, count, disabled: disabledProp, compact =
         height: compact ? 32 : 34,
         padding: '0 var(--space-2)',
         border: 'none',
-        borderRadius: 'var(--radius-sm)',
+        // In the collapsed rail's flyout the row is inset by the popover's padding: concentric with it (#224). In the accordion it sits in the nav, which is not rounded.
+        borderRadius: compact ? concentric('calc(5px * var(--scaling))') : 'var(--radius-sm)',
         cursor: disabled ? 'not-allowed' : 'pointer',
         textAlign: 'left',
         fontFamily: 'var(--font-body)',
