@@ -95,9 +95,14 @@ const EXIT_MS = 180;
 let seq = 0;
 const nextId = () => `t${Date.now().toString(36)}-${(seq++).toString(36)}`;
 
-// Same visually-hidden shape as Table's <caption> (see Table.tsx's srOnlyStyle).
+// Same visually-hidden shape as Table's <caption> (see Table.tsx's srOnlyStyle), pinned to the top-left corner of the page.
+// The two regions are portalled to the end of <body>; with no `top` / `left` an absolutely positioned box stands where the flow
+// left it, which in an app whose shell is the height of the window is right below it, and it adds to the scrollable area of
+// the document: a page that should not scroll got a scrollbar for one pixel (#226). At 0,0 it adds nothing.
 const srOnlyStyle: React.CSSProperties = {
   position: 'absolute',
+  top: 0,
+  left: 0,
   width: 1,
   height: 1,
   overflow: 'hidden',
