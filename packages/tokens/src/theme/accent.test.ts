@@ -50,7 +50,7 @@ describe('fitAccent', () => {
         if ((m = /^color-mix\(in srgb,\s*var\(--accent-(\d+)\)\s*(\d+)%,\s*var\(--neutral-(\d+)\)\)$/.exec(v))) return mixSrgb(palette[Number(m[1])], neutral(m[3]), Number(m[2]) / 100);
         return v.toUpperCase();
       };
-      for (const [fg, bg, min] of [['--text-accent', '--bg-surface', 4.5], ['--text-accent', '--bg-canvas', 4.5], ['--text-accent', '--bg-accent-soft', 4.5], ['--interactive-accent-fg', '--interactive-accent', 4.5]] as const) {
+      for (const [fg, bg, min] of [['--text-accent', '--bg-surface', 4.5], ['--text-accent', '--bg-canvas', 4.5], ['--text-accent', '--bg-accent-soft', 4.5], ['--interactive-accent-fg', '--interactive-accent', 4.5], ['--interactive-accent-fg', '--interactive-accent-hover', 4.5], ['--interactive-accent-fg', '--interactive-accent-active', 4.5]] as const) {
         const ratio = contrastRatio(value(fg), value(bg));
         if (ratio < min) out.push(`${theme} ${fg} on ${bg}: ${ratio.toFixed(2)}:1`);
       }
@@ -78,6 +78,21 @@ describe('fitAccent', () => {
       expect(fit.results.every((r) => r.ok), s).toBe(true);
       expect(fit.adjustments.length, s).toBe(Object.keys(fit.overrides.light).length + Object.keys(fit.overrides.dark).length);
     }
+  });
+
+  it('keeps the label readable on hover and press, which is what the fit of the accent used to leave out (#214)', () => {
+    const light = readFileSync(new URL('../../colors.css', import.meta.url), 'utf8');
+    // the Sereno accent has a dark label, so on the light theme its fill has to go lighter, not darker, when it is hovered and pressed
+    expect(declared(lightBlock, '--interactive-accent-hover')).toBe('var(--accent-400)');
+    expect(declared(lightBlock, '--interactive-accent-active')).toBe('var(--accent-300)');
+    expect(contrastRatio('#04231F', sereno(600)), 'the old hover step, with the dark label').toBeLessThan(4.5);
+    expect(contrastRatio('#04231F', sereno(700)), 'the old active step, with the dark label').toBeLessThan(4.5);
+    expect(light).toContain('--interactive-accent-fg:#04231F');
+    // a dark accent gets a white label, and then hover and press go darker: the other direction, from the same function
+    const fit = fitAccent(createAccentPalette('#0A5F57'));
+    expect(fit.overrides.light['--interactive-accent-fg']).toBe('#FFFFFF');
+    expect(fit.overrides.light['--interactive-accent-hover']).toMatch(/^var\(--accent-[6-9]00\)$/);
+    expect(fit.results.every((r) => r.ok)).toBe(true);
   });
 
   it('is not vacuous: a pale accent fails without the fit', () => {
