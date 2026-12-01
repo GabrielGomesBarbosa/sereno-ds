@@ -26,6 +26,12 @@ async function choose(page: Page, label: string, option: string | RegExp) {
   await page.getByRole('option', { name: option }).click();
 }
 
+/** Roundness is a slider with a stop for each radius: none, small, medium, large, full. */
+const STOP = { None: 0, Small: 1, Medium: 2, Large: 3, Full: 4 } as const;
+async function roundness(page: Page, stop: keyof typeof STOP) {
+  await drawer(page).getByRole('slider', { name: 'Roundness' }).fill(String(STOP[stop]));
+}
+
 test('by default nothing is applied: no stylesheet, no chip, the drawer is closed', async ({ page }) => {
   await open(page);
   await expect(gear(page)).toBeVisible();
@@ -41,22 +47,28 @@ test('the gear opens a drawer beside the page, not over it: the page stays usabl
   await gear(page).click();
   await expect(drawer(page)).toBeVisible();
   await expect(drawer(page)).toHaveAttribute('aria-modal', 'false');
-  for (const name of ['Brand colour', 'Roundness', 'Density', 'Heading font', 'Body font']) {
+  for (const name of ['Roundness', 'Density', 'Heading font', 'Body font']) {
     await expect(drawer(page).getByLabel(name, { exact: true }).first()).toBeVisible();
   }
+  await expect(drawer(page).getByRole('slider', { name: 'Roundness' }), 'roundness is a slider, not a select').toBeVisible();
+  await expect(drawer(page).getByLabel('Brand colour'), 'the palette is for a second version').toHaveCount(0);
   // a click on the page behind reaches it: the sidebar link navigates, the drawer stays
   await page.getByRole('link', { name: 'IconButton', exact: true }).first().click();
   await expect(page).toHaveURL(/icon-button/);
   await expect(drawer(page)).toBeVisible();
-  // the gear closes it
+  // it is a full-height panel and covers the header, gear included: it closes with its own X
+  await drawer(page).getByRole('button', { name: 'Fechar' }).click();
+  await expect(drawer(page)).toHaveCount(0);
   await gear(page).click();
+  await expect(drawer(page)).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(drawer(page)).toHaveCount(0);
 });
 
 test('roundness changes every corner of the page you are on, and the chip, the link and the browser know', async ({ page }) => {
   await open(page);
   await gear(page).click();
-  await choose(page, 'Roundness', 'Large');
+  await roundness(page, 'Large');
   await expect.poll(() => buttonRadius(page)).toBe('15px');
   expect(await injected(page)).toBe(true);
   await expect(chip(page)).toBeVisible();
@@ -65,19 +77,17 @@ test('roundness changes every corner of the page you are on, and the chip, the l
   await expect(drawer(page).getByRole('button', { name: 'Reset' })).toBeEnabled();
 });
 
-test('density and the brand colour reach the components too', async ({ page }) => {
+test('density reaches the components too', async ({ page }) => {
   await open(page);
   await gear(page).click();
   await choose(page, 'Density', 'Compact');
-  await drawer(page).getByRole('textbox', { name: 'Brand colour', exact: true }).fill('#0d9488');
-  const look = () => page.locator('[data-example-preview] button').first().evaluate((el) => ({ height: getComputedStyle(el).height, background: getComputedStyle(el).backgroundColor }));
-  await expect.poll(look).toEqual({ height: '36px', background: 'rgb(13, 148, 136)' });
+  await expect.poll(() => page.locator('[data-example-preview] button').first().evaluate((el) => getComputedStyle(el).height)).toBe('36px');
 });
 
 test('it survives going to another page, and a reload', async ({ page }) => {
   await open(page);
   await gear(page).click();
-  await choose(page, 'Roundness', 'Large');
+  await roundness(page, 'Large');
   await page.getByRole('link', { name: 'Badge', exact: true }).first().click();
   await expect(page).toHaveURL(/badge/);
   expect(await injected(page), 'a client-side navigation keeps the theme').toBe(true);
@@ -89,8 +99,9 @@ test('it survives going to another page, and a reload', async ({ page }) => {
 test('reset puts the docs back exactly: the stylesheet, the chip, the link and what was saved', async ({ page }) => {
   await open(page);
   await gear(page).click();
-  await choose(page, 'Roundness', 'Large');
+  await roundness(page, 'Large');
   await choose(page, 'Density', 'Compact');
+  await drawer(page).getByRole('button', { name: 'Fechar' }).click(); // the chip is under the drawer while it is open
   await chip(page).click();
   await expect.poll(() => buttonRadius(page)).toBe('10px');
   expect(await page.locator('[data-example-preview] button').first().evaluate((el) => getComputedStyle(el).height)).toBe('40px');
@@ -114,12 +125,24 @@ test('Copy link copies the address with the theme in it', async ({ page, context
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page);
   await gear(page).click();
-  await choose(page, 'Roundness', 'Large');
+  await roundness(page, 'Large');
   await drawer(page).getByRole('button', { name: 'Copy link' }).click();
   await expect(page.getByRole('region', { name: 'Notifications' }).getByText('Link copied')).toBeVisible();
   const link = new URL(await page.evaluate(() => navigator.clipboard.readText()));
   expect(link.pathname).toBe(BUTTON);
   expect(link.searchParams.get('t')).toBe('s1...ld...');
+});
+
+test('the drawer covers the header, and has the light and dark switch the header toggle is under', async ({ page }) => {
+  await open(page);
+  await gear(page).click();
+  const panel = await drawer(page).boundingBox();
+  expect(panel!.y, 'it starts at the top of the window').toBeLessThanOrEqual(1);
+  expect(panel!.y + panel!.height, 'and ends at the bottom').toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
+  const html = () => page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  const before = await html();
+  await drawer(page).getByRole('switch', { name: 'Dark mode' }).click();
+  await expect.poll(html).not.toBe(before);
 });
 
 test('the Tokens page points at the gear, and no longer has a slider of its own', async ({ page }) => {
@@ -135,7 +158,7 @@ test('on a phone the drawer is a bottom sheet, and the chip is only "Reset"', as
   const box = await drawer(page).boundingBox();
   expect(box!.y + box!.height, 'it sits at the bottom').toBeGreaterThan(805);
   expect(box!.width, 'it is as wide as the screen').toBeGreaterThan(370);
-  await choose(page, 'Roundness', 'Large');
+  await roundness(page, 'Large');
   await expect(chip(page)).toBeVisible();
   await expect(chip(page).locator('.ds-custom-chip-text')).toBeHidden();
 });

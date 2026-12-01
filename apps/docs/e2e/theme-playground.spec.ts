@@ -68,8 +68,7 @@ test('a half typed colour keeps the last good theme and says what is wrong, and 
 
 test('the controls: roundness, density and the two fonts', async ({ page }) => {
   const frame = await open(page);
-  await page.getByRole('combobox', { name: 'Roundness' }).click();
-  await page.getByRole('option', { name: 'Large' }).click();
+  await page.getByRole('slider', { name: 'Roundness' }).fill('3'); // none, small, medium, large, full
   await page.getByRole('combobox', { name: 'Density' }).click();
   await page.getByRole('option', { name: 'Compact' }).click();
   await expect.poll(() => look(frame)).toEqual({ background: SERENO.background, height: '36px', radius: '15px' });
@@ -98,7 +97,7 @@ test('opening a link restores the theme, in the controls and in the preview', as
   const frame = await open(page, '?t=s1.0d9488..lc.Lora.DM_Sans.&mode=dark');
   expect(await look(frame)).toEqual({ background: expect.any(String), height: '36px', radius: '15px' });
   await expect(hexField(page)).toHaveValue('#0d9488');
-  await expect(page.getByRole('combobox', { name: 'Roundness' })).toContainText('Large');
+  await expect(page.getByRole('slider', { name: 'Roundness' })).toHaveValue('3');
   await expect(page.getByRole('combobox', { name: 'Density' })).toContainText('Compact');
   await expect(page.getByRole('combobox', { name: 'Heading font' })).toContainText('Lora');
   await expect(page.getByRole('combobox', { name: 'Body font' })).toContainText('DM Sans');
@@ -199,7 +198,7 @@ test('on a phone the page fits: nothing is wider than the screen', async ({ page
   expect(wide.out).toEqual([]);
   expect(wide.scroll).toBeLessThanOrEqual(wide.width);
   // the controls are usable at that width: tap targets of at least 40px
-  for (const name of ['Roundness', 'Density', 'Heading font', 'Body font']) {
+  for (const name of ['Density', 'Heading font', 'Body font']) {
     const box = await page.getByRole('combobox', { name }).boundingBox();
     expect(box!.height, name).toBeGreaterThanOrEqual(40);
   }
