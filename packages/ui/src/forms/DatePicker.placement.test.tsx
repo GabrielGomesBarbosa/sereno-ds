@@ -37,7 +37,7 @@ describe('DatePicker placement', () => {
       const calendar = openCalendar();
       expect(container.contains(calendar)).toBe(true);
       expect(calendar.style.position).toBe('absolute');
-      expect(calendar.style.top).toBe('calc(100% + 6px)');
+      expect(calendar.style.top).toBe('calc(100% + 6px * var(--scaling))');
     });
 
     it('leaves Tab alone: no hand-over of the focus', () => {

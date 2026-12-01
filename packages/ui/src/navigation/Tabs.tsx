@@ -307,7 +307,7 @@ function Tab({ value, icon, count, children, style, ...rest }: TabsTabProps) {
           style={sx({
             fontSize: 'var(--text-2xs)',
             fontWeight: 'var(--weight-bold)',
-            padding: '1px 6px',
+            padding: '1px calc(6px * var(--scaling))',
             borderRadius: '999px',
             background: active ? 'var(--bg-brand-soft)' : pill ? 'var(--bg-surface)' : 'var(--bg-subtle)',
             // text-muted here was < 4.5:1 on bg-subtle (SS-230) - text-secondary
@@ -370,8 +370,8 @@ function ScrollChevron({ side, fade, pill, onClick }: { side: 'left' | 'right'; 
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          width: 26,
-          height: 26,
+          width: 'calc(26px * var(--scaling))',
+          height: 'calc(26px * var(--scaling))',
           borderRadius: '999px',
           border: '1px solid var(--border-strong)',
           // White, matching the DS's other floating circular controls.

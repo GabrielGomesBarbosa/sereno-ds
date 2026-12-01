@@ -201,7 +201,7 @@ function HeaderCell({ align = 'left', width, sortKey, sort, onSort, srOnly, chil
           style={sx({
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 4,
+            gap: 'var(--space-1)',
             width: '100%',
             justifyContent: align === 'right' ? 'flex-end' : align === 'center' ? 'center' : 'flex-start',
             border: 'none',

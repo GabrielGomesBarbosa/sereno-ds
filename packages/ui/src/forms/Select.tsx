@@ -389,7 +389,7 @@ function CustomSelect({
             position: 'absolute',
             left: 0,
             right: 0,
-            ...(place.above ? { bottom: 'calc(100% + 6px)' } : { top: 'calc(100% + 6px)' }),
+            ...(place.above ? { bottom: 'calc(100% + 6px * var(--scaling))' } : { top: 'calc(100% + 6px * var(--scaling))' }),
             maxHeight: place.maxH,
             zIndex: 100,
           })}

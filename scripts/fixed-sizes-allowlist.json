@@ -1,0 +1,114 @@
+{
+  "_internal/MenuOption.tsx | minWidth: 160": {
+    "count": 1,
+    "reason": "The minimum width of a menu row: a content width, and the text does not scale."
+  },
+  "core/Menu.tsx | width: 240": {
+    "count": 1,
+    "reason": "The default width of the menu panel in the positioning math (JavaScript): a content width."
+  },
+  "core/StatCard.tsx | height: 6": {
+    "count": 1,
+    "reason": "The thickness of the progress bar: a graphic, like a border."
+  },
+  "feedback/Dialog.tsx | width: 36": {
+    "count": 1,
+    "reason": "The drag handle of the sheet: a graphic."
+  },
+  "feedback/Dialog.tsx | height: 4": {
+    "count": 1,
+    "reason": "The drag handle of the sheet: a graphic."
+  },
+  "feedback/EmptyState.tsx | maxWidth: 340": {
+    "count": 1,
+    "reason": "The width of the text block: a content width."
+  },
+  "feedback/Toast.tsx | maxWidth: 420": {
+    "count": 1,
+    "reason": "The width of the toast: a content width."
+  },
+  "forms/Autocomplete.tsx | width: 18": {
+    "count": 1,
+    "reason": "The loading spinner: a graphic of the size of an icon, and icons do not scale."
+  },
+  "forms/Autocomplete.tsx | height: 18": {
+    "count": 1,
+    "reason": "The loading spinner: a graphic of the size of an icon, and icons do not scale."
+  },
+  "forms/AvatarUpload.tsx | minWidth: 200": {
+    "count": 1,
+    "reason": "The minimum width of the menu: a content width."
+  },
+  "forms/_internal/CalendarGrid.tsx | gap: 4": {
+    "count": 1,
+    "reason": "The gap between the day dots: the dots are fixed graphics."
+  },
+  "forms/_internal/CalendarGrid.tsx | minHeight: 12": {
+    "count": 1,
+    "reason": "The room kept for the row of day dots: the dots are fixed graphics."
+  },
+  "navigation/BottomNav.tsx | right: -5": {
+    "count": 1,
+    "reason": "The optical offset of the badge dot over its icon."
+  },
+  "navigation/BottomNav.tsx | minWidth: 8": {
+    "count": 1,
+    "reason": "The badge dot: a graphic."
+  },
+  "navigation/BottomNav.tsx | height: 8": {
+    "count": 1,
+    "reason": "The badge dot: a graphic."
+  },
+  "navigation/SidebarNav.tsx | width: 6": {
+    "count": 1,
+    "reason": "The dot of the active item: a graphic."
+  },
+  "navigation/SidebarNav.tsx | height: 6": {
+    "count": 1,
+    "reason": "The dot of the active item: a graphic."
+  },
+  "navigation/Stepper.tsx | height: 8": {
+    "count": 1,
+    "reason": "The step dot (and the long pill of the active one): a graphic."
+  },
+  "navigation/_internal/SidebarNavItems.tsx | width: 20": {
+    "count": 1,
+    "reason": "The slot of an icon: icons do not scale."
+  },
+  "navigation/_internal/SidebarNavItems.tsx | height: 20": {
+    "count": 1,
+    "reason": "The slot of an icon: icons do not scale."
+  },
+  "navigation/_internal/SidebarNavItems.tsx | width: 6": {
+    "count": 1,
+    "reason": "The dot of an item: a graphic."
+  },
+  "navigation/_internal/SidebarNavItems.tsx | height: 6": {
+    "count": 1,
+    "reason": "The dot of an item: a graphic."
+  },
+  "navigation/_internal/SidebarSubmenuPopover.tsx | minWidth: 196": {
+    "count": 1,
+    "reason": "The width of the flyout: a content width."
+  },
+  "navigation/_internal/SidebarSubmenuPopover.tsx | maxWidth: 264": {
+    "count": 1,
+    "reason": "The width of the flyout: a content width."
+  },
+  "navigation/_internal/SidebarSubmenuPopover.tsx | width: 8": {
+    "count": 1,
+    "reason": "The arrow of the flyout (a rotated square): a graphic."
+  },
+  "navigation/_internal/SidebarSubmenuPopover.tsx | height: 8": {
+    "count": 1,
+    "reason": "The arrow of the flyout (a rotated square): a graphic."
+  },
+  "navigation/_internal/SidebarSubmenuPopover.tsx | width: 16": {
+    "count": 1,
+    "reason": "The slot of an icon: icons do not scale."
+  },
+  "navigation/_internal/SidebarSubmenuPopover.tsx | height: 16": {
+    "count": 1,
+    "reason": "The slot of an icon: icons do not scale."
+  }
+}

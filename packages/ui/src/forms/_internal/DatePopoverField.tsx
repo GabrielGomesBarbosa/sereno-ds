@@ -211,7 +211,7 @@ export const DatePopoverField = React.forwardRef<DatePopoverFieldHandle, DatePop
         // a narrow field (e.g. a compact "Data" next to "Motivo")
         // would otherwise squeeze it. `left`/`right: 0` already
         // matches the trigger's own width for anything wider.
-        minWidth: 272,
+        minWidth: 'calc(272px * var(--scaling))',
         background: 'var(--bg-surface)',
         border: 'var(--border-width-hairline) solid var(--border-default)',
         borderRadius: 'var(--radius-md)',
@@ -284,8 +284,8 @@ export const DatePopoverField = React.forwardRef<DatePopoverFieldHandle, DatePop
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                marginRight: -4,
-                padding: 4,
+                marginRight: 'calc(-4px * var(--scaling))',
+                padding: 'var(--space-1)',
                 border: 'none',
                 borderRadius: 'var(--radius-sm)',
                 background: 'transparent',
@@ -299,7 +299,7 @@ export const DatePopoverField = React.forwardRef<DatePopoverFieldHandle, DatePop
         </div>
 
         {open && place?.strategy === 'inline' &&
-          renderPopover({ position: 'absolute', top: 'calc(100% + 6px)', left: 0, right: 0, zIndex: 20 })}
+          renderPopover({ position: 'absolute', top: 'calc(100% + 6px * var(--scaling))', left: 0, right: 0, zIndex: 20 })}
         {open && place?.strategy === 'fixed' &&
           createPortal(
             renderPopover({
