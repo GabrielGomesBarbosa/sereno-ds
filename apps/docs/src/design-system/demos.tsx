@@ -37,6 +37,7 @@ import { paginationDemos } from './demos/pagination';
 import { alertDemos } from './demos/alert';
 import { toastDemos } from './demos/toast';
 import { dialogDemos } from './demos/dialog';
+import { drawerDemos } from './demos/drawer';
 import { skeletonDemos } from './demos/skeleton';
 import { emptyStateDemos } from './demos/empty-state';
 
@@ -81,6 +82,7 @@ export const DEMOS: Record<string, Record<string, React.FC>> = {
   alert: alertDemos,
   toast: toastDemos,
   dialog: dialogDemos,
+  drawer: drawerDemos,
   skeleton: skeletonDemos,
   'empty-state': emptyStateDemos,
 };

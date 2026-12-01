@@ -32,13 +32,15 @@ const ENABLED = ':not([disabled]):not([aria-disabled=true])';
 /** At most this many elements per demo get a hover and a focus image: bounded, and the first ones are the variants. */
 const MAX_STATES_PER_EXAMPLE = 6;
 const MAX_OPEN_PER_EXAMPLE = 3;
+/** Pages whose examples have more openers worth photographing than that: the Drawer's five sizes. */
+const MAX_OPEN_BY_PAGE: Record<string, number> = { drawer: 5 };
 /** The pressed state (mouse button held down on it) of the first few buttons of each example. */
 const MAX_PRESS_PER_EXAMPLE = 3;
 /** A button that presses without opening anything: a trigger that says it opens something would change the page. */
 const PRESSABLE = 'button:not([aria-haspopup]):not([aria-expanded]), [role=button]:not([aria-haspopup]):not([aria-expanded])';
 
 /** Pages whose demos are buttons that open something (a dialog, a toast) with no `aria-haspopup` to say so. */
-const OPENS_ON_ANY_BUTTON = new Set(['dialog', 'toast']);
+const OPENS_ON_ANY_BUTTON = new Set(['dialog', 'drawer', 'toast']);
 
 /**
  * The docs scroll inside a panel, and a scroll offset with a fractional part moves every element by a
@@ -357,7 +359,7 @@ for (const meta of COMPONENTS) {
       if (!withStates) continue;
       const triggerSel = OPENS_ON_ANY_BUTTON.has(meta.slug) ? `button${ENABLED}` : `[aria-haspopup]${ENABLED}, [aria-expanded]${ENABLED}`;
       const triggers = preview.locator(triggerSel);
-      const openCount = Math.min(await triggers.count(), MAX_OPEN_PER_EXAMPLE);
+      const openCount = Math.min(await triggers.count(), MAX_OPEN_BY_PAGE[meta.slug] ?? MAX_OPEN_PER_EXAMPLE);
       for (let j = 0; j < openCount; j++) {
         // Every opening starts on a freshly loaded page: nothing focused, hovered or scrolled by what came before.
         if (j === 0) await openComponentPage(page, meta.category, meta.slug, examples.length);
@@ -375,9 +377,9 @@ for (const meta of COMPONENTS) {
         const overlays = await newOverlayBoxes(page, before);
         const shown = frame(previewBox, overlays);
         // A dialog is alone on a plain background, near the demo or not: what is behind it is the rest of the page,
-        // which changes with every example added. (Only the Dialog page: the calendar popup of a date picker has
+        // which changes with every example added. (Only the Dialog and Drawer pages: the calendar popup of a date picker has
         // role=dialog too, and a toast of the docs lives inside its demo; both are photographed with it.)
-        const dialogPage = meta.slug === 'dialog';
+        const dialogPage = meta.slug === 'dialog' || meta.slug === 'drawer';
         const alone = shown.far || dialogPage;
         if (alone) await hidePageBehind(page);
         let box = shown.box;

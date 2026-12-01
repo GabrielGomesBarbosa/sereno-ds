@@ -463,6 +463,51 @@ export interface DividerProps extends Omit<React_2.HTMLAttributes<HTMLHRElement>
 }
 
 // @public (undocumented)
+export const Drawer: typeof DrawerRoot & {
+    Header: {
+        (props: DialogHeaderProps): React_2.JSX.Element;
+        displayName: string;
+    };
+    Body: {
+        (props: DialogBodyProps): React_2.JSX.Element;
+        displayName: string;
+    };
+    Footer: {
+        (props: DialogFooterProps): React_2.JSX.Element;
+        displayName: string;
+    };
+    Close: {
+        (props: object): React_2.JSX.Element;
+        displayName: string;
+    };
+};
+
+// @public (undocumented)
+export type DrawerBodyProps = DialogBodyProps;
+
+// @public (undocumented)
+export type DrawerFooterProps = DialogFooterProps;
+
+// @public (undocumented)
+export type DrawerHeaderProps = DialogHeaderProps;
+
+// @public
+export interface DrawerProps extends React_2.HTMLAttributes<HTMLDivElement> {
+    // (undocumented)
+    children?: React_2.ReactNode;
+    dismissible?: boolean;
+    dividers?: boolean;
+    modal?: boolean;
+    // (undocumented)
+    onClose?: () => void;
+    // (undocumented)
+    open?: boolean;
+    side?: 'right' | 'left';
+    size?: 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
+    width?: number;
+}
+
+// @public (undocumented)
 export function EmptyState(input: EmptyStateProps): React_2.JSX.Element;
 
 // @public

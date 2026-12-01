@@ -4,7 +4,7 @@ import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { sx } from '../_internal/style';
-import { acquireScrollLock } from '../_internal/scrollLock';
+import { useOverlayLayer } from '../_internal/overlayLayer';
 import { Typography } from '../core/Typography';
 
 /**
@@ -75,10 +75,13 @@ export interface DialogFooterProps {
   fill?: boolean;
 }
 
-interface DialogContextValue {
+/** What the parts of a panel (`Header`, `Body`, `Footer`, `Close`) read from the layer that holds them. `Dialog` and `Drawer` both provide it. */
+export interface DialogContextValue {
   titleId: string;
   onClose?: () => void;
   full: boolean;
+  /** The body takes the height that is left, so the footer stays at the bottom (a fullscreen dialog, a side drawer). */
+  grow: boolean;
   dividers: boolean;
   hasHeader: boolean;
   hasFooter: boolean;
@@ -86,17 +89,7 @@ interface DialogContextValue {
 
 const SIZE_W = { sm: 440, md: 600, lg: 800, xl: 1000 } as const;
 
-// Cheap, dependency-free focusable check - matches what most hand-rolled
-// focus traps use. No visibility filtering: nothing inside a Dialog is ever
-// conditionally hidden today, and jsdom doesn't compute layout (offsetParent
-// is always null there), so a visibility check would be untestable dead
-// weight rather than a real safeguard.
-const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-function focusableIn(el: HTMLElement): HTMLElement[] {
-  return Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-}
-
-const DialogContext = React.createContext<DialogContextValue | null>(null);
+export const DialogContext = React.createContext<DialogContextValue | null>(null);
 
 function useDialogContext(component: string): DialogContextValue {
   const ctx = React.useContext(DialogContext);
@@ -126,65 +119,10 @@ function DialogRoot({
   // eslint-disable-next-line react-hooks/set-state-in-effect -- portal target is client-only
   React.useEffect(() => setMounted(true), []);
 
-  // While open: lock page scroll, bind Escape to close, trap Tab inside the
-  // panel, and restore focus to whatever had it before opening once closed.
-  // `onClose` / `dismissible` are read through refs so the effect only
-  // re-runs when `open` flips.
-  const onCloseRef = React.useRef(onClose);
-  const dismissibleRef = React.useRef(dismissible);
-  React.useEffect(() => {
-    onCloseRef.current = onClose;
-    dismissibleRef.current = dismissible;
-  });
+  // While open: lock page scroll, bind Escape to close, trap Tab inside the panel, restore focus to whatever had it before opening once
+  // closed, and pull focus into the panel when it opens (shared with `Drawer`).
   const panelRef = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    if (!open) return;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    const unlock = acquireScrollLock();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        // A popup inside the Dialog (a list, a calendar, a menu) that already used this Esc to close itself
-        // said so with `preventDefault()`: the Dialog stays, and the next Esc closes it. A component that
-        // handles Esc must call `preventDefault()` (AGENTS.md, "Esc and nested popups").
-        if (e.defaultPrevented) return;
-        if (dismissibleRef.current) onCloseRef.current?.();
-        return;
-      }
-      if (e.key !== 'Tab') return;
-      const panel = panelRef.current;
-      if (!panel) return;
-      const focusables = focusableIn(panel);
-      // No focusable content (a bare Dialog.Body with plain text): keep
-      // focus pinned on the panel itself rather than leaking to the page.
-      if (focusables.length === 0) {
-        e.preventDefault();
-        return;
-      }
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      unlock();
-      document.removeEventListener('keydown', onKey);
-      // The trigger may itself have unmounted (e.g. a row it lived in was
-      // removed) - focus() on a detached element is a silent no-op, not a
-      // throw, so no need to guard beyond the null check.
-      previouslyFocused?.focus();
-    };
-  }, [open]);
-
-  // Pull focus into the dialog when it opens.
-  React.useEffect(() => {
-    if (open && mounted) panelRef.current?.focus();
-  }, [open, mounted]);
+  useOverlayLayer({ open, mounted, panelRef, onClose, dismissible, modal: true });
 
   if (!open || !mounted) return null;
 
@@ -195,7 +133,7 @@ function DialogRoot({
   const hasHeader = items.some((c) => React.isValidElement(c) && c.type === Header);
   const hasFooter = items.some((c) => React.isValidElement(c) && c.type === Footer);
 
-  const ctx: DialogContextValue = { titleId, onClose, full, dividers, hasHeader, hasFooter };
+  const ctx: DialogContextValue = { titleId, onClose, full, grow: full, dividers, hasHeader, hasFooter };
 
   return createPortal(
     <div
@@ -249,13 +187,21 @@ function DialogRoot({
   );
 }
 
+/**
+ * Whether a child of the header is the ✕, which goes in the row beside the title and not under it: `Dialog.Close`, or the close button of another
+ * layer that holds these parts (`Drawer.Close`, which says so with `dialogCloseSlot`).
+ */
+function isCloseButton(child: React.ReactNode): boolean {
+  return React.isValidElement(child) && (child.type === Close || (child.type as { dialogCloseSlot?: boolean }).dialogCloseSlot === true);
+}
+
 function Header({ title, description, children }: DialogHeaderProps) {
   const { titleId, dividers } = useDialogContext('Header');
   const pad = 'var(--space-5)';
   const hairline = 'var(--border-width-hairline) solid var(--border-default)';
 
   const items = React.Children.toArray(children);
-  const closeEl = items.find((c) => React.isValidElement(c) && c.type === Close);
+  const closeEl = items.find(isCloseButton);
   const extra = items.filter((c) => c !== closeEl);
 
   return (
@@ -288,12 +234,12 @@ function Header({ title, description, children }: DialogHeaderProps) {
 }
 
 function Body({ children }: DialogBodyProps) {
-  const { dividers, hasHeader, hasFooter, full } = useDialogContext('Body');
+  const { dividers, hasHeader, hasFooter, grow } = useDialogContext('Body');
   const pad = 'var(--space-5)';
   return (
     <div
       style={sx({
-        flex: full ? '1 1 auto' : '0 1 auto',
+        flex: grow ? '1 1 auto' : '0 1 auto',
         minHeight: 0,
         overflowY: 'auto',
         padding: dividers ? pad : hasHeader ? `0 ${pad} ${hasFooter ? 'var(--space-3)' : pad}` : pad,
@@ -357,3 +303,6 @@ function Close() {
 }
 
 export const Dialog = Object.assign(DialogRoot, { Header, Body, Footer, Close });
+
+/** The parts, for the other layers that hold the same ones (`Drawer`). Not part of the package's surface. */
+export { Header as DialogHeader, Body as DialogBody, Footer as DialogFooter, Close as DialogClose };
