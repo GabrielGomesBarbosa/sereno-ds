@@ -188,6 +188,7 @@ textarea.sereno-field {
   outline: none;
   background: var(--sd-bg);
 }
+/* The thumb is white on the track of either theme: literal on purpose (#197). */
 .sereno-switch-thumb {
   background: #fff;
 }

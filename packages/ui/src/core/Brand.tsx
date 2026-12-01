@@ -27,6 +27,7 @@ function Mark({ size, mono, decorative }: { size: number; mono: boolean; decorat
       {!mono && (
         <defs>
           <linearGradient id={gid} x1="0" y1="3" x2="0" y2="45" gradientUnits="userSpaceOnUse">
+            {/* The two colours of the gradient are literal on purpose (#197): it is the Sereno mark, a brand identity, not a theme colour. */}
             <stop offset="0" stopColor="#7d8bdf" />
             <stop offset="1" stopColor="#4f46e5" />
           </linearGradient>

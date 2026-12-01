@@ -72,6 +72,7 @@ function CropStage({ children, onPointerDown, onPointerMove, onPointerUp, onWhee
           pointerEvents: 'none',
           borderRadius: '999px',
           boxShadow: '0 0 0 9999px color-mix(in srgb, var(--bg-overlay) 80%, transparent)',
+          // Literal on purpose (#197): a white outline over the live camera image, whatever the theme.
           outline: '1px solid rgba(255, 255, 255, 0.9)',
           outlineOffset: -1,
         })}
