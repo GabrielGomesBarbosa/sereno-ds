@@ -16,6 +16,12 @@ html, body { padding: 0; margin: 0; }
   }
 }
 
+/* The Customize drawer (#217) starts under the header, so the gear, the "Reset" chip and the theme toggle stay reachable while it is open; on a phone it is the
+   bottom sheet and has no top. */
+@media (min-width: 561px) {
+  .sereno-drawer.ds-customize-drawer { top: var(--topbar-height); border-top: var(--border-width-hairline) solid var(--border-default); border-top-left-radius: 0; }
+}
+
 /* ── Design System showcase - fixed app-shell ─────────────────────────────────
    The whole DS lives in one contained column that is exactly the viewport tall.
    The header never scrolls; the sidebar and the content are two independent
@@ -97,6 +103,8 @@ html, body { padding: 0; margin: 0; }
   html { scroll-padding-top: var(--topbar-height); }
   /* Drop the "Design System" sub-label to save room, but keep the version chip. */
   .ds-header-sub { display: none; }
+  /* The "Custom theme · Reset" chip keeps only "Reset" on a phone: the header has no room for more. */
+  .ds-custom-chip-text { display: none; }
   .ds-aside { display: none; }
 
   .ds-menu-btn { display: inline-flex; }

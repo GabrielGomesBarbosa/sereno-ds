@@ -51,7 +51,7 @@ test('a colour typed in the field moves the preview, the link and the saved them
   await expect.poll(() => look(frame)).toEqual({ ...SERENO, background: TEAL });
   await expect(shareCode(page)).toHaveValue('s1.0d9488..md...');
   expect(new URL(page.url()).searchParams.get('t')).toBe('s1.0d9488..md...');
-  expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBe(JSON.stringify({ code: 's1.0d9488..md...', mode: null }));
+  expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBe(JSON.stringify({ code: 's1.0d9488..md...' }));
   await expect(page.getByText(/colour pairs pass WCAG AA/)).toBeVisible();
   // teal is too light for brand text on white: the report says what moved, in words
   await expect(page.getByRole('list', { name: 'What the contrast fit changed' }).getByRole('listitem').first()).toContainText('becomes');
@@ -108,7 +108,7 @@ test('opening a link restores the theme, in the controls and in the preview', as
 });
 
 test('a broken code in the link starts from the Sereno look, says so, and does not fall back to what was saved', async ({ page }) => {
-  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [STORAGE_KEY, JSON.stringify({ code: 's1.0d9488..md...', mode: null })]);
+  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [STORAGE_KEY, JSON.stringify({ code: 's1.0d9488..md...' })]);
   const frame = await open(page, '?t=this-is-not-a-code');
   expect(await look(frame)).toEqual(SERENO);
   await expect(page.getByText('That share code could not be read')).toBeVisible();
@@ -117,7 +117,7 @@ test('a broken code in the link starts from the Sereno look, says so, and does n
 });
 
 test('without a code in the link it opens the theme this browser saved', async ({ page }) => {
-  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [STORAGE_KEY, JSON.stringify({ code: 's1.0d9488..md...', mode: null })]);
+  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [STORAGE_KEY, JSON.stringify({ code: 's1.0d9488..md...' })]);
   const frame = await open(page);
   await expect.poll(() => look(frame)).toEqual({ ...SERENO, background: TEAL });
   await expect(hexField(page)).toHaveValue('#0d9488');
@@ -134,7 +134,7 @@ test('reset goes back to the Sereno look, and clears the link and the saved them
   await expect(hexField(page)).toHaveValue('#4A55B4');
   expect(new URL(page.url()).search).toBe('');
   expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBeNull();
-  await expect(page.getByRole('button', { name: 'Reset to Sereno' })).toBeEnabled(); // it was edited: the page does not claim "nothing to reset" until it is reopened
+  await expect(page.getByRole('button', { name: 'Reset to Sereno' }), 'there is nothing left to reset').toBeDisabled();
 });
 
 test('Copy CSS gives the CSS of the theme, and pasting it in another page gives the same look', async ({ page, context }) => {
@@ -187,7 +187,7 @@ test('the docs sidebar has the page, and it is the current one', async ({ page }
 
 test('on a phone the page fits: nothing is wider than the screen', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await open(page, '?t=s1.0d9488..lc.Lora.DM_Sans.');
+  await open(page, '?t=s1.0d9488..ld.Lora.DM_Sans.');
   const wide = await page.evaluate(() => {
     const out: string[] = [];
     for (const el of document.querySelectorAll('.cv-article section, .cv-article iframe, .cv-article pre, .cv-article input, .cv-article [role="combobox"]')) {

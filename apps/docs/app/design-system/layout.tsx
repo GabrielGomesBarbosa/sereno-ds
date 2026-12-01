@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CustomizeProvider } from '@/design-system/customize/CustomizeProvider';
 import { Shell } from '@/design-system/Shell';
 
 // The showcase is for the team/investors, not for search engines (SS-39 §D.13).
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function DesignSystemLayout({ children }: { children: React.ReactNode }) {
-  return <Shell>{children}</Shell>;
+  return (
+    <CustomizeProvider>
+      <Shell>{children}</Shell>
+    </CustomizeProvider>
+  );
 }
