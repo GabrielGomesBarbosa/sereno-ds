@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { CURATED_FONTS } from '../src/design-system/fonts';
 
 /**
  * The theme preview page (#201, `/theme-preview/`): one screen of real components painted with the theme its URL describes, the target of the
@@ -49,15 +50,53 @@ test('a value that is not understood does not take its valid neighbours with it'
 });
 
 test('a font family is applied to the display and the body variables', async ({ page }) => {
+  // names the docs do not ship are left as the theme wrote them (loading such a font is the page's job)
   await page.goto(`${PREVIEW}?font=Poppins&mono=Fira%20Code`);
   expect(await token(page, '--font-display')).toContain('"poppins"');
   expect(await token(page, '--font-body')).toContain('"poppins"');
   expect(await token(page, '--font-mono')).toContain('"fira code"');
   // `display` and `body` win over `font`
-  await page.goto(`${PREVIEW}?font=Poppins&display=Lora`);
-  expect(await token(page, '--font-display')).toContain('"lora"');
+  await page.goto(`${PREVIEW}?font=Poppins&display=Merriweather`);
+  expect(await token(page, '--font-display')).toContain('"merriweather"');
   expect(await token(page, '--font-body')).toContain('"poppins"');
 });
+
+test('a family the docs ship is reached through its next/font variable, not by name', async ({ page }) => {
+  await page.goto(`${PREVIEW}?display=Source%20Sans%203&body=DM%20Sans`);
+  const family = (v: string) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).split(',')[0].trim(), v);
+  // `"DM Sans"` is not a name the browser knows on this site (next/font generates `dmSans` for the file), so the variable has to hold the generated one
+  expect(await token(page, '--font-display')).not.toContain('"source sans 3"');
+  expect(await token(page, '--font-body')).not.toContain('"dm sans"');
+  expect(await family('--font-display')).toBe(await family('--font-source-sans-3'));
+  expect(await family('--font-body')).toBe(await family('--font-dm-sans'));
+  // and the generic stack the engine wrote stays behind it
+  expect(await token(page, '--font-display')).toContain('system-ui');
+});
+
+// Every family of the list the playground offers (#202): served from this site, loaded, and with the weights the components use.
+for (const font of CURATED_FONTS) {
+  test(`${font.name} is served from this site and loads`, async ({ page, baseURL }) => {
+    const requests: string[] = [];
+    page.on('request', (r) => requests.push(r.url()));
+    const kind = font.suits.includes('body') ? 'body' : 'mono';
+    await page.goto(`${PREVIEW}?${kind}=${encodeURIComponent(font.name)}`);
+    const unquote = (s: string) => s.trim().replace(/^["']|["']$/g, '');
+    // the first family a `next/font` variable holds is the one it generated for the file
+    const family = unquote(await page.evaluate((v) => getComputedStyle(document.documentElement).getPropertyValue(v).split(',')[0], font.cssVar));
+    expect(family, `${font.cssVar} is set on <html>`).not.toBe('');
+    const face = () =>
+      page.evaluate((f) => {
+        const hit = [...document.fonts].find((x) => x.family.replace(/^["']|["']$/g, '') === f && x.status === 'loaded');
+        return hit ? { weight: hit.weight } : null;
+      }, family);
+    await expect.poll(face, { message: `${font.name} (${family}) loaded` }).not.toBeNull();
+    if (!['Inter', 'Manrope', 'JetBrains Mono'].includes(font.name)) expect((await face())?.weight, 'the weights the components use').toBe('400 700');
+    // nothing left the site (a CDN, Google Fonts), and the file came from the build's own media folder
+    const origin = new URL(baseURL!).origin;
+    expect(requests.filter((u) => !u.startsWith('data:') && new URL(u).origin !== origin), 'requests to another origin').toEqual([]);
+    expect(requests.some((u) => /\/_next\/static\/media\/.+\.woff2$/.test(u)), 'the woff2 request').toBe(true);
+  });
+}
 
 test('the mode is the page’s own: the docs’ choice in localStorage is not touched', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('theme', 'light'));
