@@ -232,4 +232,17 @@ describe('ToastProvider / useToast', () => {
     expect(assertive).toHaveTextContent('Payment failed');
     expect(polite).toHaveTextContent('');
   });
+
+  it('pins the hidden live regions to the top-left corner, so they add nothing to the scrollable area of the page (#226)', () => {
+    mount({ current: null });
+    // They are portalled to the end of <body>. Absolutely positioned with no top / left they stand right below the content, and in an app whose
+    // shell is the height of the window that makes the page scroll by a pixel (a second scrollbar). The real layout is checked in the browser
+    // (apps/docs/e2e/shell-scroll.spec.ts); here, that both are given the corner.
+    for (const region of ['polite', 'assertive']) {
+      const el = document.body.querySelector<HTMLElement>(`[aria-live="${region}"]`)!;
+      expect(el.style.position).toBe('absolute');
+      expect(el.style.top).toBe('0px');
+      expect(el.style.left).toBe('0px');
+    }
+  });
 });

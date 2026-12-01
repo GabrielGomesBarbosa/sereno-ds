@@ -3,10 +3,10 @@
 import * as React from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { createTheme, decodeTheme, encodeTheme, type DecodedTheme, type Density, type Radius } from '@sereno-ds/tokens/theme';
-import { Alert, Badge, Button, Card, Input, Select, Switch, ToastProvider, Typography, useToast } from '@sereno-ds/ui';
+import { Alert, Badge, Button, Card, Input, Switch, ToastProvider, Typography, useToast } from '@sereno-ds/ui';
 import { Check, Copy, RotateCcw } from 'lucide-react';
-import { CURATED_FONTS } from './fonts';
+import { useCustomize } from './customize/customizeContext';
+import { ThemeControls } from './customize/ThemeControls';
 import { type PreviewMode, toPreviewSearch } from './previewParams';
 import { READY_MESSAGE, THEME_MESSAGE } from './ThemePreview';
 
@@ -14,121 +14,39 @@ import { READY_MESSAGE, THEME_MESSAGE } from './ThemePreview';
  * The theme playground (#203): the controls of a theme, the preview of #201 in an iframe that follows them, what the contrast fit changed in words,
  * the CSS and the JSON to copy, and a short code that goes in the link.
  *
- * Where the theme comes from, in this order: the code in the link (`?t=`; a code that cannot be read starts from the Sereno look, and says so, it does
- * not fall back to what was saved), what this browser saved the last time, the Sereno look. Every change writes the link (`history.replaceState`, so
- * the Back button does not step through every colour) and saves. `?mode=` is the preview's light or dark; without it the preview follows the docs.
+ * The theme itself is the global one of the gear in the header (#217): where it comes from (the link, what the browser saved, the Sereno look), how
+ * it is saved and applied to the docs is `customize/CustomizeProvider.tsx`'s; the controls are the same component as the drawer's. What this page keeps
+ * of its own is the preview's light or dark (`?mode=`; without it the preview follows the docs), which is the preview's and not the theme's.
  *
  * The preview is told by message, not reloaded (`ThemePreview.tsx`): it says when it is listening and is answered with the theme.
  */
 
-const STORAGE_KEY = 'sereno-ds:theme-playground';
-
-interface State {
-  options: DecodedTheme;
-  /** `null`: the preview follows the docs' own light or dark. */
-  mode: PreviewMode | null;
-}
-
-const DEFAULT: State = { options: decodeTheme(encodeTheme())!, mode: null };
-const DEFAULT_CODE = encodeTheme();
-
-const HEX = /^#?([0-9a-f]{6})$/i;
 const asMode = (value: string | null | undefined): PreviewMode | null => (value === 'light' || value === 'dark' ? value : null);
-
-const RADIUS_LABEL: Record<Radius, string> = { none: 'None', small: 'Small', medium: 'Medium (Sereno)', large: 'Large', full: 'Full' };
-const DENSITY_LABEL: Record<Density, string> = { compact: 'Compact', default: 'Default (Sereno)', comfortable: 'Comfortable' };
-const SERENO_FONT = { display: 'Manrope', body: 'Inter' } as const;
-
-/** Where the page opened: the code in the link, or what was saved. `broken` is a code that was in the link and could not be read. */
-function openingState(search: string, saved: string | null): { state: State; broken: boolean } {
-  const params = new URLSearchParams(search);
-  const mode = asMode(params.get('mode'));
-  if (params.has('t')) {
-    const options = decodeTheme(params.get('t'));
-    return options ? { state: { options, mode }, broken: false } : { state: { ...DEFAULT, mode }, broken: true };
-  }
-  if (saved) {
-    try {
-      const parsed: unknown = JSON.parse(saved);
-      const { code, mode: savedMode } = (parsed ?? {}) as { code?: unknown; mode?: unknown };
-      const options = decodeTheme(code);
-      if (options) return { state: { options, mode: mode ?? asMode(typeof savedMode === 'string' ? savedMode : null) }, broken: false };
-    } catch {
-      /* a saved value that is not JSON is the same as none */
-    }
-  }
-  return { state: { ...DEFAULT, mode }, broken: false };
-}
-
-const readSaved = () => {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY);
-  } catch {
-    return null; // storage can be blocked (a private window): the playground works without it
-  }
-};
-const subscribeSaved = (onChange: () => void) => {
-  window.addEventListener('storage', onChange);
-  return () => window.removeEventListener('storage', onChange);
-};
 
 const sectionLabel: React.CSSProperties = { fontWeight: 'var(--weight-bold)' };
 const section: React.CSSProperties = { scrollMarginTop: 'var(--space-8)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' };
 const mono: React.CSSProperties = { fontFamily: 'var(--font-mono)', fontSize: '0.92em' };
 
-const fontOptions = (kind: 'display' | 'body') => [
-  { value: '', label: `${SERENO_FONT[kind]} (Sereno)` },
-  ...CURATED_FONTS.filter((f) => f.suits.includes(kind) && f.name !== SERENO_FONT[kind]).map((f) => ({ value: f.name, label: `${f.name}, ${f.style}` })),
-];
-
 function PlaygroundInner() {
   const { toast } = useToast();
   const { resolvedTheme } = useTheme();
-  const search = useSearchParams().toString();
+  const { options, code, theme, isDefault, broken, change, setFont, reset, resets, link } = useCustomize();
 
-  // What the link said when the page opened is read once: the link is rewritten on every change, and that must not feed back.
-  const [opened] = React.useState(search);
-  const saved = React.useSyncExternalStore(subscribeSaved, readSaved, () => null);
-  const start = React.useMemo(() => openingState(opened, saved), [opened, saved]);
-  const [edited, setEdited] = React.useState<State | null>(null);
-  const state = edited ?? start.state;
-  const { options, mode } = state;
-
-  const [typed, setTyped] = React.useState<string | null>(null);
-
-  const effectiveMode: PreviewMode = mode ?? (resolvedTheme === 'dark' ? 'dark' : 'light');
-  const code = encodeTheme(options);
-  const theme = React.useMemo(() => createTheme(options), [options]);
-  const css = theme.css;
-  const json = React.useMemo(() => JSON.stringify({ options, variables: theme.variables }, null, 2), [options, theme]);
-  const previewSearch = toPreviewSearch(options, effectiveMode);
-
-  const commit = (next: State) => {
-    setEdited(next);
-    const nextCode = encodeTheme(next.options);
-    try {
-      if (nextCode === DEFAULT_CODE && !next.mode) window.localStorage.removeItem(STORAGE_KEY);
-      else window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ code: nextCode, mode: next.mode }));
-    } catch {
-      /* not saved: still works */
-    }
+  // The preview's own light or dark: from the link when the page opens, and written to it when it changes.
+  const opened = useSearchParams().get('mode');
+  const [mode, setModeState] = React.useState<PreviewMode | null>(() => asMode(opened));
+  const setMode = (next: PreviewMode | null) => {
+    setModeState(next);
     const url = new URL(window.location.href);
-    if (nextCode === DEFAULT_CODE) url.searchParams.delete('t');
-    else url.searchParams.set('t', nextCode);
-    if (next.mode) url.searchParams.set('mode', next.mode);
+    if (next) url.searchParams.set('mode', next);
     else url.searchParams.delete('mode');
     window.history.replaceState(null, '', url);
   };
-  const change = (patch: Partial<DecodedTheme>) => commit({ ...state, options: { ...options, ...patch } });
-  const setFont = (kind: 'display' | 'body', name: string) => {
-    const fonts = { ...options.fonts };
-    if (name) fonts[kind] = name;
-    else delete fonts[kind];
-    const next: DecodedTheme = { ...options };
-    if (Object.keys(fonts).length) next.fonts = fonts;
-    else delete next.fonts;
-    commit({ ...state, options: next });
-  };
+
+  const effectiveMode: PreviewMode = mode ?? (resolvedTheme === 'dark' ? 'dark' : 'light');
+  const css = theme.css;
+  const json = React.useMemo(() => JSON.stringify({ options, variables: theme.variables }, null, 2), [options, theme]);
+  const previewSearch = toPreviewSearch(options, effectiveMode);
 
   // The preview: its address is the theme it opened with and never changes (a new address would reload the frame); from then on it is told by message.
   const frame = React.useRef<HTMLIFrameElement>(null);
@@ -159,12 +77,8 @@ function PlaygroundInner() {
     }
   };
 
-  const brandShown = typed ?? options.brand;
-  const brandValid = typed === null || HEX.test(typed.trim());
   const failed = theme.results.filter((r) => !r.ok);
-  const picked = HEX.exec(options.brand)?.[1] ?? '4a55b4';
   const hasFonts = !!options.fonts && Object.keys(options.fonts).length > 0;
-  const isDefault = code === DEFAULT_CODE && mode === null;
 
   return (
     <>
@@ -172,55 +86,23 @@ function PlaygroundInner() {
         <Typography as="h2" variant="eyebrow" style={sectionLabel}>
           Theme
         </Typography>
-        {start.broken && !edited && (
+        {broken && (
           <Alert tone="warning" title="That share code could not be read">
             The link has a code this page does not understand, so it starts from the Sereno look.
           </Alert>
         )}
         <Card padding="lg" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--space-4)' }}>
-            <Input
-              label="Brand colour"
-              value={brandShown}
-              spellCheck={false}
-              autoComplete="off"
-              hint="The solid of the primary fill. 6 hex digits."
-              error={brandValid ? undefined : 'Use 6 hex digits, such as #0d9488'}
-              onChange={(e) => {
-                const text = e.target.value;
-                setTyped(text);
-                const hex = HEX.exec(text.trim())?.[1];
-                if (hex) change({ brand: `#${hex.toLowerCase()}` });
-              }}
-              onBlur={() => setTyped(null)}
-              suffix={
-                <input
-                  type="color"
-                  aria-label="Pick the brand colour"
-                  value={`#${picked.toLowerCase()}`}
-                  onChange={(e) => {
-                    setTyped(null);
-                    change({ brand: e.target.value.toLowerCase() });
-                  }}
-                  style={{ width: 36, height: 36, margin: -4, padding: 0, border: 'none', background: 'none', borderRadius: 'var(--radius-sm)', cursor: 'pointer' }}
-                />
-              }
-            />
-            <Select label="Roundness" value={options.radius} onValueChange={(v) => change({ radius: v as Radius })} options={(Object.keys(RADIUS_LABEL) as Radius[]).map((v) => ({ value: v, label: RADIUS_LABEL[v] }))} />
-            <Select label="Density" value={options.density} onValueChange={(v) => change({ density: v as Density })} options={(Object.keys(DENSITY_LABEL) as Density[]).map((v) => ({ value: v, label: DENSITY_LABEL[v] }))} />
-            <Select label="Heading font" value={options.fonts?.display ?? ''} onValueChange={(v) => setFont('display', v)} options={fontOptions('display')} />
-            <Select label="Body font" value={options.fonts?.body ?? ''} onValueChange={(v) => setFont('body', v)} options={fontOptions('body')} />
-          </div>
+          <ThemeControls key={resets} options={options} onChange={change} onFont={setFont} />
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)' }}>
-            <Switch label="Preview in dark mode" checked={effectiveMode === 'dark'} onChange={(e) => commit({ ...state, mode: e.target.checked ? 'dark' : 'light' })} />
+            <Switch label="Preview in dark mode" checked={effectiveMode === 'dark'} onChange={(e) => setMode(e.target.checked ? 'dark' : 'light')} />
             <Button
               variant="secondary"
               size="sm"
               iconLeft={<RotateCcw size={16} strokeWidth={1.75} />}
-              disabled={isDefault && !edited}
+              disabled={isDefault && mode === null}
               onClick={() => {
-                setTyped(null);
-                commit(DEFAULT);
+                reset();
+                setMode(null);
               }}
             >
               Reset to Sereno
@@ -306,8 +188,7 @@ function PlaygroundInner() {
             variant="secondary"
             iconLeft={<Check size={16} strokeWidth={1.75} />}
             onClick={() => {
-              const url = new URL(window.location.href);
-              url.searchParams.set('t', code);
+              const url = new URL(link());
               if (mode) url.searchParams.set('mode', mode);
               void copy('Link', url.toString());
             }}

@@ -148,6 +148,8 @@ const SHELL_PAGES: Array<[name: string, path: string]> = [
   ['theme preview, teal, dark', '/theme-preview/?brand=0d9488&mode=dark'],
   // The playground (#203): the Sereno look, and a made theme with the preview in dark (the iframe is scanned with the page).
   ['theme playground', '/design-system/theme/'],
+  // The docs themselves in a made theme (#217): the gear applies the theme to the shell and the sidebar too, so axe sees the engine's contrast on all of it.
+  ['customized docs, teal', '/design-system/core/card/?t=s1.0d9488..lc.Lora.DM_Sans.'],
   ['theme playground, teal, dark preview', '/design-system/theme/?t=s1.0d9488..lc.Lora.DM_Sans.&mode=dark'],
 ];
 

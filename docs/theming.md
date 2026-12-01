@@ -245,6 +245,14 @@ What is the Sereno look is left out, so the look itself is `s1...md...`. There i
 for anything that is not a code this version wrote (the wrong shape or version, a colour that is not 6 hex digits, an unknown radius or density, a family name `createTheme` would refuse, a value that is not a string), and whatever
 it does return is something `createTheme` accepts. A broken link is a reason to start from the Sereno look, not an error.
 
+### Trying a theme anywhere: the gear in the header
+
+The docs have a gear in their header (#217). It opens a non-modal `Drawer` with the same controls as the playground (the brand colour, roundness, density and the two fonts), and **what is chosen is applied to the
+docs themselves**, so a person on the Card page, or with a Select open, watches the component change. By default nothing is injected: no stylesheet, so the docs and their pixel references are exactly what they were. A choice
+is applied with the CSS of `createTheme()` in a `<style>` after `tokens.css` (the variables are on `:root`, so the popups under `<body>` follow too), saved in the browser, put in the link (`?t=`, the share code) and kept when
+going from one page to another. While the theme is not the Sereno look a "Custom theme · Reset" chip sits beside the gear, so the docs are never taken for broken. The theme playground below keeps what is not a control (the
+contrast report, the CSS to copy, a live preview) and uses the same state.
+
 ### Trying a theme: `/design-system/theme/`
 
 The theme playground of the docs puts it together: a brand colour (the native picker and a hex field), roundness, density, the heading and body fonts and light or dark, the preview above in an iframe that follows the controls,

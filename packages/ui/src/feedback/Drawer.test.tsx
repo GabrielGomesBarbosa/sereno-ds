@@ -47,6 +47,11 @@ describe('Drawer', () => {
     expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
   });
 
+  it('adds a caller’s class to its own instead of replacing it (the layout is in .sereno-drawer)', () => {
+    render(<Drawer open className="mine"><Drawer.Body>x</Drawer.Body></Drawer>);
+    expect(screen.getByRole('dialog')).toHaveClass('sereno-drawer', 'mine');
+  });
+
   it('takes the side and the size, on the element the stylesheet reads', () => {
     const { rerender } = render(<Drawer open><Drawer.Body>x</Drawer.Body></Drawer>);
     let panel = screen.getByRole('dialog');

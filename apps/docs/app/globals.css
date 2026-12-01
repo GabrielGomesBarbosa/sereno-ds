@@ -97,6 +97,8 @@ html, body { padding: 0; margin: 0; }
   html { scroll-padding-top: var(--topbar-height); }
   /* Drop the "Design System" sub-label to save room, but keep the version chip. */
   .ds-header-sub { display: none; }
+  /* The "Custom theme · Reset" chip keeps only "Reset" on a phone: the header has no room for more. */
+  .ds-custom-chip-text { display: none; }
   .ds-aside { display: none; }
 
   .ds-menu-btn { display: inline-flex; }
