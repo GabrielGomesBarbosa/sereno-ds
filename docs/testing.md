@@ -124,6 +124,13 @@ And `e2e/overview-cards.spec.ts`: the cards of the overview (`/design-system/`) 
 and its border takes a touch of the brand colour (`.ds-overview-card` in `globals.css`); under `prefers-reduced-motion: reduce` it does not move but the shadow and
 the border still answer. It reads computed styles, and also that every card keeps its border and shadow at rest (they live in the class, not in the inline style).
 
+**Nested rounded corners are checked, not photographed** (#221, `e2e/nested-radius.spec.ts`, runs in the `light` project only, it reads computed styles and
+positions). Whatever fills the corner of a bordered, rounded box without clipping must have the box's inner radius, the radius minus the border width:
+rounder, and a sliver of the box shows between it and the border (a thin white edge); squarer, and it pokes out over the border. The test scans every
+component page at rest, and what each trigger on it opens (a list, a menu, a dialog, a drawer), and the overview and tokens pages, plus three pages at
+`--radius-factor` 0, 0.5 and 3. It found one case, in the docs' own example card, on all 39 pages, and none in a component. What it does not see: a
+state a trigger does not open (a hover, a focus, a validation message), and corners drawn by a shadow or an `outline` instead of a border.
+
 The tests live in `apps/docs/e2e/visual.spec.ts` and the settings in `apps/docs/playwright.config.ts`. The demos
 are marked with `data-example-preview` (`apps/docs/src/design-system/ExampleSection.tsx`), which is what the tests
 photograph.
