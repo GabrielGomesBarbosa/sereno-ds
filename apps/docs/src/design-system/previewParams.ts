@@ -54,3 +54,21 @@ export function parsePreviewParams(search: string | URLSearchParams): PreviewPar
   const mode = params.get('mode');
   return { options, mode: mode === 'light' || mode === 'dark' ? mode : null };
 }
+
+/**
+ * The query string that says a theme to the preview: the other way round from `parsePreviewParams`, and what the playground (#203) sends it. Colours go
+ * without the `#` (a `#` in a URL has to be escaped). `mode` is left out when it is `null` (the preview keeps the visitor's theme).
+ */
+export function toPreviewSearch(options: ThemeOptions, mode: PreviewMode | null = null): string {
+  const params = new URLSearchParams();
+  if (options.brand) params.set('brand', options.brand.replace('#', ''));
+  if (options.accent) params.set('accent', options.accent.replace('#', ''));
+  if (options.radius) params.set('radius', options.radius);
+  if (options.density) params.set('density', options.density);
+  for (const kind of ['display', 'body', 'mono'] as const) {
+    const name = options.fonts?.[kind];
+    if (name) params.set(kind, name);
+  }
+  if (mode) params.set('mode', mode);
+  return params.toString();
+}

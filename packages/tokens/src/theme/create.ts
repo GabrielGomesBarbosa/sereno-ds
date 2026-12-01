@@ -49,6 +49,10 @@ export interface Theme {
 const FALLBACK = { display: '"Segoe UI",system-ui,sans-serif', body: '"Segoe UI",system-ui,sans-serif', mono: 'ui-monospace,SFMono-Regular,monospace' } as const;
 /** A family name: letters, digits, spaces and hyphens, nothing a stylesheet could be broken out of. */
 const FONT_NAME = /^[A-Za-z0-9][A-Za-z0-9 -]{0,63}$/;
+/** An own key of a table: `'constructor' in RADII` is true, and `RADII['constructor']` is a function, not a factor. */
+export const own = (table: object, key: string): boolean => Object.prototype.hasOwnProperty.call(table, key);
+/** Whether a string is a family name `createTheme` accepts. Not part of the public surface: `decodeTheme` uses it, so the two cannot disagree. */
+export const isFontName = (name: string): boolean => FONT_NAME.test(name);
 
 function color(value: string, field: string): string {
   if (!parseHex(value)) throw new TypeError(`${field} needs a hex colour such as "#4a55b4", got ${JSON.stringify(value)}`);
@@ -64,8 +68,8 @@ export function createTheme(options: ThemeOptions = {}): Theme {
   const { brand = SERENO_BRAND, accent = SERENO_ACCENT, radius = 'medium', density = 'default', fonts = {} } = options;
   color(brand, 'brand');
   color(accent, 'accent');
-  if (!(radius in RADII)) throw new TypeError(`radius is ${JSON.stringify(radius)}: expected ${Object.keys(RADII).join(', ')}`);
-  if (!(density in DENSITIES)) throw new TypeError(`density is ${JSON.stringify(density)}: expected ${Object.keys(DENSITIES).join(', ')}`);
+  if (!own(RADII, radius)) throw new TypeError(`radius is ${JSON.stringify(radius)}: expected ${Object.keys(RADII).join(', ')}`);
+  if (!own(DENSITIES, density)) throw new TypeError(`density is ${JSON.stringify(density)}: expected ${Object.keys(DENSITIES).join(', ')}`);
 
   const root: Record<string, string> = { '--radius-factor': String(RADII[radius]), '--scaling': String(DENSITIES[density]) };
   for (const kind of ['display', 'body', 'mono'] as const) {
