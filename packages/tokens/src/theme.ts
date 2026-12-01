@@ -7,3 +7,5 @@ export type { Palette, PaletteStep } from './theme/palette.js';
 export { checkTheme, fitTheme } from './theme/fit.js';
 export type { Adjustment, Overrides, PairResult, ThemeFit, ThemeName } from './theme/fit.js';
 export { contrastRatio } from './theme/contrast.js';
+export { createTheme, DENSITIES, RADII, SERENO_ACCENT, SERENO_BRAND } from './theme/create.js';
+export type { Density, Radius, Theme, ThemeOptions, ThemeVariables } from './theme/create.js';
