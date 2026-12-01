@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { COMPONENTS } from '../src/design-system/catalog';
 
 /**
  * The docs shell scrolls ONE thing: its main column. On a screen wide enough for the fixed shell, the document itself must not scroll at all, or the
@@ -11,13 +12,17 @@ import { test, expect } from '@playwright/test';
  * Not a pixel test: the `layout` project runs it (a computed height, the same in any browser).
  */
 
+/**
+ * EVERY page of the docs, not a sample: the three that are not components, one with a theme applied (the gear injects a stylesheet), and each page of
+ * the catalog (read from it, like `a11y.spec.ts`, so a component added later is covered with no edit here). A page whose demo mounts its own
+ * `ToastProvider`, or anything else that ends `<body>` with a box that has no place of its own, is where this fails.
+ */
 const PAGES = [
   '/design-system/',
   '/design-system/tokens/',
   '/design-system/theme/',
-  '/design-system/core/button/',
-  '/design-system/forms/select/',
-  '/design-system/feedback/toast/',
+  '/design-system/core/card/?t=s1.0d9488..lc.Lora.DM_Sans.',
+  ...COMPONENTS.map((m) => `/design-system/${m.category}/${m.slug}/`),
 ];
 
 for (const path of PAGES) {
