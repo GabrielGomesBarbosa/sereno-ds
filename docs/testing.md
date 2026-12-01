@@ -109,6 +109,10 @@ The same project runs `e2e/token-multipliers.spec.ts` (#191): the radius and spa
 components draw, and set on a wrapper they do not (the documented gotcha). The CSS side is `scripts/token-multipliers.test.mjs`
 (`npm run test:scripts`), which reads the token files, so a token added later cannot forget its multiplier.
 
+And `e2e/shell-scroll.spec.ts` (#226): on the fixed shell the document must not scroll, only the main column does, or the browser draws a second scrollbar on
+every page. It reads `scrollHeight` against `clientHeight` of the document on six pages, and lists any box outside a scroller that reaches below the
+window (what grows the document), so a failure names the culprit. The one it found was the two hidden `aria-live` regions of the `ToastProvider`.
+
 The tests live in `apps/docs/e2e/visual.spec.ts` and the settings in `apps/docs/playwright.config.ts`. The demos
 are marked with `data-example-preview` (`apps/docs/src/design-system/ExampleSection.tsx`), which is what the tests
 photograph.
