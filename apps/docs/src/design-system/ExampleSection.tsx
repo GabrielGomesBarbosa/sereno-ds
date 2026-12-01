@@ -52,7 +52,10 @@ export function ExampleSection({ slug, example }: { slug: string; example: Examp
       <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-lg)', background: 'var(--bg-surface)' }}>
         <div data-example-preview style={{ padding: 'var(--space-7)' }}>{Demo ? <Demo /> : <em style={{ color: 'var(--text-muted)' }}>No preview.</em>}</div>
 
-        <div style={{ overflow: 'hidden', borderRadius: '0 0 var(--radius-lg) var(--radius-lg)' }}>
+        {/* Clips the toolbar and the code to the card's rounded bottom. It sits inside the card's 1px border, so the curve it clips to is the radius
+            minus that border (the inner edge of the border): with the full radius it is rounder than the border's own curve and a sliver of the
+            card's white surface shows between them (#221). `e2e/nested-radius.spec.ts` checks every page for this. */}
+        <div style={{ overflow: 'hidden', borderRadius: '0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px)' }}>
         <div
           style={{
             display: 'flex',
