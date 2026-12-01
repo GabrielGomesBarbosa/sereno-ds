@@ -55,3 +55,16 @@ expect(TAILWIND_THEME.breakpointSm).toBe(`${breakpoints.sm}px`);
 ## License
 
 MIT
+
+## Theme engine (preview)
+
+`@sereno-ds/tokens/theme` makes the brand scale of a theme from one colour, with no runtime dependency:
+
+```ts
+import { createPalette } from '@sereno-ds/tokens/theme';
+
+const brand = createPalette('#0D9488'); // { 50: '#EAF4F3', ..., 600: '#0D9488', ..., 950: '#032421' }
+```
+
+The colour is the solid step (`600`), exactly; the others follow the lightness curve and chroma shape of the Sereno brand scale. It does not
+check contrast yet: see [`docs/theming.md`](https://github.com/GabrielGomesBarbosa/sereno-ds/blob/main/docs/theming.md).

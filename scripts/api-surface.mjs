@@ -7,8 +7,9 @@
  *   node scripts/api-surface.mjs check                   fail when a committed snapshot is not the one the code produces (`npm run api:check`)
  *   node scripts/api-surface.mjs changeset --base <ref>  fail when a snapshot changed against <ref> and the PR has no changeset of the level it needs
  *
- * Four snapshots: the `api-extractor` report of each package (every exported declaration, from the built .d.ts), the token
- * names the CSS files declare, and the `sereno-*` classes and `data-*` attributes the stylesheet defines.
+ * Five snapshots: the `api-extractor` report of each entry point of the packages (every exported declaration, from the built .d.ts: the
+ * components, the breakpoints and the theme engine), the token names the CSS files declare, and the `sereno-*` classes and `data-*`
+ * attributes the stylesheet defines.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -24,6 +25,7 @@ const SNAPSHOTS = [
   { file: 'packages/ui/etc/ui.api.md', extractor: 'packages/ui/api-extractor.json' },
   { file: 'packages/ui/etc/ui.styles.txt', make: () => styleHooks(read('packages/ui/src/styles.css')).join('\n') + '\n' },
   { file: 'packages/tokens/etc/tokens.api.md', extractor: 'packages/tokens/api-extractor.json' },
+  { file: 'packages/tokens/etc/tokens-theme.api.md', extractor: 'packages/tokens/api-extractor.theme.json' },
   {
     file: 'packages/tokens/etc/tokens.names.txt',
     make: () =>
