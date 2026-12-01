@@ -105,6 +105,13 @@ fractional; the search is not inside the scroll area and nothing there is `posit
 should be. The old sticky field passed the first checks of #175 and still let a hairline of the list through and trembled on a real screen: that
 is why the structure is tested, not only what is on screen. Run it with `bash scripts/visual.sh --project=layout`.
 
+**Nested rounded corners are checked, not photographed** (#221, `e2e/nested-radius.spec.ts`, runs in the `light` project only, it reads computed styles and
+positions). Whatever fills the corner of a bordered, rounded box without clipping must have the box's inner radius, the radius minus the border width:
+rounder, and a sliver of the box shows between it and the border (a thin white edge); squarer, and it pokes out over the border. The test scans every
+component page at rest, and what each trigger on it opens (a list, a menu, a dialog, a drawer), and the overview and tokens pages, plus three pages at
+`--radius-factor` 0, 0.5 and 3. It found one case, in the docs' own example card, on all 39 pages, and none in a component. What it does not see: a
+state a trigger does not open (a hover, a focus, a validation message), and corners drawn by a shadow or an `outline` instead of a border.
+
 The tests live in `apps/docs/e2e/visual.spec.ts` and the settings in `apps/docs/playwright.config.ts`. The demos
 are marked with `data-example-preview` (`apps/docs/src/design-system/ExampleSection.tsx`), which is what the tests
 photograph.

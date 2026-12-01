@@ -545,6 +545,11 @@ jest-axe, jsdom: `npm test`) and **pixel tests** (Playwright in a pinned Docker 
   and the list starts exactly where it ends. **Never pin something inside a scroll area with `position: sticky` over the content that scrolls under
   it**: at fractional pixel positions (retina, smooth scroll, zoom) a hairline of the content shows at its edges and it trembles while scrolling.
   Give it its own row outside the scroller.
+- **A box inside a bordered, rounded box is shaped by the radius minus the border** (#221). The inner edge of a 1px border with a radius R curves at
+  R - 1px; whatever fills that corner (a bar, a row, a header) with its own radius R leaves a sliver of the outer box showing between them, a thin
+  white edge on the curve. A box that clips its children (`overflow` other than `visible`) gets it right by itself, so prefer that; when it cannot
+  clip (a popup must escape it), write `calc(var(--radius-N) - 1px)`. `apps/docs/e2e/nested-radius.spec.ts` scans every component page, at rest and
+  in what its triggers open, at three `--radius-factor`s, and fails on a corner that is rounder or squarer than the inner curve it sits in.
 - **The position of a demo in the pixel suite is not free.** `pin()` in `apps/docs/e2e/visual.spec.ts` puts every demo on a whole pixel
   and at a top that is a multiple of the raster tile period (254 px), because the picture of a thin icon depends on where the demo falls
   in its tile (#177), and the pages in `ALONE` (a demo with a sticky bar, a `backdrop-filter` or a scrolling region) are photographed with
