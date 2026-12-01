@@ -1,5 +1,8 @@
 :root{
---radius-xs:4px;--radius-sm:6px;--radius-md:10px;--radius-lg:14px;--radius-xl:20px;--radius-2xl:28px;--radius-pill:999px;
---radius-control:10px;--radius-card:14px;--radius-sheet:20px;--radius-avatar:999px;--radius-chip:999px;
+/* The radius multiplier (#194): 1 is the Sereno look, 0 is square, above 1 is rounder. A pill stays a pill. It is read where the
+   radius tokens are declared, so to change it set `--radius-factor` on `:root` (a wrapper would not reach tokens already computed). */
+--radius-factor:1;
+--radius-xs:calc(4px * var(--radius-factor));--radius-sm:calc(6px * var(--radius-factor));--radius-md:calc(10px * var(--radius-factor));--radius-lg:calc(14px * var(--radius-factor));--radius-xl:calc(20px * var(--radius-factor));--radius-2xl:calc(28px * var(--radius-factor));--radius-pill:999px;
+--radius-control:calc(10px * var(--radius-factor));--radius-card:calc(14px * var(--radius-factor));--radius-sheet:calc(20px * var(--radius-factor));--radius-avatar:999px;--radius-chip:999px;
 --border-width-hairline:1px;--border-width-emphasis:1.5px;--border-width-focus:2px;
 }
