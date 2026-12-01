@@ -82,3 +82,47 @@ test('--radius-factor set on a wrapper does not reach the tokens: it has to be s
   await page.locator('[data-example-preview]').first().evaluate((el) => (el as HTMLElement).style.setProperty('--radius-factor', '0'));
   expect(await button.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('10px');
 });
+
+// ── --scaling (#195) ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+test('--scaling on :root grows and shrinks what the tokens size, and leaves the floors and the text alone', async ({ page }) => {
+  await page.goto(BUTTON_PAGE);
+  const button = page.locator('[data-example-preview] button').first();
+  const height = () => button.evaluate((el) => getComputedStyle(el).height);
+  const token = (name: string) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
+
+  expect(await height(), 'the default is --control-height-md, 40px').toBe('40px');
+  await setOnRoot(page, '--scaling', '1.1');
+  expect(await height()).toBe('44px');
+  await setOnRoot(page, '--scaling', '0.9');
+  expect(await height()).toBe('36px');
+
+  // What density must not touch: the floor of a touch target, the text sizes and the icons.
+  expect(await token('--tap-target-min')).toBe('44px');
+  expect(await token('--text-sm')).toBe('13px');
+  expect(await token('--icon-md')).toBe('18px');
+});
+
+test('--scaling reaches the space scale and the two bars, and a wrapper does not reach the tokens', async ({ page }) => {
+  await page.goto(BUTTON_PAGE);
+  const probe = (name: string) => page.evaluate((n) => {
+    const el = document.createElement('div');
+    el.style.width = `var(${n})`;
+    document.body.appendChild(el);
+    const w = getComputedStyle(el).width;
+    el.remove();
+    return w;
+  }, name);
+
+  expect(await probe('--space-4')).toBe('16px');
+  expect(await probe('--topbar-height')).toBe('60px');
+  await setOnRoot(page, '--scaling', '0.5');
+  expect(await probe('--space-4')).toBe('8px');
+  expect(await probe('--space-0')).toBe('0px');
+  expect(await probe('--topbar-height')).toBe('30px');
+  expect(await probe('--bottom-nav-height')).toBe('32px');
+
+  await setOnRoot(page, '--scaling', '1');
+  await page.locator('[data-example-preview]').first().evaluate((el) => (el as HTMLElement).style.setProperty('--scaling', '2'));
+  expect(await probe('--space-4'), 'a wrapper does not change tokens already computed on :root').toBe('16px');
+});

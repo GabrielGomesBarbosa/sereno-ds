@@ -296,11 +296,17 @@ export default function TokensPage() {
           stays a pill.
         </Typography>
         <Typography variant="bodySm" style={{ lineHeight: 1.6, maxWidth: 560 }}>
-          Set them on <code>:root</code>. A custom property that uses <code>var()</code> is resolved where it is declared, so setting the factor on a
-          wrapper would not reach the radius tokens, which are declared on <code>:root</code>.
+          <code>--scaling</code> is the density: it multiplies the space scale (<code>--space-1</code> to <code>--space-12</code>), the gutters, the
+          stacks, the control heights and the two bars (<code>--topbar-height</code>, <code>--bottom-nav-height</code>). Below <code>1</code> is denser,
+          above is roomier; the documented range is <code>0.9</code> to <code>1.1</code>. It does not scale the text sizes, the icons, the tap target
+          floor (<code>--tap-target-min</code>), the container widths or the breakpoints.
+        </Typography>
+        <Typography variant="bodySm" style={{ lineHeight: 1.6, maxWidth: 560 }}>
+          Set them on <code>:root</code>. A custom property that uses <code>var()</code> is resolved where it is declared, so setting a multiplier on a
+          wrapper would not reach the tokens, which are declared on <code>:root</code>.
         </Typography>
         <pre style={{ margin: 0, padding: 'var(--space-3) var(--space-4)', borderRadius: 'var(--radius-md)', background: 'var(--bg-subtle)', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', overflowX: 'auto', maxWidth: 560 }}>
-          {':root { --radius-factor: 0.5; }   /* squarer */'}
+          {':root { --radius-factor: 0.5; --scaling: 0.9; }   /* squarer and denser */'}
         </pre>
       </section>
 
