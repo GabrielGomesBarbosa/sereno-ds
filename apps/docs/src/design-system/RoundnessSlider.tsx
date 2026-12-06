@@ -89,7 +89,7 @@ export function RoundnessSlider() {
           <Badge tone="success">Confirmed</Badge>
           <Avatar name="Ana Beatriz Ramos" size="md" />
         </div>
-        <Input label="Full name" placeholder="Marina Alves" hint="A pill (badge, avatar) stays a pill at any value." />
+        <Input label="Full name" placeholder="Marina Alves" hint="The badge follows too, a pill from 1 up and square at 0. The avatar stays round." />
         <Card padding="md" elevation="sm">
           <div style={{ fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)', fontWeight: 'var(--weight-semibold)', color: 'var(--text-primary)' }}>Weekly summary</div>
           <div style={{ marginTop: 6, fontFamily: 'var(--font-body)', fontSize: 'var(--text-sm)', lineHeight: 1.55, color: 'var(--text-secondary)' }}>You saw 18 clients this week: 3 more than last week.</div>

@@ -292,8 +292,8 @@ export default function TokensPage() {
         <RoundnessSlider />
         <Typography variant="bodySm" style={{ lineHeight: 1.6, maxWidth: 560 }}>
           The look is two numbers, both <code>1</code> in the Sereno look. <code>--radius-factor</code> multiplies every radius: <code>0</code> is
-          square, above <code>1</code> is rounder, and a pill (<code>--radius-pill</code>, <code>--radius-avatar</code>, <code>--radius-chip</code>)
-          stays a pill.
+          square, above <code>1</code> is rounder. A pill (<code>--radius-pill</code>: a switch, a radio) and the avatar (<code>--radius-avatar</code>) stay
+          round; the badge (<code>--radius-chip</code>) follows, a pill from <code>1</code> up, squarer below and square at <code>0</code>.
         </Typography>
         <Typography variant="bodySm" style={{ lineHeight: 1.6, maxWidth: 560 }}>
           Set them on <code>:root</code>. A custom property that uses <code>var()</code> is resolved where it is declared, so setting the factor on a

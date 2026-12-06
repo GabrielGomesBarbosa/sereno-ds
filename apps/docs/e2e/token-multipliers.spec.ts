@@ -24,12 +24,36 @@ test('--radius-factor on :root squares and rounds the components', async ({ page
   expect(await radius()).toBe('15px');
 });
 
-test('--radius-factor leaves a pill a pill', async ({ page }) => {
+// A switch, a radio and an avatar are round by what they are: the factor squares the corners of the boxes, not them.
+for (const path of ['/design-system/core/avatar/', '/design-system/forms/switch/']) {
+  test(`--radius-factor leaves what is round round: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const countRound = () => page.locator('[data-example-preview] *').evaluateAll((els) => els.filter((el) => getComputedStyle(el).borderTopLeftRadius === '999px').length);
+    const before = await countRound();
+    expect(before, 'the page has something drawn at 999px').toBeGreaterThan(0);
+    await setOnRoot(page, '--radius-factor', '0');
+    expect(await countRound(), 'none of them became square').toBe(before);
+  });
+}
+
+// The Badge follows the factor: a pill from 1 up (the radius is over half of its height, which is what a pill is), squarer below 1, square at 0.
+test('--radius-factor moves the Badge: a pill from 1 up, squarer below, square at 0', async ({ page }) => {
   await page.goto('/design-system/core/badge/');
   const badge = page.locator('[data-example-preview] span').first();
-  const before = await badge.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+  const read = () =>
+    badge.evaluate((el) => ({ radius: parseFloat(getComputedStyle(el).borderTopLeftRadius), height: el.getBoundingClientRect().height }));
+
+  const atOne = await read();
+  expect(atOne.radius, `at 1 the radius (${atOne.radius}px) is over half the height (${atOne.height}px): a pill`).toBeGreaterThanOrEqual(atOne.height / 2);
   await setOnRoot(page, '--radius-factor', '0');
-  expect(await badge.evaluate((el) => getComputedStyle(el).borderTopLeftRadius), 'a badge is a pill or not: the factor must not change it').toBe(before);
+  expect((await read()).radius, 'square at 0').toBe(0);
+  await setOnRoot(page, '--radius-factor', '0.6');
+  const small = await read();
+  expect(small.radius, 'at 0.6 it has a corner, and it is not a pill any more').toBeGreaterThan(0);
+  expect(small.radius).toBeLessThan(small.height / 2);
+  await setOnRoot(page, '--radius-factor', '3');
+  const full = await read();
+  expect(full.radius, 'a pill at 3').toBeGreaterThanOrEqual(full.height / 2);
 });
 
 test('the roundness slider of the Tokens page moves every corner of the page, and puts it back when you leave', async ({ page }) => {
@@ -45,6 +69,8 @@ test('the roundness slider of the Tokens page moves every corner of the page, an
   await page.keyboard.press('Home');
   expect(await rootFactor(), 'set on :root, where the tokens are declared').toBe('0');
   expect(await sample.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('0px');
+  const badge = page.locator('[data-roundness-slider] span').filter({ hasText: 'Confirmed' }).first();
+  expect(await badge.evaluate((el) => getComputedStyle(el).borderTopLeftRadius), 'the badge is square at 0, it is not a fixed pill').toBe('0px');
   expect(await radius('.ds-aside button, .ds-aside a'), 'the docs sidebar around it follows too').toBe('0px');
   await expect(page.getByText('--radius-factor: 0', { exact: true })).toBeVisible();
 
@@ -55,12 +81,12 @@ test('the roundness slider of the Tokens page moves every corner of the page, an
   await expect(page.getByRole('button', { name: /^Rounder/ })).toHaveAttribute('aria-pressed', 'true');
   expect(await sample.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('15px');
 
-  // a pill stays a pill at the extreme
+  // at the extreme the badge is still a pill (its radius is over half of its height), and the avatar stays round
   await slider.focus();
   await page.keyboard.press('End');
   expect(await rootFactor()).toBe('3');
-  const badge = page.locator('[data-roundness-slider] span').filter({ hasText: 'Confirmed' }).first();
-  expect(await badge.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toMatch(/^(999px|\d{3,}px)$/);
+  const full = await badge.evaluate((el) => ({ radius: parseFloat(getComputedStyle(el).borderTopLeftRadius), height: el.getBoundingClientRect().height }));
+  expect(full.radius, 'a pill at 3').toBeGreaterThanOrEqual(full.height / 2);
 
   // Sereno puts the page back
   await page.getByRole('button', { name: /^Sereno/ }).click();
