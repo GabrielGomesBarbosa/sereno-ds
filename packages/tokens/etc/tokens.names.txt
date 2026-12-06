@@ -129,6 +129,7 @@
 --radius-card
 --radius-chip
 --radius-control
+--radius-factor
 --radius-lg
 --radius-md
 --radius-pill

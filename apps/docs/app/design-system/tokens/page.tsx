@@ -3,6 +3,7 @@ import { CalendarClock } from 'lucide-react';
 import { Typography } from '@sereno-ds/ui';
 import { DocPage } from '@/design-system/DocPage';
 import { docSectionAnchor } from '@/design-system/TableOfContents';
+import { RoundnessSlider } from '@/design-system/RoundnessSlider';
 
 export const metadata: Metadata = {
   title: 'Tokens · Design System',
@@ -13,6 +14,7 @@ const TOC = [
   { id: 'colours', label: 'Colours' },
   { id: 'type-scale', label: 'Type scale' },
   { id: 'spacing-scale', label: 'Spacing scale' },
+  { id: 'density-roundness', label: 'Density & roundness' },
   { id: 'grid', label: 'Grid & iconography' },
   { id: 'contrast', label: 'Contrast' },
 ];
@@ -281,6 +283,25 @@ export default function TokensPage() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section id="density-roundness" style={{ ...docSectionAnchor, display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+        <Typography as="h2" variant="eyebrow" style={SECTION_LABEL_OVERRIDE}>
+          Density &amp; roundness
+        </Typography>
+        <RoundnessSlider />
+        <Typography variant="bodySm" style={{ lineHeight: 1.6, maxWidth: 560 }}>
+          The look is two numbers, both <code>1</code> in the Sereno look. <code>--radius-factor</code> multiplies every radius: <code>0</code> is
+          square, above <code>1</code> is rounder. A pill (<code>--radius-pill</code>: a switch, a radio) and the avatar (<code>--radius-avatar</code>) stay
+          round; the badge (<code>--radius-chip</code>) follows, a pill from <code>1</code> up, squarer below and square at <code>0</code>.
+        </Typography>
+        <Typography variant="bodySm" style={{ lineHeight: 1.6, maxWidth: 560 }}>
+          Set them on <code>:root</code>. A custom property that uses <code>var()</code> is resolved where it is declared, so setting the factor on a
+          wrapper would not reach the radius tokens, which are declared on <code>:root</code>.
+        </Typography>
+        <pre style={{ margin: 0, padding: 'var(--space-3) var(--space-4)', borderRadius: 'var(--radius-md)', background: 'var(--bg-subtle)', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)', fontSize: 'var(--text-xs)', overflowX: 'auto', maxWidth: 560 }}>
+          {':root { --radius-factor: 0.5; }   /* squarer */'}
+        </pre>
       </section>
 
       <section id="grid" style={{ ...docSectionAnchor, display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
