@@ -101,10 +101,19 @@ export function ThemeControls({ options, onChange, onFont, layout = 'grid', bran
                 setTyped(null);
                 onChange({ brand: e.target.value.toLowerCase() });
               }}
-              // 36px in a 40px field: 2px from the border above and below, and 2px at the right (the field pads 12px, so the right margin is
-              // -(12 - 1)), so the colour sits in the curve of the field with the same space all round. Its radius is the field's minus that
-              // 2px, the concentric corner: a circle at Full, square at None.
-              style={{ width: 36, height: 36, margin: '-4px -11px -4px -4px', padding: 0, border: 'none', background: 'none', borderRadius: 'max(0px, calc(var(--radius-control) - 2px))', cursor: 'pointer' }}
+              // Sized and placed from the tokens of the field, so it fits at any density: 2px from the border above, below and at the right
+              // (the border and 1px of air), whatever --scaling makes the field. The field pads --space-3 at the right, hence the margin.
+              // Its radius is the field's minus that 2px, the concentric corner: a circle at Full, square at None.
+              style={{
+                width: 'calc(var(--control-height-md) - 4px)',
+                height: 'calc(var(--control-height-md) - 4px)',
+                margin: '0 calc(1px - var(--space-3)) 0 0',
+                padding: 0,
+                border: 'none',
+                background: 'none',
+                borderRadius: 'max(0px, calc(var(--radius-control) - 2px))',
+                cursor: 'pointer',
+              }}
             />
           }
         />

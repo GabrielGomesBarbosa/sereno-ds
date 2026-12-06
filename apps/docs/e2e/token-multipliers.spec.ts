@@ -163,4 +163,14 @@ test('the colour swatch of the theme controls follows the roundness (a circle at
   expect(await cornerHasColour(1), 'a circle at 3: the corner of the box is the field, not the colour').toBe(false);
   expect(await cornerHasColour(18), 'and the middle has the colour').toBe(true);
   await sameSpaceAllRound('at 3');
+
+  // The field is as tall as the density makes it (--scaling 0.9, 1, 1.1 is Compact, Default, Comfortable): the swatch is made from the
+  // same tokens, so it has the same 2px all round in each of them. A fixed size fitted only the default and left the swatch over the
+  // border of a compact field.
+  for (const scaling of ['0.9', '1', '1.1']) {
+    await setOnRoot(page, '--scaling', scaling);
+    await sameSpaceAllRound(`at scaling ${scaling}`);
+    const { top } = await spaceAround();
+    expect(top, `at scaling ${scaling} the swatch is inside the border of the field`).toBeGreaterThanOrEqual(1.5);
+  }
 });
