@@ -120,6 +120,10 @@ concentric with it (its radius is the row's plus the inset). It opens each list 
 row (the list scrolled to each end) against the corners of the surface. A fixed radius for the row fails at 1 and 3 (and the concentric corner left it
 almost square at 0.6); a list that stays 30px round at Full fails the second check.
 
+And `e2e/overview-cards.spec.ts`: the cards of the overview (`/design-system/`) are links, so on hover and on keyboard focus a card rises 2px, its shadow grows
+and its border takes a touch of the brand colour (`.ds-overview-card` in `globals.css`); under `prefers-reduced-motion: reduce` it does not move but the shadow and
+the border still answer. It reads computed styles, and also that every card keeps its border and shadow at rest (they live in the class, not in the inline style).
+
 The tests live in `apps/docs/e2e/visual.spec.ts` and the settings in `apps/docs/playwright.config.ts`. The demos
 are marked with `data-example-preview` (`apps/docs/src/design-system/ExampleSection.tsx`), which is what the tests
 photograph.

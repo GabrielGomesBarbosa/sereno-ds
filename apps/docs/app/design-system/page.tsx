@@ -44,15 +44,16 @@ export default function DesignSystemOverview() {
               <Link
                 key={c.slug}
                 href={`/design-system/${c.category}/${c.slug}`}
+                // The border, the shadow and the hover are in `.ds-overview-card` (globals.css): an inline style cannot be `:hover`, and it
+                // would also beat the class.
+                className="ds-overview-card"
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 6,
                   padding: 'var(--space-4)',
                   background: 'var(--bg-surface)',
-                  border: '1px solid var(--border-default)',
                   borderRadius: 'var(--radius-card)',
-                  boxShadow: 'var(--shadow-sm)',
                   textDecoration: 'none',
                 }}
               >
