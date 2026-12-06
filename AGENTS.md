@@ -121,8 +121,10 @@ may start the second one, but say so to the human first, and move it with `--for
 (below). When in doubt, they are not distinct: finish one, then the other. The rule is per
 person or agent, so if more developers join, each one has their own.
 
-The board's `Status` field has six values, in this order: `To Do` → `In Progress` →
-`In Review` → `To Test` → `Testing` → `Done`.
+The board's `Status` field has seven values, in this order: `Backlog` → `To Do` →
+`In Progress` → `In Review` → `To Test` → `Testing` → `Done`. `Backlog` holds planned work
+that is not for now (the mobile library, for example): the AI does not pick from it, and
+the human moves a card to `To Do` when its time comes.
 
 **Who moves what** - the human touches exactly one transition, `To Test →
 Testing`. Every other move on the board is the AI's:
