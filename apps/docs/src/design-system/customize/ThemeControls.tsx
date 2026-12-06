@@ -51,7 +51,7 @@ function RoundnessSlider({ value, onChange }: { value: Radius; onChange: (radius
       />
       <div aria-hidden style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-body)', fontSize: 'var(--text-2xs)', color: 'var(--text-muted)' }}>
         {RADII_ORDER.map((r) => (
-          <span key={r}>{r === 'medium' ? 'Sereno' : r[0].toUpperCase() + r.slice(1)}</span>
+          <span key={r}>{r[0].toUpperCase() + r.slice(1)}</span>
         ))}
       </div>
     </div>
