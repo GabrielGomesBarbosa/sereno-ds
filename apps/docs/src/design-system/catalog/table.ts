@@ -91,12 +91,12 @@ const rows = useMemo(() => sortRows(DATA, sort), [sort]);
 …
 <Table.Cell align="right">
   <Menu
-    trigger={<IconButton label={\`Ações de \${r.name}\`} size="sm"><MoreHorizontal size={16} /></IconButton>}
+    trigger={<IconButton label={\`Actions for \${r.name}\`} size="sm"><MoreHorizontal size={16} /></IconButton>}
     items={[
-      { label: 'Editar', icon: <Pencil size={16} />, onClick: () => edit(r) },
-      { label: 'Duplicar', icon: <Copy size={16} />, onClick: () => dup(r) },
+      { label: 'Edit', icon: <Pencil size={16} />, onClick: () => edit(r) },
+      { label: 'Duplicate', icon: <Copy size={16} />, onClick: () => dup(r) },
       { separator: true },
-      { label: 'Excluir', icon: <Trash2 size={16} />, tone: 'danger', onClick: () => del(r) },
+      { label: 'Delete', icon: <Trash2 size={16} />, tone: 'danger', onClick: () => del(r) },
     ]}
   />
 </Table.Cell>`,

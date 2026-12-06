@@ -185,6 +185,7 @@ function DialogPopups() {
             />
             <Autocomplete
               label="Autocomplete"
+              locale="en"
               placeholder="Search a city"
               options={[
                 { value: 'sp', label: 'São Paulo' },

@@ -54,7 +54,7 @@ function DrawerNonModal() {
         </Drawer.Header>
         <Drawer.Body>
           <div style={col}>
-            <Input label="Clinic name" placeholder="Clínica Aurora" />
+            <Input label="Clinic name" placeholder="Aurora Clinic" />
             <Switch label="Show the price on the public page" checked={showPrice} onChange={(e) => setShowPrice(e.target.checked)} />
           </div>
         </Drawer.Body>

@@ -57,7 +57,7 @@ export const menuMeta: ComponentMeta = {
       id: 'rich',
       title: 'Rich panel',
       description: 'Pass a function instead of `items` for a custom panel (a notifications list, a form). It gets `close`; the panel becomes a `role="dialog"`.',
-      code: `<Menu trigger={<IconButton label="Notificações"><Bell /></IconButton>} label="Notificações">
+      code: `<Menu trigger={<IconButton label="Notifications"><Bell /></IconButton>} label="Notifications">
   {(close) => <NotificationList onSeeAll={close} />}
 </Menu>`,
     },

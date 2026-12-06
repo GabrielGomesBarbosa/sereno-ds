@@ -61,22 +61,22 @@ function MenuDangerDisabled() {
 }
 
 const MENU_NOTIFS = [
-  { title: 'Marina Alves confirmou o horário de amanhã', time: 'há 5 min' },
-  { title: 'Pagamento de R$ 180 recebido', time: 'há 1 h' },
-  { title: 'Novo cliente: Helena Costa', time: 'ontem' },
+  { title: "Marina Alves confirmed tomorrow's appointment", time: '5 min ago' },
+  { title: 'Payment of R$ 180 received', time: '1 h ago' },
+  { title: 'New client: Helena Costa', time: 'yesterday' },
 ];
 
 function MenuRico() {
   return (
     <Menu
-      trigger={<IconButton label="Notificações"><Bell size={18} strokeWidth={1.75} /></IconButton>}
-      label="Notificações"
+      trigger={<IconButton label="Notifications"><Bell size={18} strokeWidth={1.75} /></IconButton>}
+      label="Notifications"
       width={300}
     >
       {(close) => (
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ padding: 'var(--space-3) var(--space-4)', borderBottom: '1px solid var(--border-subtle)', fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'var(--text-sm)', color: 'var(--text-primary)' }}>
-            Notificações
+            Notifications
           </div>
           {MENU_NOTIFS.map((n) => (
             <div key={n.title} style={{ padding: 'var(--space-3) var(--space-4)', borderBottom: '1px solid var(--border-subtle)' }}>
@@ -89,7 +89,7 @@ function MenuRico() {
             onClick={close}
             style={{ padding: 'var(--space-3)', border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-secondary)' }}
           >
-            Ver todas
+            See all
           </button>
         </div>
       )}

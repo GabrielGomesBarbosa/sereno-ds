@@ -18,7 +18,7 @@ export const searchInputMeta: ComponentMeta = {
     R('containerStyle', 'React.CSSProperties', 'Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell).'),
   ],
   code: `<SearchInput
-  placeholder="Buscar cliente"
+  placeholder="Search clients"
   onSearch={(q) => setQuery(q)}
 />`,
   examples: [
@@ -26,7 +26,7 @@ export const searchInputMeta: ComponentMeta = {
       id: 'basic',
       title: 'Basic',
       description: 'The × appears once there is text. `onSearch` is debounced (`250ms`); pressing `Enter` fires it immediately, `Esc` clears.',
-      code: `<SearchInput placeholder="Buscar cliente" onSearch={(q) => run(q)} />`,
+      code: `<SearchInput placeholder="Search clients" onSearch={(q) => run(q)} />`,
     },
     {
       id: 'live',

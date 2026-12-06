@@ -23,7 +23,7 @@ function BadgeGenericos() {
         Online
       </Badge>
       <Badge tone="neutral" dot={false}>
-        São Paulo
+        New York
       </Badge>
     </div>
   );
