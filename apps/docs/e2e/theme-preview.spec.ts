@@ -9,8 +9,15 @@ import { CURATED_FONTS } from '../src/design-system/fonts';
 const PREVIEW = '/theme-preview/';
 const SERENO = { background: 'rgb(74, 85, 180)', height: '40px', radius: '10px' };
 
+/**
+ * The theme of the URL is applied by an effect after hydration (it injects the `<style>` the engine wrote), a moment after the page's `load`: a value read
+ * straight after `page.goto` can still be the Sereno one (it was, once, in CI: `?font=Poppins` read as Manrope). So every read waits for that `<style>` first.
+ */
+const themed = (page: Page) => page.waitForSelector('#sereno-theme-preview', { state: 'attached' });
+
 /** The first button of the screen (the primary "New appointment"), read once its colour is not half way through a transition. */
 async function look(page: Page) {
+  await themed(page);
   await page.addStyleTag({ content: '*,*::before,*::after { transition: none !important; }' });
   return page.locator('main button').first().evaluate((el) => {
     const s = getComputedStyle(el);
@@ -18,8 +25,10 @@ async function look(page: Page) {
   });
 }
 
-const token = (page: Page, name: string, on: 'html' | 'body' = 'html') =>
-  page.evaluate(([n, el]) => getComputedStyle(el === 'html' ? document.documentElement : document.body).getPropertyValue(n).trim().toLowerCase(), [name, on] as const);
+const token = async (page: Page, name: string, on: 'html' | 'body' = 'html') => {
+  await themed(page);
+  return page.evaluate(([n, el]) => getComputedStyle(el === 'html' ? document.documentElement : document.body).getPropertyValue(n).trim().toLowerCase(), [name, on] as const);
+};
 
 test('the URL moves the components: the brand, the roundness and the density', async ({ page }) => {
   await page.goto(`${PREVIEW}?brand=0d9488&radius=none&density=compact`);
@@ -101,6 +110,7 @@ for (const font of CURATED_FONTS) {
 test('the mode is the page’s own: the docs’ choice in localStorage is not touched', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('theme', 'light'));
   await page.goto(`${PREVIEW}?mode=dark`);
+  await themed(page);
   await page.addStyleTag({ content: '*,*::before,*::after { transition: none !important; }' });
   expect(await page.evaluate(() => document.body.getAttribute('data-theme'))).toBe('dark');
   expect(await page.evaluate(() => localStorage.getItem('theme')), 'the docs shell around an iframe would flip if this changed').toBe('light');
@@ -111,6 +121,7 @@ test('the mode is the page’s own: the docs’ choice in localStorage is not to
 
 test('the popups, which live under <body>, follow the theme', async ({ page }) => {
   await page.goto(`${PREVIEW}?radius=none&mode=dark`);
+  await themed(page);
   await page.addStyleTag({ content: '*,*::before,*::after { transition: none !important; }' });
   await page.getByRole('button', { name: 'Open a dialog' }).click();
   const dialog = page.getByRole('dialog');
