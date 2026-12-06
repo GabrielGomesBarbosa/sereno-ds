@@ -94,13 +94,17 @@ export function ThemeControls({ options, onChange, onFont, layout = 'grid', bran
           suffix={
             <input
               type="color"
+              className="ds-color-swatch"
               aria-label="Pick the brand colour"
               value={`#${picked.toLowerCase()}`}
               onChange={(e) => {
                 setTyped(null);
                 onChange({ brand: e.target.value.toLowerCase() });
               }}
-              style={{ width: 36, height: 36, margin: -4, padding: 0, border: 'none', background: 'none', borderRadius: 'var(--radius-sm)', cursor: 'pointer' }}
+              // 36px in a 40px field: 2px from the border above and below, and 2px at the right (the field pads 12px, so the right margin is
+              // -(12 - 1)), so the colour sits in the curve of the field with the same space all round. Its radius is the field's minus that
+              // 2px, the concentric corner: a circle at Full, square at None.
+              style={{ width: 36, height: 36, margin: '-4px -11px -4px -4px', padding: 0, border: 'none', background: 'none', borderRadius: 'max(0px, calc(var(--radius-control) - 2px))', cursor: 'pointer' }}
             />
           }
         />

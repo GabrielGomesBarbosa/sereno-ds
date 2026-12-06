@@ -106,3 +106,61 @@ test('--scaling reaches the space scale and the two bars, and a wrapper does not
   await page.locator('[data-example-preview]').first().evaluate((el) => (el as HTMLElement).style.setProperty('--scaling', '2'));
   expect(await probe('--space-4'), 'a wrapper does not change tokens already computed on :root').toBe('16px');
 });
+
+// The colour swatch of the theme controls follows the roundness: a circle at Full, square at None. The native colour input draws a swatch
+// of its own, with padding, a border and square corners, so the radius of the input never reached the colour (at Full the field was a pill
+// and its colour a small rounded square). Its pixels are read, not its computed style: Chromium does not report the pseudo-elements of a
+// colour input.
+test('the colour swatch of the theme controls follows the roundness (a circle at 3, square at 0) and sits in its field with the same space all round', async ({ page }) => {
+  await page.goto('/design-system/theme/');
+  const swatch = page.locator('input[type="color"]').first();
+  await swatch.scrollIntoViewIfNeeded();
+  const hex = await swatch.evaluate((el) => (el as HTMLInputElement).value); // "#4a55b4"
+  const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+  /** True when the pixel `inset` px from the top-left corner of the swatch box has the colour of the swatch. */
+  const cornerHasColour = async (inset: number) => {
+    const box = (await swatch.boundingBox())!;
+    const png = (await page.screenshot({ clip: box })).toString('base64');
+    const [r, g, b] = await page.evaluate(
+      async ([data, at, width]) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${data}`;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d')!;
+        ctx.drawImage(img, 0, 0);
+        const scale = img.width / (width as number); // 2 on a retina screen
+        const px = Math.round((at as number) * scale);
+        return Array.from(ctx.getImageData(px, px, 1, 1).data);
+      },
+      [png, inset, box.width] as const,
+    );
+    return Math.abs(r - rgb[0]) + Math.abs(g - rgb[1]) + Math.abs(b - rgb[2]) < 12;
+  };
+
+  /** The space between the swatch and the border of its field, above, below and at the right: it has to be the same, or the circle does not fit the curve. */
+  const spaceAround = () =>
+    swatch.evaluate((el) => {
+      const s = el.getBoundingClientRect();
+      let field = el.parentElement;
+      while (field && parseFloat(getComputedStyle(field).borderTopWidth) < 1) field = field.parentElement;
+      const f = field!.getBoundingClientRect();
+      return { top: s.top - f.top, bottom: f.bottom - s.bottom, right: f.right - s.right };
+    });
+  const sameSpaceAllRound = async (when: string) => {
+    const { top, bottom, right } = await spaceAround();
+    expect(Math.abs(top - bottom), `${when}: the same space above and below (${top}, ${bottom})`).toBeLessThan(0.6);
+    expect(Math.abs(top - right), `${when}: the same space at the right as above (${top}, ${right})`).toBeLessThan(0.6);
+  };
+
+  await setOnRoot(page, '--radius-factor', '0');
+  expect(await cornerHasColour(1), 'square at 0: the corner of the box has the colour').toBe(true);
+  await sameSpaceAllRound('at 0');
+  await setOnRoot(page, '--radius-factor', '3');
+  expect(await cornerHasColour(1), 'a circle at 3: the corner of the box is the field, not the colour').toBe(false);
+  expect(await cornerHasColour(18), 'and the middle has the colour').toBe(true);
+  await sameSpaceAllRound('at 3');
+});
