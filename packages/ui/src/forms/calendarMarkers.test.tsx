@@ -112,12 +112,12 @@ describe('dayDots', () => {
       expect(day(container, n).children).toHaveLength(1);
       expect(day(container, n)).toHaveTextContent(String(n));
     }
-    expect(day(container, 1)).toHaveStyle({ height: '38px' });
+    expect(day(container, 1)).toHaveStyle({ height: 'calc(38px * var(--scaling))' });
   });
 
   it('an empty list still makes room: the slot exists, so cells grow like renderDay does', () => {
     const { container } = render(<DateTimePicker {...OCT} dayDots={[]} />);
-    expect(day(container, 1)).toHaveStyle({ height: '48px' });
+    expect(day(container, 1)).toHaveStyle({ height: 'calc(48px * var(--scaling))' });
   });
 
   it('is brand by default and takes the tone from the object form', () => {

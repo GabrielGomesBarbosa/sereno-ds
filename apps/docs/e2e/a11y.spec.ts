@@ -141,6 +141,16 @@ const SHELL_PAGES: Array<[name: string, path: string]> = [
   ['home', '/'],
   ['overview', '/design-system/'],
   ['tokens', '/design-system/tokens/'],
+  // The theme preview (#201), in the Sereno look and in a made theme, light and dark: the contrast fit of the engine is only as good as what axe
+  // finds on a whole screen painted with it. `mode` is explicit, so each page is scanned in the theme it names whatever project runs it.
+  ['theme preview', '/theme-preview/'],
+  ['theme preview, teal, light', '/theme-preview/?brand=0d9488&mode=light'],
+  ['theme preview, teal, dark', '/theme-preview/?brand=0d9488&mode=dark'],
+  // The playground (#203): the Sereno look, and a made theme with the preview in dark (the iframe is scanned with the page).
+  ['theme playground', '/design-system/theme/'],
+  // The docs themselves in a made theme (#217): the gear applies the theme to the shell and the sidebar too, so axe sees the engine's contrast on all of it.
+  ['customized docs, teal', '/design-system/core/card/?t=s1.0d9488..lc.Lora.DM_Sans.'],
+  ['theme playground, teal, dark preview', '/design-system/theme/?t=s1.0d9488..lc.Lora.DM_Sans.&mode=dark'],
 ];
 
 for (const [name, path] of SHELL_PAGES) {

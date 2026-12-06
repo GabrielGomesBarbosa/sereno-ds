@@ -142,6 +142,7 @@
 --red-500
 --red-600
 --red-900
+--scaling
 --scrim-bottom
 --scrim-top
 --shadow-accent

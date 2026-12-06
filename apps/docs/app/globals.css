@@ -97,6 +97,8 @@ html, body { padding: 0; margin: 0; }
   html { scroll-padding-top: var(--topbar-height); }
   /* Drop the "Design System" sub-label to save room, but keep the version chip. */
   .ds-header-sub { display: none; }
+  /* The "Custom theme · Reset" chip keeps only "Reset" on a phone: the header has no room for more. */
+  .ds-custom-chip-text { display: none; }
   .ds-aside { display: none; }
 
   .ds-menu-btn { display: inline-flex; }
@@ -159,4 +161,45 @@ html, body { padding: 0; margin: 0; }
 @media (max-width: 640px) {
   .cv-guidelines { grid-template-columns: minmax(0, 1fr); }
   .cv-prevnext { flex-direction: column; }
+}
+
+/* The native colour input draws a swatch inside itself, with its own padding, border and square corners, so the radius of the input never
+   reached the colour: at Full roundness the field was a pill and its colour a small rounded square. Take that off and let the swatch
+   take the radius of the input (the concentric corner inside the field, set in ThemeControls), so it is a circle at Full and square at None. */
+input.ds-color-swatch::-webkit-color-swatch-wrapper { padding: 0; border-radius: inherit; }
+input.ds-color-swatch::-webkit-color-swatch { border: none; border-radius: inherit; }
+input.ds-color-swatch::-moz-color-swatch { border: none; border-radius: inherit; }
+
+/* ── Overview cards: they lift a little on hover ──
+   The card is a link to a component page, so it says so before the click: it rises 2px, its shadow grows from `--shadow-sm` to `--shadow-md` and its
+   border takes a touch of the brand colour (a mix with the default border, so it stays a border and not a highlight). `:focus-visible` does the same, so
+   a keyboard gets what a mouse gets. The motion tokens are the design system's own. */
+.ds-overview-card {
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--duration-normal) var(--ease-out),
+    box-shadow var(--duration-normal) var(--ease-out),
+    border-color var(--duration-normal) var(--ease-out);
+}
+/* `(hover: hover)`: a touch screen has no hover, and a hover rule there sticks to the last card tapped. */
+@media (hover: hover) {
+  .ds-overview-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: color-mix(in srgb, var(--brand-500) 45%, var(--border-default));
+  }
+  .ds-overview-card:active { transform: translateY(0); box-shadow: var(--shadow-sm); transition-duration: var(--duration-instant); }
+}
+.ds-overview-card:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: color-mix(in srgb, var(--brand-500) 45%, var(--border-default));
+}
+/* Reduced motion: no movement, the shadow and the border still answer (a change of state, not a motion). */
+@media (prefers-reduced-motion: reduce) {
+  .ds-overview-card { transition: box-shadow var(--duration-fast) linear, border-color var(--duration-fast) linear; }
+  .ds-overview-card:hover,
+  .ds-overview-card:active,
+  .ds-overview-card:focus-visible { transform: none; }
 }

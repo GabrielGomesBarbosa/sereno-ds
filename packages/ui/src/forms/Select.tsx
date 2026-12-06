@@ -230,7 +230,7 @@ function CustomSelect({
   const hasValue = !!selected;
   const rowPadY = menuRowPadY(coarse, size);
 
-  const listStyleBase: React.CSSProperties = { ...menuSurfaceStyle(size), ...menuListStyle };
+  const listStyleBase: React.CSSProperties = { ...menuSurfaceStyle(size, coarse), ...menuListStyle };
   const optionRows = options.map((o, i) => (
     <MenuOption
       key={o.value}
@@ -389,7 +389,7 @@ function CustomSelect({
             position: 'absolute',
             left: 0,
             right: 0,
-            ...(place.above ? { bottom: 'calc(100% + 6px)' } : { top: 'calc(100% + 6px)' }),
+            ...(place.above ? { bottom: 'calc(100% + 6px * var(--scaling))' } : { top: 'calc(100% + 6px * var(--scaling))' }),
             maxHeight: place.maxH,
             zIndex: 100,
           })}

@@ -109,6 +109,21 @@ The same project runs `e2e/token-multipliers.spec.ts` (#191): the radius and spa
 components draw, and set on a wrapper they do not (the documented gotcha). The CSS side is `scripts/token-multipliers.test.mjs`
 (`npm run test:scripts`), which reads the token files, so a token added later cannot forget its multiplier.
 
+And `e2e/shell-scroll.spec.ts` (#226): on the fixed shell the document must not scroll, only the main column does, or the browser draws a second scrollbar on
+every page. It reads `scrollHeight` against `clientHeight` of the document on **every page of the docs** (the catalog's pages are read from the catalog, like
+`a11y.spec.ts`, so a component added later is covered with no edit), and lists any box outside a scroller that reaches below the window (what grows
+the document), so a failure names the culprit. The one it found was the two hidden `aria-live` regions of the `ToastProvider`.
+
+And `e2e/list-row-radius.spec.ts` (#224): a row inside a rounded list (the Select's and the Autocomplete's options, the Menu's items) has the radius of the
+list, which is the field's, as far as half its own height (a pill, past which the browser clips the radius); where the row is a pill the list must be
+concentric with it (its radius is the row's plus the inset). It opens each list at `--radius-factor` 0, 0.6, 1, 1.5 and 3 and reads the first and the last
+row (the list scrolled to each end) against the corners of the surface. A fixed radius for the row fails at 1 and 3 (and the concentric corner left it
+almost square at 0.6); a list that stays 30px round at Full fails the second check.
+
+And `e2e/overview-cards.spec.ts`: the cards of the overview (`/design-system/`) are links, so on hover and on keyboard focus a card rises 2px, its shadow grows
+and its border takes a touch of the brand colour (`.ds-overview-card` in `globals.css`); under `prefers-reduced-motion: reduce` it does not move but the shadow and
+the border still answer. It reads computed styles, and also that every card keeps its border and shadow at rest (they live in the class, not in the inline style).
+
 The tests live in `apps/docs/e2e/visual.spec.ts` and the settings in `apps/docs/playwright.config.ts`. The demos
 are marked with `data-example-preview` (`apps/docs/src/design-system/ExampleSection.tsx`), which is what the tests
 photograph.

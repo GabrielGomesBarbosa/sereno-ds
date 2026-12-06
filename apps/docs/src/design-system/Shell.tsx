@@ -4,6 +4,7 @@ import { ScrollPanel } from './ScrollPanel';
 import { MobileNav } from './MobileNav';
 import { DS_VERSION } from './version';
 import { ThemeToggle } from '@sereno-ds/ui';
+import { CustomizeButton } from './customize/CustomizeButton';
 
 // The demo is a separate app (apps/demo). SS-158 sets NEXT_PUBLIC_DEMO_URL for
 // the deployed build; locally it runs on :3002.
@@ -66,6 +67,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             >
               See the app <ExternalLink size={14} strokeWidth={2} />
             </a>
+            <CustomizeButton />
             <ThemeToggle variant="ghost" />
           </div>
         </header>

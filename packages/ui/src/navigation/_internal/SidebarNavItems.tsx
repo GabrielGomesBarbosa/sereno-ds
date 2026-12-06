@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { ChevronDown } from 'lucide-react';
+import { concentric } from '../../_internal/concentric';
 import { sx } from '../../_internal/style';
 import { ParentDisabledContext, SectionMatchedContext, type SidebarNavContextValue, useSidebarNavContext } from './sidebarNavContext';
 import { itemShows, matchRank, matchesOwn, subItemsOf, type SearchableProps } from './sidebarSearch';
@@ -73,7 +74,7 @@ const countPill = (active: boolean, disabled = false) =>
     fontSize: 'var(--text-2xs)',
     fontWeight: 'var(--weight-bold)',
     lineHeight: 1,
-    padding: '2px 6px',
+    padding: '2px calc(6px * var(--scaling))',
     borderRadius: '999px',
     // A bordered chip so it stays legible over the row's hover / active fill.
     background: 'var(--bg-surface)',
@@ -185,7 +186,7 @@ export function Item({ value, label, icon, count, href, keywords, disabled: disa
     alignItems: 'center',
     gap: 'var(--space-3)',
     width: '100%',
-    height: 40,
+    height: 'var(--control-height-md)',
     padding: collapsed ? 0 : '0 var(--space-3)',
     justifyContent: collapsed ? 'center' : 'flex-start',
     border: 'none',
@@ -214,8 +215,8 @@ export function Item({ value, label, icon, count, href, keywords, disabled: disa
           aria-hidden
           style={sx({
             position: 'absolute',
-            top: 7,
-            right: 12,
+            top: 'calc(7px * var(--scaling))',
+            right: 'var(--space-3)',
             width: 6,
             height: 6,
             borderRadius: '999px',
@@ -317,7 +318,7 @@ export function Item({ value, label, icon, count, href, keywords, disabled: disa
             display: 'flex',
             flexDirection: 'column',
             gap: 2,
-            margin: '2px 0 2px 19px',
+            margin: '2px 0 2px calc(19px * var(--scaling))',
             paddingLeft: 'var(--space-3)',
             borderLeft: 'var(--border-width-hairline) solid var(--border-default)',
           })}
@@ -372,7 +373,8 @@ export function SubItem({ value, label, count, disabled: disabledProp, compact =
         height: compact ? 32 : 34,
         padding: '0 var(--space-2)',
         border: 'none',
-        borderRadius: 'var(--radius-sm)',
+        // In the collapsed rail's flyout the row is inset by the popover's padding: concentric with it (#224). In the accordion it sits in the nav, which is not rounded.
+        borderRadius: compact ? concentric('calc(5px * var(--scaling))') : 'var(--radius-sm)',
         cursor: disabled ? 'not-allowed' : 'pointer',
         textAlign: 'left',
         fontFamily: 'var(--font-body)',

@@ -49,7 +49,7 @@ function InputSenha() {
 }
 
 function InputContador() {
-  const [bio, setBio] = React.useState('Psicóloga clínica, abordagem TCC.');
+  const [bio, setBio] = React.useState('Clinical psychologist, CBT approach.');
   return (
     <div style={fieldCol}>
       <Input label="Headline" maxLength={60} value={bio} onChange={(e) => setBio(e.currentTarget.value)} />
@@ -67,7 +67,7 @@ function InputContadorPorCodigo() {
     <div style={fieldCol}>
       <Input label="Headline" maxLength={60} ref={ref} placeholder="Empty until filled from code" />
       <div style={row}>
-        <Button size="sm" variant="secondary" onClick={() => fill('Psicóloga clínica, abordagem TCC.')}>
+        <Button size="sm" variant="secondary" onClick={() => fill('Clinical psychologist, CBT approach.')}>
           Fill from code
         </Button>
         <Button size="sm" variant="ghost" onClick={() => fill('')}>

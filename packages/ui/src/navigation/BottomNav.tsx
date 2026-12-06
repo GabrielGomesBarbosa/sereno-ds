@@ -77,7 +77,7 @@ function Item({ value, label, icon, badge }: BottomNavItemProps) {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 4,
+        gap: 'var(--space-1)',
         border: 'none',
         background: 'transparent',
         cursor: 'pointer',

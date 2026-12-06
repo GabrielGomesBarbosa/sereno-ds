@@ -102,7 +102,7 @@ for (const major of opts.majors) {
     const { missing, unexpected } = diffKeys(builtUi, exportsOf(dir, '@sereno-ds/ui'));
     if (missing.length || unexpected.length) throw new Error(`missing from the tarball: ${missing.join(', ') || '-'}\nnot in the build: ${unexpected.join(', ') || '-'}`);
     // the second package has one JS entry, and the css entries have to resolve through its `exports`
-    sh('node', ['--input-type=module', '-e', "const b = await import('@sereno-ds/tokens/breakpoints'); if (b.breakpoints.md !== 768) process.exit(3); import.meta.resolve('@sereno-ds/tokens/tokens.css'); import.meta.resolve('@sereno-ds/ui/styles.css');"], { cwd: dir });
+    sh('node', ['--input-type=module', '-e', "const b = await import('@sereno-ds/tokens/breakpoints'); if (b.breakpoints.md !== 768) process.exit(3); const t = await import('@sereno-ds/tokens/theme'); if (t.createPalette('#4a55b4')[600] !== '#4A55B4') process.exit(4); if (t.fitTheme(t.createPalette('#EAB308')).overrides.light['--interactive-primary-fg'] !== '#0F1220') process.exit(5); if (!t.createTheme().css.includes('--radius-factor: 1;')) process.exit(6); if (t.decodeTheme(t.encodeTheme({ brand: '#0D9488', radius: 'large' })).radius !== 'large' || t.decodeTheme('broken') !== null) process.exit(7); import.meta.resolve('@sereno-ds/tokens/tokens.css'); import.meta.resolve('@sereno-ds/ui/styles.css');"], { cwd: dir });
   });
 
   cpSync(join(FIXTURES, 'types.tsx'), join(dir, 'types.tsx'));

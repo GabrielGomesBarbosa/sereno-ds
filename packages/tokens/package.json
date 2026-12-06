@@ -35,7 +35,11 @@
       "types": "./dist/breakpoints.d.ts",
       "import": "./dist/breakpoints.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "import": "./dist/theme.js"
+    }
   },
   "files": [
     "*.css",
@@ -47,11 +51,13 @@
     "build": "node scripts/check-breakpoints.mjs && tsup",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test": "vitest run"
   },
   "devDependencies": {
     "tsup": "^8.5.1",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^2.1.9"
   },
   "publishConfig": {
     "access": "public",

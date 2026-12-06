@@ -94,7 +94,7 @@ const Close = part('Close', function DrawerClose() {
 // `Drawer.Header` puts it in the row beside the title, as `Dialog.Header` does with `Dialog.Close`.
 (Close as { dialogCloseSlot?: boolean }).dialogCloseSlot = true;
 
-function DrawerRoot({ open = true, children, onClose, side = 'right', size = 'md', modal = true, dismissible = true, dividers = false, width, style, ...rest }: DrawerProps) {
+function DrawerRoot({ open = true, children, onClose, side = 'right', size = 'md', modal = true, dismissible = true, dividers = false, width, style, className, ...rest }: DrawerProps) {
   const rid = React.useId();
   const titleId = `${rid}-title`;
 
@@ -121,10 +121,11 @@ function DrawerRoot({ open = true, children, onClose, side = 'right', size = 'md
       aria-modal={modal ? 'true' : 'false'}
       aria-labelledby={hasHeader ? titleId : undefined}
       tabIndex={-1}
-      className="sereno-drawer"
       data-side={side}
       data-modal={modal}
       {...rest}
+      // A caller's class is added to the panel's own, never in its place (the layout is in `.sereno-drawer`).
+      className={['sereno-drawer', className].filter(Boolean).join(' ')}
       style={sx({ '--sd-w': `${width ?? SIZE_W[size]}px`, ...style })}
     >
       {/* the grabber of the phone's bottom sheet; the stylesheet hides it everywhere else */}

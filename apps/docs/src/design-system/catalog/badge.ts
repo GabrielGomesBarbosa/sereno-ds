@@ -29,7 +29,7 @@ export const badgeMeta: ComponentMeta = {
       title: 'As a label',
       description: 'Drop the dot with `dot={false}` for a plain label. `neutral` is an outlined chip; it reads on any background, including a tinted one.',
       code: `<Badge tone="info" dot={false}>Online</Badge>
-<Badge tone="neutral" dot={false}>São Paulo</Badge>`,
+<Badge tone="neutral" dot={false}>New York</Badge>`,
     },
     {
       id: 'sizes',

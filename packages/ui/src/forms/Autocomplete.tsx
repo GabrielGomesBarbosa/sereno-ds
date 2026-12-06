@@ -437,7 +437,7 @@ export const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps
       // Keeps the focus in the text box: pressing the list (or its scrollbar) must not blur it.
       onMouseDown={(e) => e.preventDefault()}
       style={sx({
-        ...menuSurfaceStyle(size),
+        ...menuSurfaceStyle(size, coarse),
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -455,7 +455,7 @@ export const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps
               position: 'absolute',
               left: 0,
               right: 0,
-              ...(place?.above ? { bottom: 'calc(100% + 6px)' } : { top: 'calc(100% + 6px)' }),
+              ...(place?.above ? { bottom: 'calc(100% + 6px * var(--scaling))' } : { top: 'calc(100% + 6px * var(--scaling))' }),
               zIndex: 100,
             }),
       })}

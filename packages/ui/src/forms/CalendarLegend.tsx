@@ -71,7 +71,7 @@ export function CalendarLegend({ items, style, ...rest }: CalendarLegendProps) {
       })}
     >
       {items.map((item, i) => (
-        <li key={i} style={sx({ display: 'inline-flex', alignItems: 'center', gap: 6 })}>
+        <li key={i} style={sx({ display: 'inline-flex', alignItems: 'center', gap: 'calc(6px * var(--scaling))' })}>
           {item.dot || item.outline ? (
             <span aria-hidden style={sx({ display: 'inline-flex' })}>
               <Swatch dot={item.dot} outline={item.outline} />

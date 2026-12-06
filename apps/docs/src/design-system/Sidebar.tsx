@@ -8,6 +8,7 @@ import { CATEGORIES, COMPONENTS } from './catalog';
 const TOP_LEVEL = [
   { label: 'Overview', href: '/design-system' },
   { label: 'Tokens', href: '/design-system/tokens' },
+  { label: 'Theme playground', href: '/design-system/theme' },
 ];
 
 /**

@@ -2,8 +2,13 @@
 
 import * as React from 'react';
 import { createPortal } from 'react-dom';
+import { listRadius, rowHalfHeight, rowRadius } from '../_internal/concentric';
 import { sx } from '../_internal/style';
 import { useOutsidePress } from '../_internal/useOutsidePress';
+
+// Half the height of a row of the menu: its vertical padding (`--space-2`) plus half of its line. A row is a <button>, whose line height is `normal`
+// (about 1.2 times the font size in the body font), not the page's `--leading-normal`; the panel around it needs the same half height the row has.
+const MENU_ROW_HALF = rowHalfHeight('var(--space-2)', 'var(--text-sm)', '1.2');
 
 /**
  * Action menu / dropdown - a `trigger` you supply plus a portalled panel of
@@ -297,7 +302,8 @@ export function Menu({ trigger, adornment, items, children, header, label, align
       overflowY: 'auto',
       background: 'var(--bg-surface)',
       border: 'var(--border-width-hairline) solid var(--border-default)',
-      borderRadius: 'var(--radius-md)',
+      // As round as the rows can follow (#224): at Full the radius token is more than half a row plus the inset. Custom content has no rows to follow.
+      borderRadius: items ? listRadius(MENU_ROW_HALF) : 'var(--radius-md)',
       boxShadow: 'var(--shadow-lg)',
       padding: items ? 'var(--space-1)' : 0,
       outline: 'none',
@@ -406,7 +412,8 @@ export function Menu({ trigger, adornment, items, children, header, label, align
                         width: '100%',
                         padding: 'var(--space-2) var(--space-3)',
                         border: 'none',
-                        borderRadius: 'var(--radius-sm)',
+                        // The radius of the panel around it (a pill at Full, where the panel stops at what its rows can follow), not a token of its own.
+                        borderRadius: rowRadius(MENU_ROW_HALF),
                         background: active ? 'var(--bg-subtle)' : 'transparent',
                         // The active row is not the DOM-focused element (the panel is), so mark it for keyboard users.
                         boxShadow: active && inputMode === 'keyboard' ? 'var(--focus-ring)' : 'none',

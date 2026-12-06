@@ -22,7 +22,7 @@ export const dialogMeta: ComponentMeta = {
     R('Dialog.Close', '-', 'A ✕ button that calls the root’s `onClose`. Nothing renders one unless you add it, no more auto-default for `fullscreen`.'),
   ],
   code: `<Dialog open={open} onClose={() => setOpen(false)}>
-  <Dialog.Header title="Cancel booking?" description="A cliente será avisada por WhatsApp." />
+  <Dialog.Header title="Cancel booking?" description="The client will be notified on WhatsApp." />
   <Dialog.Footer>
     <Button variant="ghost" onClick={() => setOpen(false)}>Back</Button>
     <Button variant="error">Cancel booking</Button>

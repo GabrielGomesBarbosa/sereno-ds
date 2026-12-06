@@ -227,7 +227,7 @@ package version.
   a visible change (a colour, a size) is `minor` too, not `patch`.
 - **The public surface is committed and checked (#170).** A PR that changes an export, a prop,
   a token name or a `sereno-*` class / `data-*` hook runs `npm run api:update` and commits the
-  four snapshots in `packages/*/etc/`: their diff is the API change, in the review. CI (the
+  five snapshots in `packages/*/etc/`: their diff is the API change, in the review. CI (the
   `public API surface` job) fails when a snapshot is not the one the code produces, and, on a
   PR, when the surface changed and the PR has no changeset of the level it needs (a line removed
   or changed is a break, a line only added an addition; both are `minor` while we are 0.x,
@@ -422,7 +422,9 @@ previews (test locally + on the branch).
   `fonts/README.md`): the build must never download a font, a failed download once
   failed a Railway deploy (SS-570). Never `next/font/google`, never a CDN. The
   `--font-inter` / `--font-manrope` / `--font-jetbrains-mono` vars are the
-  `@sereno-ds/ui` contract.
+  `@sereno-ds/ui` contract. The docs also load four families for the theme
+  playground (`apps/docs/src/design-system/fonts.ts` lists them; a new one needs
+  its file, its OFL licence and an entry there, and `preload: false`).
 - **Theming:** always through `next-themes`, via `@sereno-ds/ui`'s own
   `ThemeProvider` (`packages/ui/src/theme/ThemeProvider.tsx`) - it writes
   `data-theme="light|dark"` on `<html>`, the exact hook every token file
@@ -470,6 +472,19 @@ previews (test locally + on the branch).
   closes the Dialog. The `Dialog` already ignores an Esc that is `defaultPrevented`, so
   nothing else is needed. `Dialog.escape.test.tsx` has one case per component that handles
   Esc: a new one adds its case there.
+- **A row inside a rounded list has the radius of the list (#224).** A highlighted row (an option, a menu
+  item) takes the radius of the surface it is in, which is the radius of the field it opens from, so the
+  three read as one shape at every `--radius-factor`: use `rowRadius()` for the row and `listRadius()` for
+  the surface, both from `_internal/concentric.ts` (not `--radius-sm`, which stops following the corner
+  as the factor grows, and not the concentric corner, which left the row almost square in a small list).
+  A row cannot be rounder than half its height (a pill: past it the browser clips the radius), so
+  `listRadius()` stops at half a row plus the inset (`LIST_INSET`, the 1px border plus the `--space-1`
+  padding of `menuSurfaceStyle`); below that it is the `--radius-md` token, so only Full changes. The
+  half row comes from `rowHalfHeight()`: pass the font size and line height the row really has (a
+  `<button>` has `line-height: normal`, an `<li>` inherits `--leading-normal`). The collapsed rail's
+  flyout still uses `concentric()` (the popover's radius minus its padding).
+  `list-row-radius.spec.ts` measures the first and last row of the Select, the Autocomplete and the
+  Menu at factors 0, 0.6, 1, 1.5 and 3: a new list-like component adds its case there.
 - **A popup that can open inside a `Dialog` must not be clipped by it.** The `Dialog` body
   scrolls and clips an absolute child, so inside a `position: fixed` container the popup is
   portalled to `<body>` (`_internal/useMenuPlacement` answers `'fixed'` there; `Select`,
@@ -545,6 +560,15 @@ jest-axe, jsdom: `npm test`) and **pixel tests** (Playwright in a pinned Docker 
   and the list starts exactly where it ends. **Never pin something inside a scroll area with `position: sticky` over the content that scrolls under
   it**: at fractional pixel positions (retina, smooth scroll, zoom) a hairline of the content shows at its edges and it trembles while scrolling.
   Give it its own row outside the scroller.
+- **A colour in a component comes from a token** (#197, `docs/theming.md`). A theme replaces the brand and accent scales and the semantic layer
+  follows, so a literal colour (`#fff`, `rgba(...)`) in a component or in `styles.css` does not follow a theme: `scripts/literal-colors.test.mjs`
+  fails on one that nobody decided (three are, with their reasons). The contract of which step each semantic token reads is generated into
+  `docs/theming.md` (`npm run gen:theming`), and `scripts/theming-contract.test.mjs` fails when it is out of date, so changing `colors.css`
+  means running it.
+- **A literal pixel size in a component's inline style is a decision** (#196, `docs/theming-audit.md`). The multipliers of the tokens
+  (`--scaling` for density, `--radius-factor` for roundness) only reach what is built from them, so a size is written as a token
+  (`var(--space-N)`, `var(--control-height-N)`) or `calc(Npx * var(--scaling))`, unless it is a graphic, an icon slot or a content width, which
+  goes into `scripts/fixed-sizes-allowlist.json` with its reason. `npm run test:scripts` fails on a size that nobody decided.
 - **The position of a demo in the pixel suite is not free.** `pin()` in `apps/docs/e2e/visual.spec.ts` puts every demo on a whole pixel
   and at a top that is a multiple of the raster tile period (254 px), because the picture of a thin icon depends on where the demo falls
   in its tile (#177), and the pages in `ALONE` (a demo with a sticky bar, a `backdrop-filter` or a scrolling region) are photographed with

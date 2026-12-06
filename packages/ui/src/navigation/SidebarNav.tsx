@@ -204,15 +204,15 @@ function SidebarNavRoot({
       onClick={() => setCollapsed(!collapsed)}
       style={sx({
         position: 'absolute',
-        top: 'calc(var(--sidenav-header-h, 56px) / 2)',
-        right: -13,
+        top: 'calc(var(--sidenav-header-h, calc(56px * var(--scaling))) / 2)',
+        right: 'calc(-13px * var(--scaling))',
         transform: 'translateY(-50%)',
         zIndex: 5,
         display: 'inline-flex',
         alignItems: 'center',
         justifyContent: 'center',
-        width: 26,
-        height: 26,
+        width: 'calc(26px * var(--scaling))',
+        height: 'calc(26px * var(--scaling))',
         borderRadius: '999px',
         // Fill, ink and border come from the `--sd-*` values (the hover is the `:hover` rule of
         // `.sereno-sidenav-toggle`); set inline they would beat that rule and the hover would never show.
@@ -266,7 +266,7 @@ function SidebarNavRoot({
               display: 'flex',
               alignItems: 'center',
               justifyContent: collapsed ? 'center' : 'flex-start',
-              height: 'var(--sidenav-header-h, 56px)',
+              height: 'var(--sidenav-header-h, calc(56px * var(--scaling)))',
               padding: collapsed ? '0' : '0 var(--space-4)',
             })}
           >
@@ -352,7 +352,7 @@ function SidebarNavRoot({
                 top: tip.top,
                 left: tip.left,
                 transform: 'translateY(-50%)',
-                padding: '5px 9px',
+                padding: 'calc(5px * var(--scaling)) calc(9px * var(--scaling))',
                 borderRadius: 'var(--radius-sm)',
                 background: 'var(--bg-inverse)',
                 color: 'var(--text-inverse)',

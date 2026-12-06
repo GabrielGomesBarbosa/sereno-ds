@@ -73,7 +73,7 @@ export function SubmenuPopover({
         left: pos ? pos.left : -9999,
         minWidth: 196,
         maxWidth: 264,
-        padding: 5,
+        padding: 'calc(5px * var(--scaling))',
         background: 'var(--bg-surface)',
         borderRadius: 'var(--radius-md)',
         boxShadow: '0 0 0 1px var(--border-default), var(--shadow-lg)',
@@ -86,7 +86,7 @@ export function SubmenuPopover({
           aria-hidden
           style={sx({
             position: 'absolute',
-            left: -4,
+            left: 'calc(-4px * var(--scaling))',
             top: pos.caret,
             width: 8,
             height: 8,
@@ -104,8 +104,8 @@ export function SubmenuPopover({
           display: 'flex',
           alignItems: 'center',
           gap: 'var(--space-2)',
-          padding: '5px 8px 8px',
-          marginBottom: 4,
+          padding: 'calc(5px * var(--scaling)) var(--space-2) var(--space-2)',
+          marginBottom: 'var(--space-1)',
           borderBottom: 'var(--border-width-hairline) solid var(--border-subtle)',
           fontFamily: 'var(--font-body)',
           fontSize: 'var(--text-sm)',

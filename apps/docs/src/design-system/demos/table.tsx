@@ -137,15 +137,15 @@ function TableRowActionsInner() {
             <Table.Cell align="right">
               <Menu
                 trigger={
-                  <IconButton label={`Ações de ${r.name}`} size="sm">
+                  <IconButton label={`Actions for ${r.name}`} size="sm">
                     <MoreHorizontal size={16} strokeWidth={1.75} />
                   </IconButton>
                 }
                 items={[
-                  { label: 'Editar', icon: <Pencil size={16} strokeWidth={1.75} />, onClick: () => toast(`Editando ${r.name}`) },
-                  { label: 'Duplicar', icon: <Copy size={16} strokeWidth={1.75} />, onClick: () => toast(`${r.name} duplicado`) },
+                  { label: 'Edit', icon: <Pencil size={16} strokeWidth={1.75} />, onClick: () => toast(`Editing ${r.name}`) },
+                  { label: 'Duplicate', icon: <Copy size={16} strokeWidth={1.75} />, onClick: () => toast(`${r.name} duplicated`) },
                   { separator: true },
-                  { label: 'Excluir', icon: <Trash2 size={16} strokeWidth={1.75} />, tone: 'danger', onClick: () => toast.error(`${r.name} excluído`) },
+                  { label: 'Delete', icon: <Trash2 size={16} strokeWidth={1.75} />, tone: 'danger', onClick: () => toast.error(`${r.name} deleted`) },
                 ]}
               />
             </Table.Cell>
