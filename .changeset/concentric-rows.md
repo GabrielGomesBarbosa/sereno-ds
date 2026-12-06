@@ -1,5 +1,7 @@
 ---
-"@sereno-ds/ui"
+"@sereno-ds/ui": patch
 ---
 
-`Select`, `Autocomplete`, `Menu` and the sidebar's flyout: the highlighted row now follows the curve of the list it is in (#224). A row sits inset in a rounded list, so its corner has to be the list's corner minus that inset (the border and the padding) for the gap between the two curves to be the same all round; it used to have a fixed radius, which was a pixel off at the Sereno look and drifted as the roundness grew (at `--radius-factor: 3` the list is 30px round and the row was 18px, so the row no longer followed the corner). The radius is now derived from `--radius-md`, so it follows the roundness setting. At the default roundness the row's corner is 1px tighter.
+`Select`, `Autocomplete` and `Menu`: the highlighted row now has the radius of the list it is in, which is also the radius of the field the list opens from (#224). It used to be a fixed `--radius-sm`, which did not follow `--radius-factor`: at `--radius-factor: 3` the list was 30px round and the row 18px, so the highlight no longer matched the corners around it. The row's radius is now derived from `--radius-md`, so field, list and row are one shape at every roundness (at the default look the row's corner goes from 8px to 10px).
+
+A row cannot be rounder than half its own height (a pill): past that the browser clips the radius and the ends of the highlight stop following the list. So at full roundness the list is never rounder than half a row plus its inset (about 24px for a `Select` row, against 30px for the token) and the rows are pills with the same gap to the list all round. At every roundness below Full the list keeps its `--radius-md`. A `Menu` with custom `children` (no rows) keeps `--radius-md` too. The rows of the sidebar's collapsed-rail flyout stay concentric with it (the list's radius minus the inset).

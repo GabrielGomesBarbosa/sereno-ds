@@ -114,10 +114,11 @@ every page. It reads `scrollHeight` against `clientHeight` of the document on **
 `a11y.spec.ts`, so a component added later is covered with no edit), and lists any box outside a scroller that reaches below the window (what grows
 the document), so a failure names the culprit. The one it found was the two hidden `aria-live` regions of the `ToastProvider`.
 
-And `e2e/concentric-rows.spec.ts` (#224): a row inset in a rounded list (the Select's and the Autocomplete's options, the Menu's items) has a corner
-concentric with the list, that is, the list's radius minus the inset of the row. It opens each list at `--radius-factor` 0, 1 and 3 and reads the
-first and the last row (the list scrolled to each end) against the corners of the surface. The check at 0 is trivial; the ones at 1 and 3 are what
-fail when a row has a fixed radius (1px off at the Sereno look, 12px off at Full).
+And `e2e/list-row-radius.spec.ts` (#224): a row inside a rounded list (the Select's and the Autocomplete's options, the Menu's items) has the radius of the
+list, which is the field's, as far as half its own height (a pill, past which the browser clips the radius); where the row is a pill the list must be
+concentric with it (its radius is the row's plus the inset). It opens each list at `--radius-factor` 0, 0.6, 1, 1.5 and 3 and reads the first and the last
+row (the list scrolled to each end) against the corners of the surface. A fixed radius for the row fails at 1 and 3 (and the concentric corner left it
+almost square at 0.6); a list that stays 30px round at Full fails the second check.
 
 The tests live in `apps/docs/e2e/visual.spec.ts` and the settings in `apps/docs/playwright.config.ts`. The demos
 are marked with `data-example-preview` (`apps/docs/src/design-system/ExampleSection.tsx`), which is what the tests

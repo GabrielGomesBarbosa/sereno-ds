@@ -472,14 +472,19 @@ previews (test locally + on the branch).
   closes the Dialog. The `Dialog` already ignores an Esc that is `defaultPrevented`, so
   nothing else is needed. `Dialog.escape.test.tsx` has one case per component that handles
   Esc: a new one adds its case there.
-- **A row inset in a rounded list has a concentric corner (#224).** A highlighted row (an option,
-  a menu item, a flyout item) sits inside a surface that has a border and padding, so its radius is
-  the surface's radius minus that inset, not a token of its own: use `concentric()` from
-  `_internal/concentric.ts` (`LIST_INSET` is the 1px border plus the `--space-1` padding of
-  `menuSurfaceStyle`). A fixed `--radius-sm` looks right only at the Sereno roundness and stops
-  following the corner as `--radius-factor` grows (the list is 30px round at Full, the row was 18px).
-  `concentric-rows.spec.ts` measures the first and last row of the Select, the Autocomplete and the
-  Menu at factors 0, 1 and 3: a new list-like component adds its case there.
+- **A row inside a rounded list has the radius of the list (#224).** A highlighted row (an option, a menu
+  item) takes the radius of the surface it is in, which is the radius of the field it opens from, so the
+  three read as one shape at every `--radius-factor`: use `rowRadius()` for the row and `listRadius()` for
+  the surface, both from `_internal/concentric.ts` (not `--radius-sm`, which stops following the corner
+  as the factor grows, and not the concentric corner, which left the row almost square in a small list).
+  A row cannot be rounder than half its height (a pill: past it the browser clips the radius), so
+  `listRadius()` stops at half a row plus the inset (`LIST_INSET`, the 1px border plus the `--space-1`
+  padding of `menuSurfaceStyle`); below that it is the `--radius-md` token, so only Full changes. The
+  half row comes from `rowHalfHeight()`: pass the font size and line height the row really has (a
+  `<button>` has `line-height: normal`, an `<li>` inherits `--leading-normal`). The collapsed rail's
+  flyout still uses `concentric()` (the popover's radius minus its padding).
+  `list-row-radius.spec.ts` measures the first and last row of the Select, the Autocomplete and the
+  Menu at factors 0, 0.6, 1, 1.5 and 3: a new list-like component adds its case there.
 - **A popup that can open inside a `Dialog` must not be clipped by it.** The `Dialog` body
   scrolls and clips an absolute child, so inside a `position: fixed` container the popup is
   portalled to `<body>` (`_internal/useMenuPlacement` answers `'fixed'` there; `Select`,
