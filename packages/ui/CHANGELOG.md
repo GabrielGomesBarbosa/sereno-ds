@@ -1,5 +1,28 @@
 # @sereno-ds/ui
 
+## 0.56.0
+
+### Minor Changes
+
+- b3f6491: The components follow `--scaling`: the fixed pixel sizes in their styles are built from the tokens (#196, part of the theming work of #191).
+
+  Until now only what was built from the space scale and the control heights followed `--scaling` (#195). The components still had 62 literal pixel sizes in their own styles (the 28 px dismiss of `Alert` and `Toast`, the 40 px icon tile of `ActionCard`, the 26 px toggle of `SidebarNav`, the day cells of the calendar, the gaps of `Button`, the tooltip padding, the distance between a field and its popup, ...). They are now `var(--space-N)`, `var(--control-height-N)` or `calc(Npx * var(--scaling))`, so the density reaches them.
+
+  What changes for an app: nothing at the default. At `--scaling: 1` every size is the same number of pixels as before, and the visual reference images of the package did not change. An app that sets `--scaling` on `:root` now gets denser or roomier components as a whole. What stays fixed, on purpose: graphics (dots, bars, handles), icon slots and content widths; they are listed with their reasons in `docs/theming-audit.md`.
+
+### Patch Changes
+
+- 9b712bf: The accent `Button` (`variant="accent"`) now holds WCAG AA on hover and when pressed in the light theme (#214). Its label is dark (`#04231F`), and the fill used to go **darker** under it: `--interactive-accent-hover` was `accent-600` (3.95:1) and `--interactive-accent-active` was `accent-700` (2.74:1); 4.5:1 is needed. In the light theme they are now `accent-400` (6.99:1) and `accent-300` (8.74:1): the fill goes lighter, as it already did in the dark theme. The resting state (5.46:1) and the dark theme (8.74:1 and 10.96:1) are unchanged.
+
+  What changes for an app: the accent button looks lighter, not darker, while hovered and pressed in the light theme. An app that overrode `--interactive-accent-hover` or `--interactive-accent-active` itself is not affected. The theme engine (`@sereno-ds/tokens/theme`) now guarantees the label of the accent fill in all three states for any accent colour, as it does for the brand (see the changeset of `createTheme`).
+
+- 1a540aa: `Select`, `Autocomplete` and `Menu`: the highlighted row now has the radius of the list it is in, which is also the radius of the field the list opens from (#224). It used to be a fixed `--radius-sm`, which did not follow `--radius-factor`: at `--radius-factor: 3` the list was 30px round and the row 18px, so the highlight no longer matched the corners around it. The row's radius is now derived from `--radius-md`, so field, list and row are one shape at every roundness (at the default look the row's corner goes from 8px to 10px).
+
+  A row cannot be rounder than half its own height (a pill): past that the browser clips the radius and the ends of the highlight stop following the list. So at full roundness the list is never rounder than half a row plus its inset (about 24px for a `Select` row, against 30px for the token) and the rows are pills with the same gap to the list all round. At every roundness below Full the list keeps its `--radius-md`. A `Menu` with custom `children` (no rows) keeps `--radius-md` too. The rows of the sidebar's collapsed-rail flyout stay concentric with it (the list's radius minus the inset).
+
+- 7db2de8: `Drawer`: a `className` passed to it is now added to the panel's own class, not in its place (#217). The layout of the panel is in `.sereno-drawer`, so a caller's class used to replace it and the panel lost its position, its width and its animation. Nothing changes for a `Drawer` without a `className`.
+- 97796aa: `ToastProvider`: the two visually hidden `aria-live` regions no longer add a scrollbar to the page (#226). They are portalled to the end of `<body>` and were `position: absolute` with no `top` or `left`, so they stood right below the content, and in an app whose shell is exactly the height of the window that one pixel was enough for a second, page-level scrollbar. They are now pinned to the top-left corner of the page, where they add nothing to the scrollable area. Nothing changes for a screen reader.
+
 ## 0.55.0
 
 ### Minor Changes

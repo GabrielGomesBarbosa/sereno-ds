@@ -1,5 +1,102 @@
 # @sereno-ds/tokens
 
+## 0.56.0
+
+### Minor Changes
+
+- 4ff4505: New token `--scaling`: one number that multiplies the spacing and the control heights (#195, part of the theming work of #191).
+
+  `spacing.css` declares `--scaling: 1` and builds from it `--space-1` to `--space-12`, `--gutter-mobile` and `--gutter-desktop`, `--stack-tight`, `--stack-default`, `--stack-loose` and `--stack-section`, `--control-height-sm`, `-md`, `-lg` and `-xl`, `--topbar-height` and `--bottom-nav-height`, as `calc(Npx * var(--scaling))`. Below `1` the interface is denser, above `1` it is roomier; the documented range is `0.9` to `1.1`.
+
+  ```css
+  :root {
+    --scaling: 0.9;
+  } /* denser */
+  ```
+
+  Not scaled, on purpose: `--space-0`, the text sizes (`--text-*`), the icon sizes (`--icon-*`), `--tap-target-min` (a floor for touch, it must not shrink), the container widths, `--sidebar-width` and the breakpoints. Set `--scaling` on `:root`: a custom property that uses `var()` is resolved where it is declared, so a wrapper does not reach the tokens.
+
+  What changes for an app: nothing at the default (`calc(8px * 1)` is `8px`), and the visual reference images of the package did not change. Components that still have a fixed pixel size in their own styles do not follow the scaling yet; that is the next step of #191 (#196).
+
+- c23cae9: New entry point `@sereno-ds/tokens/theme` with `createPalette(colour)`: the brand scale of a theme from one colour (#198, part of the theming work of #192).
+
+  ```ts
+  import { createPalette } from "@sereno-ds/tokens/theme";
+
+  createPalette("#0D9488"); // { 50: '#EAF4F3', 100: '#D8EDEA', ..., 600: '#0D9488', ..., 950: '#032421' }
+  ```
+
+  The colour is the solid step, `600`, exactly. The other ten steps (`50` to `950`, as `--brand-50` to `--brand-950`) follow the lightness curve, the chroma shape (held inside the sRGB gamut) and the small hue drift of the Sereno brand scale, measured in OKLCH, so a scale made from any colour reads like the Sereno one; made from the Sereno colour it reproduces the Sereno scale exactly. A grey, a white and a black make a grey scale. It throws a `TypeError` when the colour is not a hex colour (`#abc`, `abc`, `#aabbcc`).
+
+  No runtime dependency: the OKLab and OKLCH maths is in the package. It does not check contrast yet; that is the next step of the theme engine, so a scale from `createPalette` is a starting point and not a guarantee of WCAG AA. Exports: `createPalette`, `PALETTE_STEPS`, and the types `Palette` and `PaletteStep`.
+
+  What changes for an app: nothing, it is a new entry point. The CSS tokens are unchanged.
+
+- bd336ca: `@sereno-ds/tokens/theme` has `createTheme()`: a theme from a few choices, as variables and as CSS (#200, part of the theming work of #192).
+
+  ```ts
+  import { createTheme } from "@sereno-ds/tokens/theme";
+
+  const { css, variables, adjustments } = createTheme({
+    brand: "#0D9488",
+    accent: "#E11D48",
+    radius: "large",
+    density: "compact",
+    fonts: { body: "Poppins" },
+  });
+  ```
+
+  Every option is optional and what is left out stays the Sereno look: `createTheme()` makes the Sereno values and applying it changes nothing. `brand` and `accent` are hex colours, run through the engine and made accessible (for the accent too, the label on its fill holds 4.5:1 at rest, on hover and pressed, in both themes). `radius` is `none`, `small`, `medium`, `large` or `full` and sets `--radius-factor` (0, 0.6, 1, 1.5, 3); `density` is `compact`, `default` or `comfortable` and sets `--scaling` (0.9, 1, 1.1); `fonts` are family names for `--font-display`, `--font-body` and `--font-mono`, in front of the generic stacks, and a name that is not letters, digits, spaces and hyphens throws, because it can come from a URL. An option it does not understand throws a `TypeError` that says which.
+
+  It returns `variables` (`root` for the multipliers, fonts and the two scales; `light` and `dark` for the semantic tokens that had to point somewhere else), the same as `css` (load it after `tokens.css`; the variables are set on `:root`), the `adjustments` of the contrast fit in words, and `results`. The semantic overrides of the light theme are scoped with `:root:not([data-theme="dark"]), [data-theme="light"]`, so they do not leak into the dark theme. New exports: `createTheme`, `RADII`, `DENSITIES`, `SERENO_BRAND`, `SERENO_ACCENT` and the types `Theme`, `ThemeOptions`, `ThemeVariables`, `Radius`, `Density`.
+
+  What changes for an app: nothing, it is an addition to the `./theme` entry point.
+
+- d0da7db: `@sereno-ds/tokens/theme` makes a theme accessible: `fitTheme`, `checkTheme` and `contrastRatio` (#199, part of the theming work of #192).
+
+  A scale that looks right can still fail contrast (a yellow under white text, a pale colour as a text colour). `fitTheme(palette)` checks, in both themes, the pairs a theme of the brand has to keep (the brand text on the surface, the canvas and the soft brand background; the link and its hover; the text on the primary fill and on its hover and active step; the focus border; the text of the info tone), and, for each that fails WCAG AA (4.5:1 for text, 3:1 for the border), points the token at the nearest step of the same scale that holds it. A text colour goes darker on the light theme and lighter on the dark one; the text on the solid fill goes to white, to `#0F1220` or to black; hover and active move the way that keeps it readable. It never changes the scale, the hue or the colour that was chosen.
+
+  ```ts
+  import { createPalette, fitTheme } from "@sereno-ds/tokens/theme";
+
+  const { overrides, adjustments, results } = fitTheme(
+    createPalette("#EAB308")
+  );
+  // overrides.light['--text-brand'] is 'var(--brand-800)'; overrides.light['--interactive-primary-fg'] is '#0F1220'
+  // adjustments says each change in words: from, to, reason
+  ```
+
+  `overrides` has only the tokens that differ from the default reading of the semantic layer, so from the Sereno colour it is empty and `adjustments` is empty: the default does not move. `checkTheme(palette, overrides?)` measures every pair, and `contrastRatio(a, b)` is the WCAG ratio of two hex colours. New exports: `fitTheme`, `checkTheme`, `contrastRatio` and the types `Adjustment`, `Overrides`, `PairResult`, `ThemeFit`, `ThemeName`.
+
+  What changes for an app: nothing, they are additions to the new `./theme` entry point. The CSS tokens are unchanged.
+
+- 72d7160: `@sereno-ds/tokens/theme` has `encodeTheme()` and `decodeTheme()`: a theme as a short string to put in a link (#203, part of the theming work of #193).
+
+  ```ts
+  import { decodeTheme, encodeTheme } from "@sereno-ds/tokens/theme";
+
+  const code = encodeTheme({
+    brand: "#0D9488",
+    radius: "large",
+    density: "compact",
+    fonts: { body: "DM Sans" },
+  });
+  // 's1.0d9488..lc..DM_Sans.'
+  const theme = decodeTheme(code); // { brand: '#0d9488', accent: '#0FA695', radius: 'large', density: 'compact', fonts: { body: 'DM Sans' } }
+  ```
+
+  `encodeTheme` takes the options of `createTheme` and leaves out what is the Sereno look, so the look itself is the short `s1...md...`; the code has no character a URL has to escape. It throws a `TypeError` for something `createTheme` would refuse. `decodeTheme` takes the code back as a complete set of options (the colours, the radius and the density always set, `fonts` only for the families the code names), and returns `null` for anything that is not a code this version wrote: the wrong shape or version, a colour that is not 6 hex digits, an unknown radius or density, a family name `createTheme` would refuse, a value that is not a string. It never throws, and what it returns is always something `createTheme` accepts, so a broken link is a reason to start from the Sereno look, not an error. New exports: `encodeTheme`, `decodeTheme` and the type `DecodedTheme`.
+
+  Also fixed on the way: `createTheme({ radius: 'constructor' })` (or `toString`, any name every object has) passed the check and put a function in `--radius-factor`; the radius and the density now have to be one of their own names.
+
+  What changes for an app: nothing, it is an addition to the `./theme` entry point.
+
+### Patch Changes
+
+- 9b712bf: The accent `Button` (`variant="accent"`) now holds WCAG AA on hover and when pressed in the light theme (#214). Its label is dark (`#04231F`), and the fill used to go **darker** under it: `--interactive-accent-hover` was `accent-600` (3.95:1) and `--interactive-accent-active` was `accent-700` (2.74:1); 4.5:1 is needed. In the light theme they are now `accent-400` (6.99:1) and `accent-300` (8.74:1): the fill goes lighter, as it already did in the dark theme. The resting state (5.46:1) and the dark theme (8.74:1 and 10.96:1) are unchanged.
+
+  What changes for an app: the accent button looks lighter, not darker, while hovered and pressed in the light theme. An app that overrode `--interactive-accent-hover` or `--interactive-accent-active` itself is not affected. The theme engine (`@sereno-ds/tokens/theme`) now guarantees the label of the accent fill in all three states for any accent colour, as it does for the brand (see the changeset of `createTheme`).
+
 ## 0.55.0
 
 ### Minor Changes
