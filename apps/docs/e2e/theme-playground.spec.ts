@@ -177,6 +177,22 @@ test('Copy JSON and Copy link', async ({ page, context }) => {
   expect(link.searchParams.get('mode')).toBe('dark');
 });
 
+test('the Copy link button is level with the Share code field, and its hint is under both', async ({ page }) => {
+  await open(page);
+  const field = shareCode(page);
+  const button = page.getByRole('button', { name: 'Copy link' });
+  await field.scrollIntoViewIfNeeded();
+  // The box the eye sees as the field (its border and padding), which is the parent of the <input>: the <input> itself is only the line of text inside it.
+  const f = (await field.locator('..').boundingBox())!;
+  const b = (await button.boundingBox())!;
+  // The row is `align-items: flex-end`, so a hint inside the field (the row's last line) would pull the button a line below the input.
+  expect(Math.abs(f.y - b.y), `the field starts at ${f.y} and the button at ${b.y}`).toBeLessThan(1);
+  expect(Math.abs(f.y + f.height - (b.y + b.height)), 'and they end together').toBeLessThan(1);
+  const hint = (await page.getByText('It is in the link too').boundingBox())!;
+  expect(hint.y, 'the hint is under the row').toBeGreaterThanOrEqual(f.y + f.height);
+  await expect(field).toHaveAccessibleDescription(/restores this theme/);
+});
+
 test('the docs sidebar has the page, and it is the current one', async ({ page }) => {
   await open(page);
   const entry = page.getByRole('link', { name: 'Theme playground' });

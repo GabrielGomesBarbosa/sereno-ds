@@ -28,6 +28,7 @@ const section: React.CSSProperties = { scrollMarginTop: 'var(--space-8)', displa
 const mono: React.CSSProperties = { fontFamily: 'var(--font-mono)', fontSize: '0.92em' };
 
 function PlaygroundInner() {
+  const shareHintId = React.useId();
   const { toast } = useToast();
   const { resolvedTheme } = useTheme();
   const { options, code, theme, isDefault, broken, change, setFont, reset, resets, link } = useCustomize();
@@ -180,21 +181,27 @@ function PlaygroundInner() {
         >
           {css}
         </pre>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 'var(--space-3)' }}>
-          <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-            <Input label="Share code" readOnly value={code} hint="It is in the link too: opening the link restores this theme." containerStyle={{ width: '100%' }} onFocus={(e) => e.currentTarget.select()} />
+        {/* The hint is under the whole row, not inside the field: inside it the row's bottom is the hint's, and the button, aligned to that bottom, sat a line below the input. */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 'var(--space-3)' }}>
+            <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+              <Input label="Share code" readOnly value={code} aria-describedby={shareHintId} containerStyle={{ width: '100%' }} onFocus={(e) => e.currentTarget.select()} />
+            </div>
+            <Button
+              variant="secondary"
+              iconLeft={<Check size={16} strokeWidth={1.75} />}
+              onClick={() => {
+                const url = new URL(link());
+                if (mode) url.searchParams.set('mode', mode);
+                void copy('Link', url.toString());
+              }}
+            >
+              Copy link
+            </Button>
           </div>
-          <Button
-            variant="secondary"
-            iconLeft={<Check size={16} strokeWidth={1.75} />}
-            onClick={() => {
-              const url = new URL(link());
-              if (mode) url.searchParams.set('mode', mode);
-              void copy('Link', url.toString());
-            }}
-          >
-            Copy link
-          </Button>
+          <span id={shareHintId} style={{ fontFamily: 'var(--font-body)', fontSize: 'var(--text-xs)', lineHeight: 1.45, color: 'var(--text-muted)' }}>
+            It is in the link too: opening the link restores this theme.
+          </span>
         </div>
       </section>
     </>
