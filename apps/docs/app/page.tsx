@@ -9,6 +9,7 @@ import { ComponentGallery } from '@/home/ComponentGallery';
 import { HeroPreview } from '@/home/HeroPreview';
 import { GithubMark, NextMark, NpmMark, ReactMark } from '@/home/tech';
 import { CopyCode } from '@/home/CopyCode';
+import { cta } from '@/home/cta';
 
 const REPO = 'https://github.com/GabrielGomesBarbosa/sereno-ds';
 const NPM_UI = 'https://www.npmjs.com/package/@sereno-ds/ui';
@@ -59,24 +60,6 @@ const code: CSSProperties = {
 function withCode(text: string): ReactNode[] {
   return text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? <code key={i} style={code}>{part}</code> : part));
 }
-
-const cta = (primary: boolean): CSSProperties => ({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 'var(--space-2)',
-  height: 'var(--control-height-lg)',
-  padding: '0 var(--space-5)',
-  borderRadius: 'var(--radius-control)',
-  fontFamily: 'var(--font-body)',
-  fontSize: 'var(--text-md)',
-  fontWeight: 600,
-  textDecoration: 'none',
-  whiteSpace: 'nowrap',
-  ...(primary
-    ? { background: 'var(--interactive-primary)', color: 'var(--interactive-primary-fg)' }
-    : { background: 'var(--bg-surface)', color: 'var(--text-primary)', boxShadow: 'inset 0 0 0 1px var(--border-default)' }),
-});
 
 export default function Home() {
   return (

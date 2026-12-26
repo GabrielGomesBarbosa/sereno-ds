@@ -7,6 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 IMAGE="mcr.microsoft.com/playwright:v1.65.1-noble" # keep in step with @playwright/test in apps/docs/package.json
 [ -d apps/docs/out ] || { echo "apps/docs/out is missing: run 'npm run build -w docs' first" >&2; exit 1; }
+[ -d apps/demo/out ] || { echo "apps/demo/out is missing: run 'npm run build:demo' first" >&2; exit 1; }
 # linux/arm64 on purpose: the CI runner is arm64 too, and the same pixels need the same CPU architecture
 # (on an Intel machine it runs emulated: slow, but the same pixels).
 # The container is named so it is easy to find in Docker Desktop (`docker ps`, `docker stop sereno-ds-visual-tests`). A
