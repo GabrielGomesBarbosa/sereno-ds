@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ExternalLink } from 'lucide-react';
 import { Brand, Card, ThemeToggle, Typography } from '@sereno-ds/ui';
+import { cta } from '@/lib/cta';
 
 // The Design System lives in a separate app (apps/docs). SS-158 sets
 // NEXT_PUBLIC_DS_URL for the deployed build; locally it runs on :3001.
@@ -41,24 +42,6 @@ const SCREENS = [
 ];
 
 const EYEBROW_OVERRIDE: CSSProperties = { fontWeight: 'var(--weight-bold)', letterSpacing: '0.1em' };
-
-const cta = (primary: boolean): CSSProperties => ({
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 'var(--space-2)',
-  height: 'var(--control-height-lg)',
-  padding: '0 var(--space-5)',
-  borderRadius: 'var(--radius-control)',
-  fontFamily: 'var(--font-body)',
-  fontSize: 'var(--text-md)',
-  fontWeight: 600,
-  textDecoration: 'none',
-  whiteSpace: 'nowrap',
-  ...(primary
-    ? { background: 'var(--interactive-primary)', color: 'var(--interactive-primary-fg)' }
-    : { background: 'var(--bg-surface)', color: 'var(--text-primary)', boxShadow: 'inset 0 0 0 1px var(--border-default)' }),
-});
 
 export default function DemoHome() {
   return (

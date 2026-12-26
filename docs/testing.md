@@ -158,15 +158,16 @@ Consequences you should know about:
 ### Commands
 
 ```bash
-npm run test:visual            # build the docs, compare with the references (what CI does)
-npm run test:visual:update     # build the docs, REWRITE the references (only after a person approved the pixels)
+npm run test:visual            # build the docs and the demo, compare with the references (what CI does)
+npm run test:visual:update     # build both, REWRITE the references (only after a person approved the pixels)
 ```
 
-Both run `npm run build:docs` first, because the tests read `apps/docs/out`. To run a part of it while working,
+Both run `npm run build:docs` and `npm run build:demo` first: the tests read `apps/docs/out`, and the test of the 404 page also serves
+`apps/demo/out`. To run a part of it while working,
 use the script directly (arguments go to Playwright) after a build:
 
 ```bash
-npm run build:docs
+npm run build:docs && npm run build:demo
 bash scripts/visual.sh --project=light -g "forms/select"            # one component page
 bash scripts/visual.sh --project=light --update-snapshots -g "core/button"
 ```
