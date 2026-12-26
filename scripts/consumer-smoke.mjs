@@ -29,7 +29,7 @@ const FIXTURES = join(ROOT, 'scripts', 'consumer');
 const opts = parseArgs(process.argv.slice(2));
 
 /** What the consumer installs besides the two tarballs and React. Majors are pinned where a newer one needs another Node. */
-const TOOLS = ['lucide-react@^1', 'typescript@5', 'vite@6', 'vitest@^2.1.9', 'jsdom@^25', '@testing-library/react@^16', '@testing-library/jest-dom@^6', 'jest-axe@^11', 'axe-core@^4'];
+const TOOLS = ['lucide-react@^1', 'typescript@5', 'vite@6', 'vitest@^4.1.12', 'jsdom@^25', '@testing-library/react@^16', '@testing-library/jest-dom@^6', 'jest-axe@^11', 'axe-core@^4'];
 
 const results = [];
 
