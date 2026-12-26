@@ -10,7 +10,7 @@ afterEach(cleanup);
 const EXPECTED = [
   'Typography', 'Button', 'IconButton', 'Badge', 'StatusDot', 'Divider', 'Card', 'ActionCard', 'StatCard', 'Avatar', 'Brand', 'Menu', 'Table',
   'Input', 'Textarea', 'Select', 'Autocomplete', 'Checkbox', 'Radio', 'Switch', 'DateTimePicker', 'DatePicker', 'DateRangePicker', 'CalendarLegend',
-  'FileUpload', 'AvatarUpload', 'SearchInput',
+  'FileUpload', 'AvatarUpload', 'SearchInput', 'OtpInput',
   'TopBar', 'Tabs', 'BottomNav', 'SidebarNav', 'Stepper', 'Pagination',
   'Alert', 'Toast', 'Dialog', 'Skeleton', 'EmptyState',
   'ThemeProvider', 'ThemeToggle',
@@ -62,6 +62,7 @@ const CASES: Record<string, React.ReactElement> = {
   FileUpload: <UI.FileUpload />,
   AvatarUpload: <UI.AvatarUpload />,
   SearchInput: <UI.SearchInput placeholder="Search" />,
+  OtpInput: <UI.OtpInput label="Code" digitLabel={(i, n) => `Digit ${i} of ${n}`} />,
   TopBar: (
     <UI.TopBar>
       <UI.TopBar.Title subtitle="Today">Agenda</UI.TopBar.Title>

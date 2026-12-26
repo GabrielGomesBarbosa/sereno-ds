@@ -10,6 +10,7 @@ import { FileUpload } from './FileUpload';
 import { AvatarUpload } from './AvatarUpload';
 import { Checkbox } from './Checkbox';
 import { Radio } from './Radio';
+import { OtpInput } from './OtpInput';
 
 afterEach(cleanup);
 
@@ -46,6 +47,7 @@ const CASES: Case[] = [
   { name: 'Textarea', ui: (p) => <Textarea label="Notas" {...p} />, control: () => screen.getByRole('textbox', { name: 'Notas' }) },
   { name: 'Select', ui: (p) => <Select label="Plano" options={OPTIONS} {...p} />, control: () => screen.getByRole('combobox', { name: 'Plano' }) },
   { name: 'DatePicker', ui: (p) => <DatePicker label="Data" {...p} />, control: () => screen.getByLabelText('Data') },
+  { name: 'OtpInput', ui: (p) => <OtpInput label="Código" digitLabel={(i) => `Dígito ${i}`} {...p} />, control: () => screen.getByRole('textbox', { name: 'Dígito 1' }) },
   { name: 'FileUpload (box)', ui: (p) => <FileUpload label="Documento" {...p} />, control: () => screen.getByRole('button', { name: /click to choose/ }) },
   { name: 'FileUpload (circle)', ui: (p) => <FileUpload label="Foto" shape="circle" {...p} />, control: () => screen.getByRole('button', { name: /click to choose/ }) },
   { name: 'AvatarUpload', ui: (p) => <AvatarUpload label="Foto" {...p} />, control: () => screen.getByRole('button', { name: 'Change photo' }) },

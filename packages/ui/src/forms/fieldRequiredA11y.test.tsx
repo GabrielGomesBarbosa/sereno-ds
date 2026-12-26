@@ -8,6 +8,7 @@ import { Select } from './Select';
 import { DatePicker } from './DatePicker';
 import { FileUpload } from './FileUpload';
 import { AvatarUpload } from './AvatarUpload';
+import { OtpInput } from './OtpInput';
 
 afterEach(cleanup);
 
@@ -63,6 +64,18 @@ describe.each(SUPPORTED)('$name, required', ({ ui, control }) => {
   it('has no accessibility violations when required', async () => {
     const { container } = render(ui({ required: true }));
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('OtpInput, required: a group of text boxes', () => {
+  it('every box is announced as required, and the group keeps the label without the asterisk', () => {
+    render(<OtpInput label="Código" digitLabel={(i) => `Dígito ${i}`} required />);
+    for (const box of screen.getAllByRole('textbox')) {
+      expect(box).toHaveAttribute('aria-required', 'true');
+      expect(box).not.toHaveAttribute('required');
+    }
+    expect(screen.getByRole('group')).toHaveAccessibleName('Código');
+    expect(screen.getByText('*')).toHaveAttribute('aria-hidden', 'true');
   });
 });
 

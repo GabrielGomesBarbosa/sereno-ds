@@ -11,7 +11,7 @@ Shared by `Badge`, `Alert` and `Toast`: the same five words everywhere: `success
 ## Categories
 
 - **Core**: Actions, status pills and identity. (Typography, Button, IconButton, Badge, StatusDot, Card, ActionCard, StatCard, Divider, Avatar, Brand, Menu, Table)
-- **Forms**: Fields, selects, toggles and the calendar. (Input, Textarea, Select, Autocomplete, Checkbox, Radio, Switch, DateTimePicker, DatePicker, DateRangePicker, CalendarLegend, FileUpload, AvatarUpload, SearchInput)
+- **Forms**: Fields, selects, toggles and the calendar. (Input, Textarea, Select, Autocomplete, Checkbox, Radio, Switch, DateTimePicker, DatePicker, DateRangePicker, CalendarLegend, FileUpload, AvatarUpload, SearchInput, OtpInput)
 - **Navigation**: Headers, tabs and progress. (TopBar, Tabs, BottomNav, SidebarNav, Stepper, Pagination)
 - **Feedback**: Notices, confirmations and loading. (Alert, Toast, Dialog, Drawer, Skeleton, EmptyState)
 
@@ -114,7 +114,7 @@ Primary action control. `primary` for navigation-level commitment, `accent` for 
 | --- | --- | --- | --- |
 | `variant` | `'primary' \| 'accent' \| 'secondary' \| 'ghost' \| 'link' \| 'success' \| 'warning' \| 'error'` | `'primary'` | Visual role. One `accent` per screen; the semantic fills only when the colour IS the message. |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Control height. lg/xl are the mobile default (≥44px tap target). |
-| `fullWidth` | `boolean` | `false` | Stretches to 100% of the container. |
+| `fullWidth` | `boolean` | `false` | Stretches to 100% of the container, where a long label wraps and the button grows. Without it the label stays on one line. |
 | `loading` | `boolean` | `false` | Shows a spinner and blocks interaction. |
 | `disabled` | `boolean` | `false` | Disabled fill and text, not-allowed cursor. |
 | `iconLeft / iconRight` | `React.ReactNode` | - | A Lucide icon passed as a React node. |
@@ -285,7 +285,7 @@ Small status pill. Semantic `tone`: the same five tones as Alert and Toast.
 
 ```tsx
 <Badge tone="info" dot={false}>Online</Badge>
-<Badge tone="neutral" dot={false}>São Paulo</Badge>
+<Badge tone="neutral" dot={false}>New York</Badge>
 ```
 
 **Sizes**: `sm` (11px) for dense lists; `md` (12px) is the default.
@@ -777,7 +777,7 @@ items={[
 **Rich panel**: Pass a function instead of `items` for a custom panel (a notifications list, a form). It gets `close`; the panel becomes a `role="dialog"`.
 
 ```tsx
-<Menu trigger={<IconButton label="Notificações"><Bell /></IconButton>} label="Notificações">
+<Menu trigger={<IconButton label="Notifications"><Bell /></IconButton>} label="Notifications">
   {(close) => <NotificationList onSeeAll={close} />}
 </Menu>
 ```
@@ -868,12 +868,12 @@ const rows = useMemo(() => sortRows(DATA, sort), [sort]);
 …
 <Table.Cell align="right">
   <Menu
-    trigger={<IconButton label={`Ações de ${r.name}`} size="sm"><MoreHorizontal size={16} /></IconButton>}
+    trigger={<IconButton label={`Actions for ${r.name}`} size="sm"><MoreHorizontal size={16} /></IconButton>}
     items={[
-      { label: 'Editar', icon: <Pencil size={16} />, onClick: () => edit(r) },
-      { label: 'Duplicar', icon: <Copy size={16} />, onClick: () => dup(r) },
+      { label: 'Edit', icon: <Pencil size={16} />, onClick: () => edit(r) },
+      { label: 'Duplicate', icon: <Copy size={16} />, onClick: () => dup(r) },
       { separator: true },
-      { label: 'Excluir', icon: <Trash2 size={16} />, tone: 'danger', onClick: () => del(r) },
+      { label: 'Delete', icon: <Trash2 size={16} />, tone: 'danger', onClick: () => del(r) },
     ]}
   />
 </Table.Cell>
@@ -2088,7 +2088,7 @@ Don't:
 **Basic**: The × appears once there is text. `onSearch` is debounced (`250ms`); pressing `Enter` fires it immediately, `Esc` clears.
 
 ```tsx
-<SearchInput placeholder="Buscar cliente" onSearch={(q) => run(q)} />
+<SearchInput placeholder="Search clients" onSearch={(q) => run(q)} />
 ```
 
 **Live results**: Wire `onSearch` to a filter. `onValueChange` (undebounced) is there too if you need the raw value for something else.
@@ -2125,6 +2125,85 @@ Do:
 Don't:
 - Running an expensive query on every keystroke; that is what the debounce is for.
 - A search field with no clear affordance, the × is part of the contract.
+
+### OtpInput
+
+A one-time code, one box per digit, for a code sent by e-mail or SMS or shown by an authenticator app.
+
+#### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | - | Name of the whole field: the visible label and the name of the group. |
+| `digitLabel` | `(index: number, total: number) => string` | - | Name of one box for screen readers, such as `Digit 3 of 6`. The component has no language of its own. |
+| `value / defaultValue` | `string` | - | Controlled / uncontrolled: the digits typed so far, left to right with no gaps. Anything else in it is ignored. |
+| `onChange` | `(value: string) => void` | - | Fires with the digits on every change. |
+| `onComplete` | `(code: string) => void` | - | Fires with the code when the person enters the last digit (typed, pasted or autofilled), so a form can confirm by itself. Not for a value set from outside, nor for a keystroke that leaves the code as it was. |
+| `length` | `number` | `6` | How many digits. |
+| `groupSize` | `number` | `0` | Draws the boxes in groups of this many, with a dash between them. `0`, or the length or more, is one group. |
+| `hideLabel` | `boolean` | `false` | Does not draw the label; it still names the group. For a screen whose title already says what to type. |
+| `hint` | `string` | - | Helper text. Replaced by `error` when present. A screen reader reads it with each box. |
+| `error` | `string` | - | Error message; also turns the borders red, marks every box invalid and describes it by the message. |
+| `required` | `boolean` | `false` | Adds the asterisk to the label and `aria-required` to the boxes. It does not switch on the browser's own validation. |
+| `disabled` | `boolean` | `false` | Every box. |
+| `autoFocus` | `boolean` | `false` | Focuses the first empty box when the field appears, also inside a `Dialog`. |
+| `name` | `string` | - | Submits the code under this name in a plain form. |
+| `id` | `string` | - | Of the first box; the `ref` is that box too. |
+| `onBlur` | `React.FocusEventHandler` | - | Fires when the focus leaves the field, not when it moves between its boxes. |
+| `preserveHelperSpace` | `boolean` | `false` | Reserve the hint/error row's height even with neither set. |
+| `containerStyle` | `React.CSSProperties` | - | Style of the outer wrapper. `{ alignItems: 'center' }` centres the boxes. |
+
+#### Examples
+
+**Confirm a code**: Type, or paste a whole code: the right one here is `123456`. With `onComplete` the form confirms by itself. A wrong code is emptied with an `error`, and the focus goes back to the first box.
+
+```tsx
+<OtpInput
+  label="Verification code"
+  digitLabel={digitLabel}
+  value={code}
+  onChange={setCode}
+  onComplete={(typed) => {
+    if (!isRight(typed)) {
+      setCode('');
+      setError('That code is not right.');
+    }
+  }}
+  error={error}
+  hint="Try 123456."
+/>
+```
+
+**Groups, without a visible label**: `groupSize` reads a six-digit code as 123 456. `hideLabel` for a screen whose title already says what to type, and `containerStyle` to centre it there.
+
+```tsx
+<OtpInput
+  label="Code"
+  digitLabel={digitLabel}
+  groupSize={3}
+  hideLabel
+  containerStyle={{ alignItems: 'center' }}
+/>
+```
+
+**Required, error and disabled**: The same label, hint and error as the other fields. `length` sets how many boxes.
+
+```tsx
+<OtpInput label="Code" digitLabel={digitLabel} required length={4} />
+<OtpInput label="Code" digitLabel={digitLabel} defaultValue="481516" error="That code expired." />
+<OtpInput label="Code" digitLabel={digitLabel} defaultValue="481516" disabled />
+```
+
+#### Guidelines
+
+Do:
+- Say where the code was sent, and offer to send it again, next to the field.
+- Use `onComplete` to confirm without a button press, and keep the button for who reaches it another way.
+- On a wrong code, empty the value and set `error`: the person starts again from the first box.
+
+Don't:
+- A password: this shows what is typed.
+- A code with letters in it: the boxes take digits only.
 
 ## Navigation
 

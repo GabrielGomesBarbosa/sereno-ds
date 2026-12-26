@@ -38,7 +38,7 @@ These components carry a class the stylesheet's state rules hang on:
 | `Checkbox`, `Radio` | `sereno-choice` on the row (the `<label>`), `sereno-check` / `sereno-radio` on the box | |
 | the actions of `AvatarUpload` | `sereno-menuitem` | |
 | the collapse control of `SidebarNav` | `sereno-sidenav-toggle` | |
-| `Input` (its row), `Textarea`, the boxes of `Select`, `DatePicker` and `Autocomplete` | `sereno-field` | `data-active` while a popup is open |
+| `Input` (its row), `Textarea`, the boxes of `Select`, `DatePicker`, `Autocomplete` and `OtpInput` | `sereno-field` | `data-active` while a popup is open |
 | `Switch` | `sereno-switch` on the track, `sereno-switch-thumb` on the thumb | |
 | each segment of a `Stepper` | `sereno-step` | `data-state` is `done`, `active` or `todo` |
 | `Card` | `sereno-card` | `data-selected` when `selected` |
