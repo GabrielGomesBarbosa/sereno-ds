@@ -46,17 +46,22 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.3.3",
+    "eslint-config-next": "16.5.3",
     "publint": "0.3.25",
     "tsx": "4.23.13",
     "turbo": "^2.5.8",
     "typescript": "^5"
   },
   "dependencies": {
-    "serve": "^14.2.6"
+    "serve": "^14.2.8"
   },
   "optionalDependencies": {
-    "@next/swc-linux-x64-gnu": "16.3.3",
-    "@next/swc-linux-x64-musl": "16.3.3"
+    "@next/swc-linux-x64-gnu": "16.5.3",
+    "@next/swc-linux-x64-musl": "16.5.3"
+  },
+  "overrides": {
+    "jsdom": {
+      "parse5": "^8.1.1"
+    }
   }
 }

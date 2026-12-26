@@ -3,7 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { WhatsAppButton } from './WhatsAppButton';
 
-afterEach(cleanup);
+// Vitest 4 hands back the same spy when `window.open` is spied again, calls included: restore it after each test.
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 function spyOnWindowOpen() {
   return vi.spyOn(window, 'open').mockImplementation(() => null);
