@@ -28,11 +28,20 @@ export interface Stop {
   at: number;
 }
 
+/** A point of the preview of a gradient, a square of side 1: (0, 0) is its top left corner. */
+export interface Point {
+  x: number;
+  y: number;
+}
+
 export interface Gradient {
   type: GradientType;
   /** Degrees, as CSS counts them. A radial one has none. */
   angle: number;
+  /** `at` counts along the line of the gradient: from `line.from` (0) to `line.to` (100). */
   stops: Stop[];
+  /** Linear only: where the two points were dragged to. Without it the line is the one CSS draws for `angle`. */
+  line?: { from: Point; to: Point };
 }
 
 export type Paint = Hsva | Gradient;
@@ -148,7 +157,7 @@ const HEAD: Record<GradientType, RegExp> = {
   radial: /^circle()$/i,
   conic: /^from\s+(-?\d+(?:\.\d+)?)deg$/i,
 };
-const STOP = /^(#[0-9a-f]+)(?:\s+(\d+(?:\.\d+)?)%)?$/i;
+const STOP = /^(#[0-9a-f]+)(?:\s+(-?\d+(?:\.\d+)?)%)?$/i;
 
 /** The gradients of the form this file writes (hex stops, one angle), or `null`. `keep` supplies the hue of grey stops. */
 export function parseGradient(text: string, alpha: boolean, keep?: Paint): Gradient | null {
@@ -166,18 +175,70 @@ export function parseGradient(text: string, alpha: boolean, keep?: Paint): Gradi
     const hex = stop && normalizeHex(stop[1], { short: true, alpha });
     if (!stop || !hex) return null;
     const kept = keep && isGradient(keep) ? keep.stops[i]?.color : keep;
-    const at = stop[2] === undefined ? (i * 100) / (parts.length - 1) : Number(stop[2]);
-    stops.push({ id: i, color: fromHex(hex, kept ?? { h: 0, s: 1, v: 1 }), at: clamp(Math.round(at), 0, 100) });
+    const at = stop[2] === undefined ? Math.round((i * 100) / (parts.length - 1)) : Number(stop[2]);
+    stops.push({ id: i, color: fromHex(hex, kept ?? { h: 0, s: 1, v: 1 }), at });
   }
-  return { type, angle, stops };
+  const from = Math.min(...stops.map((s) => s.at));
+  const to = Math.max(...stops.map((s) => s.at));
+  if (from >= 0 && to <= 100) return { type, angle, stops };
+  if (type !== 'linear' || to === from) return { type, angle, stops: stops.map((s) => ({ ...s, at: clamp(s.at, 0, 100) })) };
+  // A linear one that starts before the box or ends after it, as dragged points write: the line runs from its first colour to its last.
+  const whole = cssLine(angle);
+  return {
+    type,
+    angle,
+    stops: stops.map((s) => ({ ...s, at: ((s.at - from) / (to - from)) * 100 })),
+    line: { from: pointAt(whole, from), to: pointAt(whole, to) },
+  };
+}
+
+const direction = (angle: number): Point => ({ x: Math.sin((angle * Math.PI) / 180), y: -Math.cos((angle * Math.PI) / 180) });
+const round = (n: number) => Math.round(n * 100) / 100;
+
+/** The line CSS draws for `angle` across a square of side 1, from its 0% to its 100%. */
+export function cssLine(angle: number): { from: Point; to: Point } {
+  const { x, y } = direction(angle);
+  const half = (Math.abs(x) + Math.abs(y)) / 2;
+  return { from: { x: 0.5 - x * half, y: 0.5 - y * half }, to: { x: 0.5 + x * half, y: 0.5 + y * half } };
+}
+
+export const lineOf = (gradient: Gradient) => gradient.line ?? cssLine(gradient.angle);
+
+/** The point of the line at position `at`. */
+export const pointAt = ({ from, to }: { from: Point; to: Point }, at: number): Point => ({
+  x: from.x + ((to.x - from.x) * at) / 100,
+  y: from.y + ((to.y - from.y) * at) / 100,
+});
+
+/** The percentage CSS takes for position `at`: how far along its own line the point there falls. */
+function cssAt(gradient: Gradient, at: number): number {
+  if (gradient.type !== 'linear' || !gradient.line) return round(at);
+  const { x, y } = direction(gradient.angle);
+  const point = pointAt(gradient.line, at);
+  return round(50 + (((point.x - 0.5) * x + (point.y - 0.5) * y) / (Math.abs(x) + Math.abs(y))) * 100);
+}
+
+/**
+ * The gradient with position `a` moved to the point `p` and position `b` to `q`, which is how one of its points is dragged while the other
+ * stays: the positions are the same, and the angle and the line are read from the two points.
+ */
+export function withEnds(gradient: Gradient, a: number, p: Point, b: number, q: Point): Gradient {
+  // Two colours on the same position have no line between them: the points become its ends.
+  const [start, span] = b - a >= 1 ? [a, b - a] : [0, 100];
+  const step = { x: (q.x - p.x) / span, y: (q.y - p.y) / span };
+  const from = { x: p.x - step.x * start, y: p.y - step.y * start };
+  const angle = (Math.round((Math.atan2(q.x - p.x, p.y - q.y) * 180) / Math.PI) + 360) % 360;
+  return { ...gradient, angle, line: { from, to: { x: from.x + step.x * 100, y: from.y + step.y * 100 } } };
 }
 
 export const sortedStops = (stops: Stop[]) => [...stops].sort((a, b) => a.at - b.at);
-const stopList = (stops: Stop[]) => sortedStops(stops).map((s) => `${toHex(s.color)} ${s.at}%`).join(', ');
+const stopList = (stops: Stop[], position: (at: number) => number = round) => sortedStops(stops).map((s) => `${toHex(s.color)} ${position(s.at)}%`).join(', ');
 
-export function gradientCss({ type, angle, stops }: Gradient): string {
-  if (type === 'radial') return `radial-gradient(circle, ${stopList(stops)})`;
-  return `${type}-gradient(${type === 'conic' ? 'from ' : ''}${angle}deg, ${stopList(stops)})`;
+export function gradientCss(gradient: Gradient): string {
+  const { type, angle, stops } = gradient;
+  const list = stopList(stops, (at) => cssAt(gradient, at));
+  if (type === 'radial') return `radial-gradient(circle, ${list})`;
+  return `${type}-gradient(${type === 'conic' ? 'from ' : ''}${angle}deg, ${list})`;
 }
 
 /** The stops alone, from left to right: what the bar of the stops is painted with. */

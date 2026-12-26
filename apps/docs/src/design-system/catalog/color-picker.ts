@@ -34,7 +34,7 @@ export const colorPickerMeta: ComponentMeta = {
       id: 'complete',
       title: 'Gradients, opacity and saved colours',
       description:
-        'On the Gradient tab: drag the ends of the line or type the angle, press the bar to add a stop, drag it to move it, and press the square of a stop to edit its colour. The value is CSS, painted in the box next to the field. "Add" saves the current one in this page.',
+        'On the Gradient tab: drag the two points anywhere on the preview (the one you leave alone stays put) or type the angle, press the bar to add a stop, drag it to move it or type its position, and press the square of a stop to edit its colour. The value is CSS, painted in the box next to the field. "Add" saves the current one in this page.',
       code: `<ColorPicker
   label="Cover"
   value={value}

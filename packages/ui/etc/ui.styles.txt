@@ -33,6 +33,7 @@ class sereno-color-alpha
 class sereno-color-area
 class sereno-color-axis
 class sereno-color-chip
+class sereno-color-end
 class sereno-color-hue
 class sereno-color-preview
 class sereno-color-range

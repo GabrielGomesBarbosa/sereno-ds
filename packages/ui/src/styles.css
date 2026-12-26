@@ -694,7 +694,8 @@ textarea.sereno-field {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(calc(26px * var(--scaling)), 1fr));
   justify-items: center;
-  row-gap: var(--space-2);
+  /* Room for the ring of the selected one, which stands 4px out of its square. */
+  gap: var(--space-3) var(--space-2);
 }
 .sereno-color-swatch {
   width: calc(24px * var(--scaling));
@@ -750,18 +751,25 @@ textarea.sereno-field {
 .sereno-color-add:focus-visible {
   box-shadow: var(--focus-ring);
 }
+/* Square: the two points of a gradient read the same across and down. */
 .sereno-color-preview {
   position: relative;
-  height: calc(128px * var(--scaling));
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1;
   border-radius: var(--radius-sm);
 }
-/* The line between the two ends of the angle. */
+/* A point of the preview, which is dragged. */
+.sereno-color-end { cursor: grab; touch-action: none; }
+/* The line between the two points. */
 .sereno-color-axis {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: calc(104px * var(--scaling));
-  border-top: 1px dashed #fff;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: #fff;
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
   filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.4));
   pointer-events: none;
 }
@@ -796,7 +804,8 @@ textarea.sereno-field {
   .sereno-color-range { height: calc(32px * var(--scaling)); }
   .sereno-color-range::-webkit-slider-thumb { width: calc(26px * var(--scaling)); height: calc(26px * var(--scaling)); margin-top: calc(-8px * var(--scaling)); }
   .sereno-color-range::-moz-range-thumb { width: calc(26px * var(--scaling)); height: calc(26px * var(--scaling)); }
-  .sereno-color-swatches { grid-template-columns: repeat(auto-fill, minmax(calc(38px * var(--scaling)), 1fr)); }
+  /* The wider columns already give the ring its room, and six colours stay on one row of a phone. */
+  .sereno-color-swatches { grid-template-columns: repeat(auto-fill, minmax(calc(38px * var(--scaling)), 1fr)); column-gap: 0; }
   .sereno-color-swatch { width: calc(32px * var(--scaling)); height: calc(32px * var(--scaling)); }
   .sereno-color-segment-item, .sereno-color-add { min-height: calc(34px * var(--scaling)); }
   .sereno-color-stops { height: calc(18px * var(--scaling)); margin: calc(6px * var(--scaling)) calc(12px * var(--scaling)); }

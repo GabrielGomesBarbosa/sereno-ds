@@ -97,6 +97,8 @@ export function NumberBox({
   onValue,
   disabled,
   style,
+  onFocus,
+  onBlur,
 }: {
   label: string;
   value: number;
@@ -105,6 +107,8 @@ export function NumberBox({
   onValue: (next: number) => void;
   disabled: boolean;
   style?: React.CSSProperties;
+  onFocus?: () => void;
+  onBlur?: () => void;
 }) {
   const typed = useTypedValue(
     `${value}${suffix}`,
@@ -125,7 +129,11 @@ export function NumberBox({
         disabled,
         value: typed.text,
         onChange: (e) => typed.change(e.target.value),
-        onBlur: typed.commit,
+        onFocus,
+        onBlur: () => {
+          typed.commit();
+          onBlur?.();
+        },
         onKeyDown: (e) => {
           if (e.key === 'Enter') typed.commit();
           if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;

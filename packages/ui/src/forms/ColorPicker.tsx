@@ -79,6 +79,23 @@ export interface ColorPickerProps {
 /** Where the thumbs start when there is no colour yet: the pure red corner. */
 const EMPTY: Hsva = { h: 0, s: 1, v: 1, a: 1 };
 const PANEL_WIDTH = 'calc(272px * var(--scaling))';
+// A row of a gradient stop holds its position, colour and opacity side by side.
+const GRADIENT_PANEL_WIDTH = 'calc(320px * var(--scaling))';
+
+/** What `el` can be seen in: the window, less what the scrolling or clipping boxes around it cut off (an app's own scrolling content). */
+function visibleBounds(el: HTMLElement) {
+  const bounds = { top: 0, left: 0, bottom: window.innerHeight, right: document.documentElement.clientWidth || window.innerWidth };
+  for (let node = el.parentElement; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+    const { overflowX, overflowY } = getComputedStyle(node);
+    if (!/auto|scroll|hidden|clip/.test(`${overflowX} ${overflowY}`)) continue;
+    const box = node.getBoundingClientRect();
+    bounds.top = Math.max(bounds.top, box.top);
+    bounds.left = Math.max(bounds.left, box.left);
+    bounds.bottom = Math.min(bounds.bottom, box.bottom);
+    bounds.right = Math.min(bounds.right, box.right);
+  }
+  return bounds;
+}
 const AS_WRITTEN = /^#([0-9a-f]{6}|[0-9a-f]{8})$/i;
 /** The swatch button: the height of the field less its 1px border and 1px of air, above and below. */
 const SWATCH_SIZE = {
@@ -198,24 +215,31 @@ export const ColorPicker = React.forwardRef<HTMLInputElement, ColorPickerProps>(
   const shownPopover = !inline && open && place !== null;
 
   // The popover keeps its own width and is taller than a list, so it is placed by hand, from its measured size. Across: its right edge on
-  // the field's (where the swatch button is), moved as far as it takes to stay inside the window. Down: under the field, else above it,
-  // else as far up as it needs (the portalled one does that with `fitTop`).
-  const [spot, setSpot] = React.useState({ left: 0, top: 0 });
+  // the field's (where the swatch button is), moved as far as it takes to stay in sight. Down: under the field, else above it, else as far
+  // up as it needs (the portalled one does that with `fitTop`). "In sight" is inside the window and inside whatever scrolls around the
+  // field, which would cut an inline popover off.
+  const [spot, setSpot] = React.useState<{ left: number; top: number; maxHeight?: number }>({ left: 0, top: 0 });
   useIsoLayoutEffect(() => {
     const popover = popoverRef.current;
     const box = boxRef.current;
     if (!shownPopover || !popover || !box) return;
     const GAP = 6;
     const EDGE = 8;
+    const fixed = place.strategy === 'fixed';
     const field = box.getBoundingClientRect();
     const width = popover.offsetWidth;
-    const height = popover.offsetHeight;
-    const viewport = document.documentElement.clientWidth || window.innerWidth;
-    const inWindow = Math.max(EDGE, Math.min(field.right - width, viewport - width - EDGE));
+    // Its full height, also when a smaller room has cut it down.
+    const full = popover.scrollHeight + popover.offsetHeight - popover.clientHeight;
+    const bounds = visibleBounds(fixed ? document.body : popover);
+    // Never a sliver: in a box smaller than this it is cut off either way.
+    const room = Math.max(240, bounds.bottom - bounds.top - 2 * EDGE);
+    const height = Math.min(full, room);
+    const left = Math.max(bounds.left + EDGE, Math.min(field.right - width, bounds.right - width - EDGE));
     const below = field.bottom + GAP;
     const above = field.top - GAP - height;
-    const top = below + height <= window.innerHeight - EDGE ? below : above >= EDGE ? above : Math.max(EDGE, window.innerHeight - EDGE - height);
-    setSpot({ left: place.strategy === 'fixed' ? inWindow : inWindow - field.left, top: top - field.top });
+    const top =
+      below + height <= bounds.bottom - EDGE ? below : above >= bounds.top + EDGE ? above : Math.max(bounds.top + EDGE, bounds.bottom - EDGE - height);
+    setSpot({ left: fixed ? left : left - field.left, top: top - field.top, maxHeight: !fixed && full > room ? room : undefined });
   }, [shownPopover, place, layoutKey]);
 
   React.useEffect(() => {
@@ -325,6 +349,7 @@ export const ColorPicker = React.forwardRef<HTMLInputElement, ColorPickerProps>(
     </div>
   );
 
+  const panelWidth = gradient ? GRADIENT_PANEL_WIDTH : PANEL_WIDTH;
   const renderPopover = (position: React.CSSProperties) => (
     <div
       ref={popoverRef}
@@ -334,11 +359,11 @@ export const ColorPicker = React.forwardRef<HTMLInputElement, ColorPickerProps>(
       onKeyDown={portalled ? onPopoverKeyDown : undefined}
       style={sx({
         ...surface,
-        ...position,
-        width: PANEL_WIDTH,
+        width: panelWidth,
         maxWidth: 'calc(100vw - var(--space-4))',
         maxHeight: 'calc(100vh - var(--space-4))',
         overflowY: 'auto',
+        ...position,
         boxShadow: 'var(--shadow-lg)',
         outline: 'none',
         color: 'var(--text-primary)',
@@ -351,7 +376,7 @@ export const ColorPicker = React.forwardRef<HTMLInputElement, ColorPickerProps>(
   return (
     <Field label={label} hint={hint} error={message} required={required} requiredExposed htmlFor={rid} style={containerStyle} preserveHelperSpace={preserveHelperSpace}>
       {inline ? (
-        <div style={sx({ ...surface, width: PANEL_WIDTH, maxWidth: '100%' })}>
+        <div style={sx({ ...surface, width: panelWidth, maxWidth: '100%' })}>
           {picker}
           {name && <input type="hidden" name={name} value={css} disabled={disabled} />}
         </div>
@@ -402,7 +427,7 @@ export const ColorPicker = React.forwardRef<HTMLInputElement, ColorPickerProps>(
           </div>
 
           {/* Taller than a list, it may open over the top of the page: above a sticky header there, and still under a Dialog (1000). */}
-          {open && place?.strategy === 'inline' && renderPopover({ position: 'absolute', top: spot.top, left: spot.left, zIndex: 100 })}
+          {open && place?.strategy === 'inline' && renderPopover({ position: 'absolute', top: spot.top, left: spot.left, zIndex: 100, ...(spot.maxHeight && { maxHeight: spot.maxHeight }) })}
           {open && place?.strategy === 'fixed' &&
             createPortal(
               // Above the Dialog (1000), level with the other portalled popups.

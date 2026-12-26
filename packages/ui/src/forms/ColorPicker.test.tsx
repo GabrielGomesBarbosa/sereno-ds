@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import { ColorPicker } from './ColorPicker';
 
@@ -401,14 +401,111 @@ describe('ColorPicker: gradients', () => {
     expect(screen.queryByRole('slider', { name: 'Angle' })).toBeNull();
   });
 
-  it('turns towards a press on the preview', () => {
+  it('turns a conic one towards a press on the preview', () => {
+    const onChange = vi.fn();
+    render(picker({ gradient: true, defaultValue: 'conic-gradient(from 0deg, #ff0000 0%, #0000ff 100%)', onChange }));
+    open();
+    const preview = angle().parentElement!;
+    vi.spyOn(preview, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 200 } as DOMRect);
+    fireEvent(preview, new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 200, clientY: 100 }));
+    expect(onChange).toHaveBeenLastCalledWith('conic-gradient(from 90deg, #ff0000 0%, #0000ff 100%)');
+  });
+
+  /** A preview of 200 × 200 with one of its two points held and taken to (x, y). jsdom has no layout nor pointer capture. */
+  function dragTo(point: 'first' | 'last', x: number, y: number) {
+    const preview = angle().parentElement!;
+    vi.spyOn(preview, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 200 } as DOMRect);
+    const thumb = preview.querySelector<HTMLElement>(`[data-end="${point}"]`)!;
+    Object.assign(thumb, { setPointerCapture: () => {}, hasPointerCapture: () => true });
+    fireEvent(thumb, new MouseEvent('pointerdown', { bubbles: true, button: 0 }));
+    fireEvent(thumb, new MouseEvent('pointermove', { bubbles: true, clientX: x, clientY: y }));
+  }
+  const at = (point: 'first' | 'last') => {
+    const { left, top } = angle().parentElement!.querySelector<HTMLElement>(`[data-end="${point}"]`)!.style;
+    return [parseFloat(left), parseFloat(top)];
+  };
+  const positions = () => [stopThumb(1), stopThumb(2)].map((thumb) => thumb.getAttribute('aria-valuenow'));
+
+  it('drags one point of the preview while the other stays, and reads the angle and the CSS from the two', () => {
     const onChange = vi.fn();
     render(picker({ gradient: true, defaultValue: LINE, onChange }));
     open();
-    const preview = angle().parentElement!;
-    vi.spyOn(preview, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 100 } as DOMRect);
-    fireEvent(preview, new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: 200, clientY: 50 }));
+    expect([at('first'), at('last')], 'two corners').toEqual([[0, 0], [100, 100]]);
+    dragTo('last', 200, 100);
+    expect(onChange).toHaveBeenLastCalledWith('linear-gradient(117deg, #ff0000 0%, #0000ff 83.12%)');
+    expect([at('first'), at('last')]).toEqual([[0, 0], [100, 50]]);
+    dragTo('first', 100, 100);
+    expect([at('first'), at('last')]).toEqual([[50, 50], [100, 50]]);
+    expect(onChange).toHaveBeenLastCalledWith('linear-gradient(90deg, #ff0000 50%, #0000ff 100%)');
+    expect(positions(), 'the bar counts along the line between the points').toEqual(['0', '100']);
+  });
+
+  it('reaches the corners and the edges, and keeps the two points apart', () => {
+    const onChange = vi.fn();
+    render(picker({ gradient: true, defaultValue: LINE, onChange }));
+    open();
+    dragTo('last', 500, -40);
+    expect(at('last'), 'the top right corner, from outside it').toEqual([100, 0]);
+    dragTo('last', 196, 120);
+    expect(at('last'), 'almost on the edge is on it').toEqual([100, 60]);
+    onChange.mockClear();
+    dragTo('last', 2, 2);
+    expect(onChange, 'on top of the other').not.toHaveBeenCalled();
+  });
+
+  it('moves the point of a stop that is not at an end of the line, and goes back to the CSS line for a typed angle', () => {
+    const onChange = vi.fn();
+    render(picker({ gradient: true, defaultValue: LINE, onChange }));
+    open();
+    fireEvent.keyDown(stopThumb(1), { key: 'ArrowRight', shiftKey: true });
+    fireEvent.keyDown(stopThumb(1), { key: 'ArrowRight', shiftKey: true });
+    expect(at('first')).toEqual([20, 20]);
+    dragTo('first', 0, 200);
+    expect(at('first')).toEqual([0, 100]);
+    expect(at('last')).toEqual([100, 100]);
+    expect(positions()).toEqual(['20', '100']);
     expect(onChange).toHaveBeenLastCalledWith('linear-gradient(90deg, #ff0000 0%, #0000ff 100%)');
+    type(inPanel('Angle'), '180');
+    expect(onChange).toHaveBeenLastCalledWith('linear-gradient(180deg, #ff0000 20%, #0000ff 100%)');
+  });
+
+  it('shows the position of each stop, which follows the thumbs and can be typed', () => {
+    const onChange = vi.fn();
+    render(picker({ gradient: true, defaultValue: LINE, onChange }));
+    open();
+    const values = () => [1, 2].map((n) => inPanel(`Position of stop ${n}`).value);
+    expect(values()).toEqual(['0%', '100%']);
+    fireEvent.keyDown(stopThumb(1), { key: 'ArrowRight', shiftKey: true });
+    expect(values()).toEqual(['10%', '100%']);
+    type(inPanel('Position of stop 2'), '80');
+    expect(onChange).toHaveBeenLastCalledWith('linear-gradient(135deg, #ff0000 10%, #0000ff 80%)');
+    expect(values(), 'the box keeps what was typed').toEqual(['10%', '80']);
+    expect(stopThumb(2)).toHaveAttribute('aria-valuenow', '80');
+  });
+
+  it('keeps the rows where they are while a position is typed, and sorts them when it is left', () => {
+    render(picker({ gradient: true, defaultValue: 'linear-gradient(135deg, #ff0000 0%, #0000ff 50%)' }));
+    open();
+    const colours = () => screen.getAllByRole<HTMLInputElement>('textbox', { name: /^Color of stop/ }).map((el) => el.value);
+    const red = inPanel('Position of stop 1');
+    act(() => red.focus());
+    type(red, '80');
+    expect(colours(), 'the red one passed the blue one, and its row is still on top').toEqual(['#ff0000', '#0000ff']);
+    expect(document.activeElement).toBe(red);
+    expect(red, 'numbered by position, as the thumbs are').toHaveAccessibleName('Position of stop 2');
+    act(() => red.blur());
+    expect(colours()).toEqual(['#0000ff', '#ff0000']);
+  });
+
+  it('holds a value that starts before the box and ends after it, as dragged points write', () => {
+    const onChange = vi.fn();
+    const value = 'linear-gradient(117deg, #ff0000 -9.92%, #0000ff 89.69%)';
+    render(picker({ gradient: true, value, onChange }));
+    open();
+    expect(box().value).toBe(value);
+    expect(positions()).toEqual(['0', '100']);
+    fireEvent.click(screen.getByRole('button', { name: 'Reverse the stops' }));
+    expect(onChange).toHaveBeenLastCalledWith('linear-gradient(117deg, #0000ff -9.92%, #ff0000 89.69%)');
   });
 
   it('adds stops with the button or a press on the bar, moves them and removes them, never below two', () => {
