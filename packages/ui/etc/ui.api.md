@@ -200,7 +200,6 @@ export interface ButtonProps extends React_2.ButtonHTMLAttributes<HTMLButtonElem
     children?: React_2.ReactNode;
     // (undocumented)
     disabled?: boolean;
-    // (undocumented)
     fullWidth?: boolean;
     // (undocumented)
     iconLeft?: React_2.ReactNode;
