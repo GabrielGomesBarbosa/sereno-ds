@@ -1,5 +1,17 @@
 # @sereno-ds/ui
 
+## 0.59.0
+
+### Minor Changes
+
+- 7113124: `OtpInput`, a one-time code field with one box per digit (#235): typing moves on, Backspace on an empty box goes back, the arrows move, and a pasted code or a phone's autofill is spread across the boxes. `size` is `sm`, `md`, `lg` (the heights of the other fields) or `xl` (default), `onComplete` fires when the person enters the last digit, `groupSize` groups the boxes, and `label`, `hint`, `error` and `required` work as in the other fields.
+
+## 0.58.0
+
+### Minor Changes
+
+- 8c3f5f4: `ColorPicker`, a colour field with its own picker (#234): a text box and a swatch button that opens a saturation and brightness area, a hue slider, the value in HEX, RGB or HSL, preset `swatches` (saved ones with `onAddSwatch`) and the eye dropper where the browser has one. `alpha` adds opacity (`#rrggbbaa`) and `gradient` adds linear, radial and angular gradients, emitted as CSS. `inline` draws the picker in the page instead. The two points of a linear gradient go anywhere on its preview, so the percentages in the CSS can be fractions, below 0 or above 100. Keyboard and touch work, and it behaves inside a `Dialog`. No new dependency.
+
 ## 0.57.0
 
 ### Patch Changes

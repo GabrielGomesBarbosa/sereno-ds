@@ -9,8 +9,8 @@ afterEach(cleanup);
 /** Every component the barrel is meant to export. */
 const EXPECTED = [
   'Typography', 'Button', 'IconButton', 'Badge', 'StatusDot', 'Divider', 'Card', 'ActionCard', 'StatCard', 'Avatar', 'Brand', 'Menu', 'Table',
-  'Input', 'Textarea', 'Select', 'Autocomplete', 'Checkbox', 'Radio', 'Switch', 'DateTimePicker', 'DatePicker', 'DateRangePicker', 'CalendarLegend',
-  'FileUpload', 'AvatarUpload', 'SearchInput',
+  'Input', 'Textarea', 'Select', 'Autocomplete', 'Checkbox', 'Radio', 'Switch', 'DateTimePicker', 'DatePicker', 'DateRangePicker', 'CalendarLegend', 'ColorPicker',
+  'FileUpload', 'AvatarUpload', 'SearchInput', 'OtpInput',
   'TopBar', 'Tabs', 'BottomNav', 'SidebarNav', 'Stepper', 'Pagination',
   'Alert', 'Toast', 'Dialog', 'Skeleton', 'EmptyState',
   'ThemeProvider', 'ThemeToggle',
@@ -59,9 +59,11 @@ const CASES: Record<string, React.ReactElement> = {
   DatePicker: <UI.DatePicker label="Data" defaultValue="2026-10-12" />,
   DateRangePicker: <UI.DateRangePicker label="Período" defaultValue={{ start: '2026-10-05', end: '2026-10-12' }} />,
   CalendarLegend: <UI.CalendarLegend items={[{ label: 'Tem agendamento', dot: true }, { label: 'Hoje', outline: true }]} />,
+  ColorPicker: <UI.ColorPicker label="Cor da marca" defaultValue="#4a55b4" />,
   FileUpload: <UI.FileUpload />,
   AvatarUpload: <UI.AvatarUpload />,
   SearchInput: <UI.SearchInput placeholder="Search" />,
+  OtpInput: <UI.OtpInput label="Code" digitLabel={(i, n) => `Digit ${i} of ${n}`} />,
   TopBar: (
     <UI.TopBar>
       <UI.TopBar.Title subtitle="Today">Agenda</UI.TopBar.Title>

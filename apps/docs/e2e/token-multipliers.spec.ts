@@ -107,15 +107,14 @@ test('--scaling reaches the space scale and the two bars, and a wrapper does not
   expect(await probe('--space-4'), 'a wrapper does not change tokens already computed on :root').toBe('16px');
 });
 
-// The colour swatch of the theme controls follows the roundness: a circle at Full, square at None. The native colour input draws a swatch
-// of its own, with padding, a border and square corners, so the radius of the input never reached the colour (at Full the field was a pill
-// and its colour a small rounded square). Its pixels are read, not its computed style: Chromium does not report the pseudo-elements of a
-// colour input.
+// The colour swatch of the theme controls follows the roundness: a circle at Full, square at None. It is the button of the `ColorPicker`
+// field, and at Full a corner that did not follow would leave a small rounded square inside a pill. Its pixels are read, not only its style:
+// what is painted is what has to be round.
 test('the colour swatch of the theme controls follows the roundness (a circle at 3, square at 0) and sits in its field with the same space all round', async ({ page }) => {
   await page.goto('/design-system/theme/');
-  const swatch = page.locator('input[type="color"]').first();
+  const swatch = page.getByRole('button', { name: 'Pick a color: Brand colour' });
   await swatch.scrollIntoViewIfNeeded();
-  const hex = await swatch.evaluate((el) => (el as HTMLInputElement).value); // "#4a55b4"
+  const hex = await page.getByRole('textbox', { name: 'Brand colour' }).inputValue(); // "#4A55B4"
   const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
   /** True when the pixel `inset` px from the top-left corner of the swatch box has the colour of the swatch. */

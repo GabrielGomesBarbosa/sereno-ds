@@ -3,11 +3,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import { Input } from './Input';
+import { ColorPicker } from './ColorPicker';
 import { Textarea } from './Textarea';
 import { Select } from './Select';
 import { DatePicker } from './DatePicker';
 import { FileUpload } from './FileUpload';
 import { AvatarUpload } from './AvatarUpload';
+import { OtpInput } from './OtpInput';
 
 afterEach(cleanup);
 
@@ -33,6 +35,7 @@ const SUPPORTED: Case[] = [
   { name: 'Input', ui: (p) => <Input label="Nome" {...p} />, control: () => screen.getByRole('textbox') },
   { name: 'Textarea', ui: (p) => <Textarea label="Nome" {...p} />, control: () => screen.getByRole('textbox') },
   { name: 'Select', ui: (p) => <Select label="Nome" options={OPTIONS} {...p} />, control: () => screen.getByRole('combobox') },
+  { name: 'ColorPicker', ui: (p) => <ColorPicker label="Nome" {...p} />, control: () => screen.getByRole('textbox') },
 ];
 
 describe.each(SUPPORTED)('$name, required', ({ ui, control }) => {
@@ -63,6 +66,18 @@ describe.each(SUPPORTED)('$name, required', ({ ui, control }) => {
   it('has no accessibility violations when required', async () => {
     const { container } = render(ui({ required: true }));
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('OtpInput, required: a group of text boxes', () => {
+  it('every box is announced as required, and the group keeps the label without the asterisk', () => {
+    render(<OtpInput label="Código" digitLabel={(i) => `Dígito ${i}`} required />);
+    for (const box of screen.getAllByRole('textbox')) {
+      expect(box).toHaveAttribute('aria-required', 'true');
+      expect(box).not.toHaveAttribute('required');
+    }
+    expect(screen.getByRole('group')).toHaveAccessibleName('Código');
+    expect(screen.getByText('*')).toHaveAttribute('aria-hidden', 'true');
   });
 });
 

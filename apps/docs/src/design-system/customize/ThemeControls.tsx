@@ -2,17 +2,27 @@
 
 import * as React from 'react';
 import { RADII, type DecodedTheme, type Density, type Radius } from '@sereno-ds/tokens/theme';
-import { Input, Select } from '@sereno-ds/ui';
+import { ColorPicker, Select } from '@sereno-ds/ui';
 import { CURATED_FONTS } from '../fonts';
 
 /**
- * The controls of a theme (#217): the brand colour (the native picker and a hex field), roundness, density and the two fonts. One component, used by the
- * Customize drawer (a column, on every page) and by the playground page (a grid): they were two copies of the same markup.
+ * The controls of a theme (#217): the brand colour (`ColorPicker`), roundness, density and the two fonts. One component, used by the Customize drawer (a
+ * column, on every page) and by the playground page (a grid): they were two copies of the same markup.
  *
- * It holds nothing but the text being typed in the hex field; the theme itself is the caller's (`options`, `onChange`, `onFont`).
+ * It holds nothing: the theme is the caller's (`options`, `onChange`, `onFont`).
  */
 
-const HEX = /^#?([0-9a-f]{6})$/i;
+/** Starting points for the brand colour; any other one can be picked or typed. */
+const BRAND_SWATCHES = [
+  { value: '#4a55b4', label: 'Sereno indigo' },
+  { value: '#0d9488', label: 'Teal' },
+  { value: '#059669', label: 'Emerald' },
+  { value: '#0284c7', label: 'Sky' },
+  { value: '#7c3aed', label: 'Violet' },
+  { value: '#e11d48', label: 'Rose' },
+  { value: '#d97706', label: 'Amber' },
+  { value: '#475569', label: 'Slate' },
+];
 
 const RADIUS_LABEL: Record<Radius, string> = { none: 'None', small: 'Small', medium: 'Medium (Sereno)', large: 'Large', full: 'Full' };
 const DENSITY_LABEL: Record<Density, string> = { compact: 'Compact', default: 'Default (Sereno)', comfortable: 'Comfortable' };
@@ -69,53 +79,18 @@ export interface ThemeControlsProps {
 }
 
 export function ThemeControls({ options, onChange, onFont, layout = 'grid', brand = true }: ThemeControlsProps) {
-  const [typed, setTyped] = React.useState<string | null>(null);
-  const brandShown = typed ?? options.brand;
-  const brandValid = typed === null || HEX.test(typed.trim());
-  const picked = HEX.exec(options.brand)?.[1] ?? '4a55b4';
-
   return (
     <div style={layout === 'grid' ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--space-4)' } : { display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
       {brand && (
-        <Input
+        <ColorPicker
           label="Brand colour"
-          value={brandShown}
-          spellCheck={false}
-          autoComplete="off"
-          hint="The solid of the primary fill. 6 hex digits."
-          error={brandValid ? undefined : 'Use 6 hex digits, such as #0d9488'}
-          onChange={(e) => {
-            const text = e.target.value;
-            setTyped(text);
-            const hex = HEX.exec(text.trim())?.[1];
-            if (hex) onChange({ brand: `#${hex.toLowerCase()}` });
+          value={options.brand}
+          onChange={(hex) => {
+            if (hex) onChange({ brand: hex }); // an emptied field keeps the colour: a theme always has one
           }}
-          onBlur={() => setTyped(null)}
-          suffix={
-            <input
-              type="color"
-              className="ds-color-swatch"
-              aria-label="Pick the brand colour"
-              value={`#${picked.toLowerCase()}`}
-              onChange={(e) => {
-                setTyped(null);
-                onChange({ brand: e.target.value.toLowerCase() });
-              }}
-              // Sized and placed from the tokens of the field, so it fits at any density: 2px from the border above, below and at the right
-              // (the border and 1px of air), whatever --scaling makes the field. The field pads --space-3 at the right, hence the margin.
-              // Its radius is the field's minus that 2px, the concentric corner: a circle at Full, square at None.
-              style={{
-                width: 'calc(var(--control-height-md) - 4px)',
-                height: 'calc(var(--control-height-md) - 4px)',
-                margin: '0 calc(1px - var(--space-3)) 0 0',
-                padding: 0,
-                border: 'none',
-                background: 'none',
-                borderRadius: 'max(0px, calc(var(--radius-control) - 2px))',
-                cursor: 'pointer',
-              }}
-            />
-          }
+          hint="The solid of the primary fill. 6 hex digits."
+          swatches={BRAND_SWATCHES}
+          locale="en"
         />
       )}
       <RoundnessSlider value={options.radius} onChange={(radius) => onChange({ radius })} />
