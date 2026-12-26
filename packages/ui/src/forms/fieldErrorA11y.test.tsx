@@ -6,6 +6,7 @@ import { Input } from './Input';
 import { Textarea } from './Textarea';
 import { Select } from './Select';
 import { DatePicker } from './DatePicker';
+import { ColorPicker } from './ColorPicker';
 import { FileUpload } from './FileUpload';
 import { AvatarUpload } from './AvatarUpload';
 import { Checkbox } from './Checkbox';
@@ -45,6 +46,8 @@ const CASES: Case[] = [
   { name: 'Input', ui: (p) => <Input label="Nome" {...p} />, control: () => screen.getByRole('textbox', { name: 'Nome' }) },
   { name: 'Textarea', ui: (p) => <Textarea label="Notas" {...p} />, control: () => screen.getByRole('textbox', { name: 'Notas' }) },
   { name: 'Select', ui: (p) => <Select label="Plano" options={OPTIONS} {...p} />, control: () => screen.getByRole('combobox', { name: 'Plano' }) },
+  { name: 'ColorPicker', ui: (p) => <ColorPicker label="Cor" {...p} />, control: () => screen.getByRole('textbox', { name: 'Cor' }) },
+  { name: 'ColorPicker (inline)', ui: (p) => <ColorPicker inline label="Cor" {...p} />, control: () => screen.getByRole('textbox', { name: 'Cor' }) },
   { name: 'DatePicker', ui: (p) => <DatePicker label="Data" {...p} />, control: () => screen.getByLabelText('Data') },
   { name: 'FileUpload (box)', ui: (p) => <FileUpload label="Documento" {...p} />, control: () => screen.getByRole('button', { name: /click to choose/ }) },
   { name: 'FileUpload (circle)', ui: (p) => <FileUpload label="Foto" shape="circle" {...p} />, control: () => screen.getByRole('button', { name: /click to choose/ }) },

@@ -290,6 +290,48 @@ export interface CheckboxProps extends Omit<React_2.InputHTMLAttributes<HTMLInpu
 }
 
 // @public
+export const ColorPicker: React_2.ForwardRefExoticComponent<ColorPickerProps & React_2.RefAttributes<HTMLInputElement>>;
+
+// @public (undocumented)
+export interface ColorPickerProps {
+    alpha?: boolean;
+    // (undocumented)
+    containerStyle?: React_2.CSSProperties;
+    defaultValue?: string;
+    // (undocumented)
+    disabled?: boolean;
+    // (undocumented)
+    error?: string;
+    gradient?: boolean;
+    // (undocumented)
+    hint?: string;
+    // (undocumented)
+    id?: string;
+    inline?: boolean;
+    // (undocumented)
+    label?: string;
+    locale?: 'pt-BR' | 'en';
+    name?: string;
+    onAddSwatch?: (value: string) => void;
+    onBlur?: React_2.FocusEventHandler<HTMLInputElement>;
+    onChange?: (value: string) => void;
+    preserveHelperSpace?: boolean;
+    // (undocumented)
+    required?: boolean;
+    // (undocumented)
+    size?: 'sm' | 'md' | 'lg';
+    swatches?: ReadonlyArray<string | ColorSwatch>;
+    value?: string;
+}
+
+// @public
+export interface ColorSwatch {
+    // (undocumented)
+    label: string;
+    value: string;
+}
+
+// @public
 export const DatePicker: React_2.ForwardRefExoticComponent<DatePickerProps & React_2.RefAttributes<DatePickerHandle>>;
 
 // @public
