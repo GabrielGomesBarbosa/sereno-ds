@@ -255,14 +255,14 @@ contrast report, the CSS to copy, a live preview) and uses the same state.
 
 ### Trying a theme: `/design-system/theme/`
 
-The theme playground of the docs puts it together: a brand colour (the native picker and a hex field), roundness, density, the heading and body fonts and light or dark, the preview above in an iframe that follows the controls,
+The theme playground of the docs puts it together: a brand colour (`ColorPicker`), roundness, density, the heading and body fonts and light or dark, the preview above in an iframe that follows the controls,
 the **contrast report** (what the fit changed, in words, from `adjustments`, and whether every pair passes), **Copy CSS** and **Copy JSON** (the `createTheme` options and its variables), and the share code, which is also in the link
 (`?t=<code>&mode=dark`) and is saved in the browser. A link wins over what was saved, and a link with a code that cannot be read starts from the Sereno look and says so (it does not fall back to what was saved).
 The fonts it offers are the seven the docs ship (`apps/docs/src/design-system/fonts.ts`); the copied CSS names the family only, so an app has to load the font files itself.
 
 ## The literal colours that are not part of a theme
 
-The components and `styles.css` are free of literal colours except three, each decided, and a test (`scripts/literal-colors.test.mjs`, in
+The components and `styles.css` are free of literal colours except these, each decided, and a test (`scripts/literal-colors.test.mjs`, in
 `npm run test:scripts`) fails on a new one:
 
 | Where | Colour | Decision |
@@ -270,6 +270,7 @@ The components and `styles.css` are free of literal colours except three, each d
 | `Brand` (the mark) | the gradient `#7D8BDF` to `#4F46E5` | **Stays the Sereno mark.** It is a brand identity (the logo), not a theme colour. |
 | `Switch` (`.sereno-switch-thumb` in `styles.css`) | `#FFF` | **Always white.** The thumb sits on the track of either theme and white reads on both. |
 | The camera of `AvatarUpload` (the capture dialog) | `rgba(255, 255, 255, 0.9)` | **Always white.** It is an outline drawn over the live camera image, whatever the theme. |
+| `ColorPicker` (the area, the hue slider and the thumbs, in `styles.css`) | black, white, the six hues, `rgba(0, 0, 0, 0.4)` | **The colour space itself.** The picker shows every colour, so none of these may follow a theme. |
 
 ## What a theme must keep true
 

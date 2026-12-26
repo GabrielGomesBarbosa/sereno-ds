@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Dialog } from './Dialog';
 import { Select } from '../forms/Select';
 import { Autocomplete } from '../forms/Autocomplete';
+import { ColorPicker } from '../forms/ColorPicker';
 import { DatePicker } from '../forms/DatePicker';
 import { DateTimePicker } from '../forms/DateTimePicker';
 import { SearchInput } from '../forms/SearchInput';
@@ -61,6 +62,15 @@ const cases: Case[] = [
       return screen.getByRole('dialog', { name: 'Date' });
     },
     isOpen: () => !!screen.queryByRole('dialog', { name: 'Date' }),
+  },
+  {
+    name: 'ColorPicker',
+    field: <ColorPicker label="Brand" locale="en" />,
+    open: () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Pick a color: Brand' }));
+      return screen.getByRole('slider', { name: 'Saturation and brightness' });
+    },
+    isOpen: () => !!screen.queryByRole('dialog', { name: 'Brand' }),
   },
   {
     name: 'DateTimePicker (month and year popover)',

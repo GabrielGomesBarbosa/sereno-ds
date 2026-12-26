@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import { Input } from './Input';
+import { ColorPicker } from './ColorPicker';
 import { Textarea } from './Textarea';
 import { Select } from './Select';
 import { DatePicker } from './DatePicker';
@@ -34,6 +35,7 @@ const SUPPORTED: Case[] = [
   { name: 'Input', ui: (p) => <Input label="Nome" {...p} />, control: () => screen.getByRole('textbox') },
   { name: 'Textarea', ui: (p) => <Textarea label="Nome" {...p} />, control: () => screen.getByRole('textbox') },
   { name: 'Select', ui: (p) => <Select label="Nome" options={OPTIONS} {...p} />, control: () => screen.getByRole('combobox') },
+  { name: 'ColorPicker', ui: (p) => <ColorPicker label="Nome" {...p} />, control: () => screen.getByRole('textbox') },
 ];
 
 describe.each(SUPPORTED)('$name, required', ({ ui, control }) => {

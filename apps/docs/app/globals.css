@@ -163,13 +163,6 @@ html, body { padding: 0; margin: 0; }
   .cv-prevnext { flex-direction: column; }
 }
 
-/* The native colour input draws a swatch inside itself, with its own padding, border and square corners, so the radius of the input never
-   reached the colour: at Full roundness the field was a pill and its colour a small rounded square. Take that off and let the swatch
-   take the radius of the input (the concentric corner inside the field, set in ThemeControls), so it is a circle at Full and square at None. */
-input.ds-color-swatch::-webkit-color-swatch-wrapper { padding: 0; border-radius: inherit; }
-input.ds-color-swatch::-webkit-color-swatch { border: none; border-radius: inherit; }
-input.ds-color-swatch::-moz-color-swatch { border: none; border-radius: inherit; }
-
 /* ── Overview cards: they lift a little on hover ──
    The card is a link to a component page, so it says so before the click: it rises 2px, its shadow grows from `--shadow-sm` to `--shadow-md` and its
    border takes a touch of the brand colour (a mix with the default border, so it stays a border and not a highlight). `:focus-visible` does the same, so

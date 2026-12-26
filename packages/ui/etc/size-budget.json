@@ -10,16 +10,16 @@
       "limit": 3750
     },
     "DatePicker": {
-      "gzip": 7983,
-      "limit": 8650
+      "gzip": 8126,
+      "limit": 8800
     },
     "everything": {
-      "gzip": 43571,
-      "limit": 47100
+      "gzip": 53343,
+      "limit": 57650
     },
     "styles.css": {
-      "gzip": 11599,
-      "limit": 12550
+      "gzip": 13330,
+      "limit": 14400
     }
   }
 }

@@ -5,7 +5,7 @@ import { execSync } from 'node:child_process';
 
 /**
  * The literal colours of the components (#197). A theme replaces the brand and accent scales and the semantic layer follows, so a
- * component must not write a colour by hand. Three are decided and listed here with their reason (also in `docs/theming.md`); a new one
+ * component must not write a colour by hand. The decided ones are listed here with their reason (also in `docs/theming.md`); a new one
  * fails this test: use a token, or decide it.
  */
 
@@ -14,7 +14,15 @@ const ROOT = new URL('../', import.meta.url);
 const DECIDED = {
   'core/Brand.tsx | #7d8bdf': 'The gradient of the Sereno mark: a brand identity, not a theme colour.',
   'core/Brand.tsx | #4f46e5': 'The gradient of the Sereno mark: a brand identity, not a theme colour.',
-  'styles.css | #fff': 'The thumb of the Switch: white on the track of either theme.',
+  'styles.css | #fff': 'The thumb of the Switch: white on the track of either theme. In ColorPicker: the white end of the area and the ring of the thumbs.',
+  'styles.css | #000': 'The dark end of the area of ColorPicker: the colour space, not a theme colour.',
+  'styles.css | #f00': 'The hue slider of ColorPicker: the colour space, not a theme colour.',
+  'styles.css | #ff0': 'The hue slider of ColorPicker: the colour space, not a theme colour.',
+  'styles.css | #0f0': 'The hue slider of ColorPicker: the colour space, not a theme colour.',
+  'styles.css | #0ff': 'The hue slider of ColorPicker: the colour space, not a theme colour.',
+  'styles.css | #00f': 'The hue slider of ColorPicker: the colour space, not a theme colour.',
+  'styles.css | #f0f': 'The hue slider of ColorPicker: the colour space, not a theme colour.',
+  'styles.css | rgba(0, 0, 0, 0.4)': 'The edge of the thumbs of ColorPicker, which sit on any colour: it has to show on white, whatever the theme.',
   'forms/_internal/AvatarCaptureDialog.tsx | rgba(255, 255, 255, 0.9)': 'An outline over the live camera image: white whatever the theme.',
 };
 

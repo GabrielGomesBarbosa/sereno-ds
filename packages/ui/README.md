@@ -38,7 +38,7 @@ These components carry a class the stylesheet's state rules hang on:
 | `Checkbox`, `Radio` | `sereno-choice` on the row (the `<label>`), `sereno-check` / `sereno-radio` on the box | |
 | the actions of `AvatarUpload` | `sereno-menuitem` | |
 | the collapse control of `SidebarNav` | `sereno-sidenav-toggle` | |
-| `Input` (its row), `Textarea`, the boxes of `Select`, `DatePicker`, `Autocomplete` and `OtpInput` | `sereno-field` | `data-active` while a popup is open |
+| `Input` (its row), `Textarea`, the boxes of `Select`, `DatePicker`, `ColorPicker`, `Autocomplete` and `OtpInput` | `sereno-field` | `data-active` while a popup is open |
 | `Switch` | `sereno-switch` on the track, `sereno-switch-thumb` on the thumb | |
 | each segment of a `Stepper` | `sereno-step` | `data-state` is `done`, `active` or `todo` |
 | `Card` | `sereno-card` | `data-selected` when `selected` |
@@ -47,6 +47,12 @@ These components carry a class the stylesheet's state rules hang on:
 | the day buttons of a `DateRangePicker` | `button` inside `sereno-dtp-days` | `aria-pressed` on both ends; `data-range-edge="start"` / `"end"` on an end of a range of two days or more and `data-in-range` on the days between (the band is a `::before`); `data-preview` and `data-preview-end` while the first end is picked and the interval follows the pointer or the cursor |
 | the dot under a calendar day (`dayDots`) and the dots of `CalendarLegend` | `sereno-dtp-dot` | `data-tone` (`brand`, `success`, `warning`, `error`, `info`); the fill is the `--sd-dot` it sets inline, the corners are the stylesheet's |
 | the swatch for today in a `CalendarLegend` | `sereno-dtp-ring` | a box-shadow ring; in forced colors the stylesheet draws it with a border |
+| the swatch button of a `ColorPicker` | `sereno-color-trigger` | |
+| the panel of a `ColorPicker` | `sereno-color-area`, `sereno-color-thumb`, `sereno-color-range` (with `sereno-color-hue` or `sereno-color-alpha`) | the gradients and the white ring are the colour space, not theme colours |
+| what a `ColorPicker` paints a value on | `sereno-color-chip` | the value is `--sd-paint`, over a checkerboard |
+| its format and gradient type choices | `sereno-color-segment` with `sereno-color-segment-item` | `aria-pressed` on the picked one |
+| its gradient editor | `sereno-color-preview`, `sereno-color-axis`, `sereno-color-stops` with `sereno-color-stop` | `data-selected` on the stop last touched |
+| its preset colours and "Add" | `sereno-color-swatch` inside `sereno-color-swatches`, `sereno-color-add` | `aria-pressed` on the picked one |
 | an option of `Select` / `Autocomplete`, an item of `Menu` | `role="option"` / `role="menuitem"` | `data-active` on the row the cursor is on |
 
 The state rules have the specificity of `.sereno-btn:hover` (one class and one pseudo-class), so a rule of yours with the same specificity **that comes later** wins, with no `!important`:
