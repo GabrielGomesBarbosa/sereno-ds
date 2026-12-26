@@ -9,7 +9,7 @@ export const buttonMeta: ComponentMeta = {
   props: [
     R('variant', "'primary' | 'accent' | 'secondary' | 'ghost' | 'link' | 'success' | 'warning' | 'error'", 'Visual role. One `accent` per screen; the semantic fills only when the colour IS the message.', "'primary'"),
     R('size', "'sm' | 'md' | 'lg' | 'xl'", 'Control height. lg/xl are the mobile default (≥44px tap target).', "'md'"),
-    R('fullWidth', 'boolean', 'Stretches to 100% of the container.', 'false'),
+    R('fullWidth', 'boolean', 'Stretches to 100% of the container, where a long label wraps and the button grows. Without it the label stays on one line.', 'false'),
     R('loading', 'boolean', 'Shows a spinner and blocks interaction.', 'false'),
     R('disabled', 'boolean', 'Disabled fill and text, not-allowed cursor.', 'false'),
     R('iconLeft / iconRight', 'React.ReactNode', 'A Lucide icon passed as a React node.'),

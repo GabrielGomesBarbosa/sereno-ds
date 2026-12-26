@@ -36,6 +36,9 @@ test('the CSS of createTheme moves the components: the brand, the roundness and 
 
 test('a semantic override made for the light theme does not reach the dark theme', async ({ page }) => {
   await page.goto(PAGE);
+  // next-themes puts the stored theme back on `data-theme` when the page hydrates, which `load` does not wait for: set before that, `dark` was
+  // overwritten with `light`. The header's theme toggle takes its real label only once it is mounted, so it says the page has hydrated.
+  await page.waitForSelector('[aria-label^="Mudar para tema"]', { state: 'attached' });
   await page.addStyleTag({ content: theme.css });
   // teal is too light for brand text on white: in the light theme the text colour reads a darker step
   expect(theme.variables.light['--text-brand']).toBe('var(--brand-700)');

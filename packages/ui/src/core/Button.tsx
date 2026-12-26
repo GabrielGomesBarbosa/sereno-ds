@@ -13,6 +13,10 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   variant?: 'primary' | 'accent' | 'secondary' | 'ghost' | 'link' | 'success' | 'warning' | 'error';
   /** Control height. `lg`/`xl` are the mobile defaults (≥44px tap target). */
   size?: 'sm' | 'md' | 'lg' | 'xl';
+  /**
+   * Takes the width of its container, and a long label wraps: the button grows from the height of its `size`. Without it, the label stays on
+   * one line and the button is never narrower than it (#231).
+   */
   fullWidth?: boolean;
   disabled?: boolean;
   /** Shows a spinner and blocks interaction. */
@@ -62,6 +66,10 @@ const DISABLED_VARS = { '--sd-bg': 'var(--interactive-disabled-bg)', '--sd-fg': 
 export function Button({ variant = 'primary', size = 'md', fullWidth = false, disabled = false, loading = false, iconLeft, iconRight, children, className, style, ...rest }: ButtonProps) {
   const sz = SIZES[size] || SIZES.md;
   const isLink = variant === 'link';
+  // The label of a button that fits its content stays on one line: a flex row that squeezes it would otherwise break two words inside a control
+  // that keeps its height (#231). A `fullWidth` one has its width given by the container, so there the label wraps and the button grows.
+  // `max-content`, not `auto`: a flex row or a grid would stretch an `auto` height to its tallest neighbour.
+  const height = isLink ? 'auto' : fullWidth ? 'max-content' : sz.h;
   return (
     <button
       type="button"
@@ -74,9 +82,11 @@ export function Button({ variant = 'primary', size = 'md', fullWidth = false, di
         alignItems: 'center',
         justifyContent: 'center',
         gap: sz.gap,
-        height: isLink ? 'auto' : sz.h,
-        padding: isLink ? 0 : '0 ' + sz.px,
+        height,
+        minHeight: fullWidth && !isLink ? sz.h : undefined,
+        padding: isLink ? 0 : (fullWidth ? 'var(--space-1) ' : '0 ') + sz.px,
         width: fullWidth ? '100%' : undefined,
+        whiteSpace: fullWidth || isLink ? undefined : 'nowrap',
         fontFamily: 'var(--font-body)',
         fontSize: sz.fs,
         fontWeight: 'var(--weight-semibold)',

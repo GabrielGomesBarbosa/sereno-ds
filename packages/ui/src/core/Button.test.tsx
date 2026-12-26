@@ -156,6 +156,20 @@ describe('Button', () => {
       expect(screen.getByRole('button').style.height).toBe('var(--control-height-xl)');
     });
 
+    it('keeps the label on one line, except where the container gives the width or the button is inline text (#231)', () => {
+      const { rerender } = render(<Button>Copy link</Button>);
+      const style = () => screen.getByRole('button').style;
+      expect(style().whiteSpace).toBe('nowrap');
+      expect(style().minHeight).toBe('');
+      rerender(<Button fullWidth>Copy link</Button>);
+      expect(style().whiteSpace).toBe('');
+      expect(style().height).toBe('max-content');
+      expect(style().minHeight).toBe('var(--control-height-md)');
+      rerender(<Button variant="link">Copy link</Button>);
+      expect(style().whiteSpace).toBe('');
+      expect(style().height).toBe('auto');
+    });
+
     it('a link variant is inline text: no fixed height, no padding', () => {
       render(<Button variant="link">Read more</Button>);
       const btn = screen.getByRole('button', { name: 'Read more' });
