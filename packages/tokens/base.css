@@ -1,6 +1,12 @@
+/* The element defaults of Sereno, in the `base` cascade layer (#230). A rule outside every layer beats every layered one, whatever its
+   specificity, so these used to win over utility classes (Tailwind v4 keeps them in `@layer utilities`): `text-white` on a link did nothing.
+   `base` is also where Tailwind's preflight lives, so headings and links carry an `html` prefix: one element more than the preflight, which
+   keeps the Sereno look whichever stylesheet is imported first. The other side of it: CSS an app writes outside any layer now beats these. */
+@layer base {
 body{margin:0;background:var(--bg-canvas);color:var(--text-primary);font-family:var(--font-body);font-size:var(--text-base);line-height:var(--leading-normal);-webkit-font-smoothing:antialiased}
-h1,h2,h3,h4{font-family:var(--font-display);font-weight:var(--weight-bold);letter-spacing:var(--tracking-tight);margin:0;color:var(--text-primary)}
-a{color:var(--text-link);text-decoration:none}
-a:hover{color:var(--text-link-hover);text-decoration:underline;text-underline-offset:2px}
+html h1,html h2,html h3,html h4{font-family:var(--font-display);font-weight:var(--weight-bold);letter-spacing:var(--tracking-tight);margin:0;color:var(--text-primary)}
+html a{color:var(--text-link);text-decoration:none}
+html a:hover{color:var(--text-link-hover);text-decoration:underline;text-underline-offset:2px}
 *{box-sizing:border-box}
 ::selection{background:color-mix(in srgb,var(--brand-400) 35%,transparent)}
+}

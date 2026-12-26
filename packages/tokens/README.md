@@ -18,7 +18,7 @@ Import the barrel once at the app root, **before** any component styles:
 import '@sereno-ds/tokens/tokens.css';
 ```
 
-That pulls, in order: `colors`, `typography`, `spacing`, `radii`, `elevation`, `motion`, `base` (a light element reset). You can also import a single layer:
+That pulls, in order: `colors`, `typography`, `spacing`, `radii`, `elevation`, `motion`, `base` (a light element reset). The element defaults of `base` are in the CSS cascade layer `base`, so a utility class (Tailwind's included) wins over them and you do not have to declare anything. Any CSS of yours that is in no layer wins over them too, a global reset such as `a { color: inherit }` for example. You can also import a single layer:
 
 ```ts
 import '@sereno-ds/tokens/colors.css';
