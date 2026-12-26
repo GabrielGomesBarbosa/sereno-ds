@@ -11,7 +11,7 @@ Shared by `Badge`, `Alert` and `Toast`: the same five words everywhere: `success
 ## Categories
 
 - **Core**: Actions, status pills and identity. (Typography, Button, IconButton, Badge, StatusDot, Card, ActionCard, StatCard, Divider, Avatar, Brand, Menu, Table)
-- **Forms**: Fields, selects, toggles and the calendar. (Input, Textarea, Select, Autocomplete, Checkbox, Radio, Switch, DateTimePicker, DatePicker, DateRangePicker, CalendarLegend, FileUpload, AvatarUpload, SearchInput)
+- **Forms**: Fields, selects, toggles and the calendar. (Input, Textarea, Select, Autocomplete, Checkbox, Radio, Switch, DateTimePicker, DatePicker, DateRangePicker, CalendarLegend, ColorPicker, FileUpload, AvatarUpload, SearchInput)
 - **Navigation**: Headers, tabs and progress. (TopBar, Tabs, BottomNav, SidebarNav, Stepper, Pagination)
 - **Feedback**: Notices, confirmations and loading. (Alert, Toast, Dialog, Drawer, Skeleton, EmptyState)
 
@@ -114,7 +114,7 @@ Primary action control. `primary` for navigation-level commitment, `accent` for 
 | --- | --- | --- | --- |
 | `variant` | `'primary' \| 'accent' \| 'secondary' \| 'ghost' \| 'link' \| 'success' \| 'warning' \| 'error'` | `'primary'` | Visual role. One `accent` per screen; the semantic fills only when the colour IS the message. |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Control height. lg/xl are the mobile default (≥44px tap target). |
-| `fullWidth` | `boolean` | `false` | Stretches to 100% of the container. |
+| `fullWidth` | `boolean` | `false` | Stretches to 100% of the container, where a long label wraps and the button grows. Without it the label stays on one line. |
 | `loading` | `boolean` | `false` | Shows a spinner and blocks interaction. |
 | `disabled` | `boolean` | `false` | Disabled fill and text, not-allowed cursor. |
 | `iconLeft / iconRight` | `React.ReactNode` | - | A Lucide icon passed as a React node. |
@@ -285,7 +285,7 @@ Small status pill. Semantic `tone`: the same five tones as Alert and Toast.
 
 ```tsx
 <Badge tone="info" dot={false}>Online</Badge>
-<Badge tone="neutral" dot={false}>São Paulo</Badge>
+<Badge tone="neutral" dot={false}>New York</Badge>
 ```
 
 **Sizes**: `sm` (11px) for dense lists; `md` (12px) is the default.
@@ -777,7 +777,7 @@ items={[
 **Rich panel**: Pass a function instead of `items` for a custom panel (a notifications list, a form). It gets `close`; the panel becomes a `role="dialog"`.
 
 ```tsx
-<Menu trigger={<IconButton label="Notificações"><Bell /></IconButton>} label="Notificações">
+<Menu trigger={<IconButton label="Notifications"><Bell /></IconButton>} label="Notifications">
   {(close) => <NotificationList onSeeAll={close} />}
 </Menu>
 ```
@@ -868,12 +868,12 @@ const rows = useMemo(() => sortRows(DATA, sort), [sort]);
 …
 <Table.Cell align="right">
   <Menu
-    trigger={<IconButton label={`Ações de ${r.name}`} size="sm"><MoreHorizontal size={16} /></IconButton>}
+    trigger={<IconButton label={`Actions for ${r.name}`} size="sm"><MoreHorizontal size={16} /></IconButton>}
     items={[
-      { label: 'Editar', icon: <Pencil size={16} />, onClick: () => edit(r) },
-      { label: 'Duplicar', icon: <Copy size={16} />, onClick: () => dup(r) },
+      { label: 'Edit', icon: <Pencil size={16} />, onClick: () => edit(r) },
+      { label: 'Duplicate', icon: <Copy size={16} />, onClick: () => dup(r) },
       { separator: true },
-      { label: 'Excluir', icon: <Trash2 size={16} />, tone: 'danger', onClick: () => del(r) },
+      { label: 'Delete', icon: <Trash2 size={16} />, tone: 'danger', onClick: () => del(r) },
     ]}
   />
 </Table.Cell>
@@ -1928,6 +1928,98 @@ Don't:
 - Explaining a mark the calendar does not draw: an item for a ring or a color that is not on screen.
 - A legend with more than three or four items: too many marks is the calendar's problem, not the legend's.
 
+### ColorPicker
+
+A colour, with opacity and gradients when you ask for them. A text box with a swatch button that opens a saturation and brightness area, a hue slider, the value in HEX, RGB or HSL, saved colours and the eye dropper.
+
+#### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label / hint / error / required` | `string / boolean` | - | Same label contract as Input, including the `aria-invalid` / `aria-describedby` / `aria-required` wiring on the text box. |
+| `value / defaultValue` | `string` | - | Controlled / uncontrolled: `"#rrggbb"` (`#rgb` is read too), `"#rrggbbaa"` with `alpha`, a CSS gradient with `gradient`. `""` is nothing yet. |
+| `onChange` | `(value: string) => void` | - | Fires in lower case as the colour is dragged, picked or typed, and with `""` when the text is emptied and left. A half typed colour fires nothing. |
+| `alpha` | `boolean` | `false` | Adds the opacity slider and box. A colour that is not opaque is `#rrggbbaa`; an opaque one stays `#rrggbb`. |
+| `gradient` | `boolean` | `false` | Adds the Gradient tab: linear, radial and angular, with stops and an angle. The value is then CSS, such as `linear-gradient(135deg, #7f56d9 0%, #432e73 100%)`, ready for `background`. |
+| `swatches` | `(string \| { value, label })[]` | - | Preset values under the picker: colours on the Solid tab, gradients on the Gradient one. Give a `label` so a screen reader says a name and not the code. |
+| `onAddSwatch` | `(value: string) => void` | - | Turns the swatches into "Saved", with a button that hands the current value to the app. Storing it is up to the app: add it to `swatches`. |
+| `inline` | `boolean` | `false` | Draws the picker in the page, under the label, with no popover. The text box goes below it. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | The height of the field. An inline picker does not use it. |
+| `disabled` | `boolean` | `false` |  |
+| `name` | `string` | - | The `name` of the text box, for a plain form. |
+| `onBlur` | `(event) => void` | - | The text box lost the focus, after what was typed is applied: react-hook-form's `field.onBlur`. |
+| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | The language of the built-in texts: the names of the controls and the message for text that is not a colour. |
+| `preserveHelperSpace` | `boolean` | `false` | Reserve the hint/error row's height even with neither set, see Input. |
+| `id` | `string` | - | The id of the text box, so an external `<label htmlFor>` can point at it. Generated when omitted. |
+| `containerStyle` | `React.CSSProperties` | - | Style of the outer wrapper that holds the label, the field and the hint or error line: use it for layout (a width, a margin, a grid cell). |
+
+#### Examples
+
+**Gradients, opacity and saved colours**: On the Gradient tab: drag the ends of the line or type the angle, press the bar to add a stop, drag it to move it, and press the square of a stop to edit its colour. The value is CSS, painted in the box next to the field. "Add" saves the current one in this page.
+
+```tsx
+<ColorPicker
+  label="Cover"
+  value={value}
+  onChange={setValue}
+  alpha
+  gradient
+  swatches={saved}
+  onAddSwatch={(added) => setSaved((list) => [...list, added])}
+  locale="en"
+/>
+
+<div style={{ background: value }} />
+```
+
+**Basic**: Type the six digits or open the picker from the swatch. In the picker the arrows move the thumb of the area (ten times as far with Shift), Escape closes it, and the eye dropper shows in the browsers that have one. Shown with `locale="en"`: the default is pt-BR.
+
+```tsx
+<ColorPicker label="Brand colour" value={colour} onChange={setColour} locale="en" />
+```
+
+**Preset swatches**: The colours an app already uses, one press away. They do not limit the value: the area and the text box stay.
+
+```tsx
+<ColorPicker
+  label="Calendar colour"
+  value={colour}
+  onChange={setColour}
+  swatches={[
+    { value: '#4a55b4', label: 'Indigo' },
+    { value: '#0d9488', label: 'Teal' },
+  ]}
+  locale="en"
+/>
+```
+
+**Inline**: For a panel that is all about the colour, where opening a popover would be one press too many.
+
+```tsx
+<ColorPicker inline alpha gradient label="Accent" value={colour} onChange={setColour} locale="en" />
+```
+
+**Sizes and states**: The three field heights, an error from the form, and a disabled field.
+
+```tsx
+<ColorPicker size="sm" label="Small" defaultValue="#0d9488" locale="en" />
+<ColorPicker size="lg" label="Large" defaultValue="#7c3aed" locale="en" />
+<ColorPicker label="Required" required error="Choose a colour." locale="en" />
+<ColorPicker label="Disabled" disabled defaultValue="#475569" locale="en" />
+```
+
+#### Guidelines
+
+Do:
+- Ask for `alpha` and `gradient` only where the app can use them: a brand colour of a theme has to be one opaque colour.
+- Name the swatches: "Teal" says more than "#0d9488".
+- Check the contrast of what you paint with the chosen colour: any colour can be picked. `fitTheme` of `@sereno-ds/tokens/theme` does it for a theme.
+- Keep the text box: it is how an exact brand colour is pasted in.
+
+Don't:
+- Don’t use it to choose among a few fixed categories: that is a group of radios, with a name on each.
+- Don’t tell things apart by colour alone: say it with a word or an icon too.
+
 ### FileUpload
 
 Pick one file (click, keyboard or drag-and-drop) with a local preview. No upload happens here; `onChange` hands you the `File`.
@@ -2088,7 +2180,7 @@ Don't:
 **Basic**: The × appears once there is text. `onSearch` is debounced (`250ms`); pressing `Enter` fires it immediately, `Esc` clears.
 
 ```tsx
-<SearchInput placeholder="Buscar cliente" onSearch={(q) => run(q)} />
+<SearchInput placeholder="Search clients" onSearch={(q) => run(q)} />
 ```
 
 **Live results**: Wire `onSearch` to a filter. `onValueChange` (undebounced) is there too if you need the raw value for something else.
