@@ -5,6 +5,7 @@ import { Field } from '../_internal/Field';
 import { fieldA11y, fieldLabelId } from '../_internal/fieldA11y';
 import { mergeRefs } from '../_internal/mergeRefs';
 import { sx } from '../_internal/style';
+import { CONTROL_HEIGHT } from './_internal/fieldBoxStyle';
 import { fieldFrameVars } from './_internal/fieldFrame';
 
 export interface OtpInputProps {
@@ -25,6 +26,8 @@ export interface OtpInputProps {
   onComplete?: (code: string) => void;
   /** How many digits. Default 6. */
   length?: number;
+  /** The height and width of each box. `sm`, `md` and `lg` are the control heights of the other fields. Default `xl`, a code is the one thing on its screen. */
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   /** Draws the boxes in groups of this many, with a dash between them. `0` (default), or the length or more: one group. */
   groupSize?: number;
   /** The label is not drawn; it still names the group. For a screen whose title already says what to type. */
@@ -48,13 +51,17 @@ export interface OtpInputProps {
 
 const digitsOf = (text: string) => text.replace(/\D/g, '');
 
+/** The box of each size and its digit. */
+const BOX = { ...CONTROL_HEIGHT, xl: 'var(--control-height-xl)' };
+const DIGIT_SIZE = { sm: 'var(--text-base)', md: 'var(--text-lg)', lg: 'var(--text-xl)', xl: 'var(--text-2xl)' };
+
 /**
  * A one-time code, one box per digit: for a code sent by e-mail or SMS, or shown by an authenticator app. Typing moves on, Backspace on an
  * empty box goes back, the arrows move, and a pasted code or a phone's autofill is spread across the boxes. The value is a string of digits.
  * The `ref` is the first box.
  */
 export const OtpInput = React.forwardRef<HTMLInputElement, OtpInputProps>(function OtpInput(
-  { label, digitLabel, value, defaultValue = '', onChange, onComplete, length = 6, groupSize = 0, hideLabel = false, hint, error, required, disabled = false, autoFocus = false, name, id, onBlur, preserveHelperSpace, containerStyle },
+  { label, digitLabel, value, defaultValue = '', onChange, onComplete, length = 6, size = 'xl', groupSize = 0, hideLabel = false, hint, error, required, disabled = false, autoFocus = false, name, id, onBlur, preserveHelperSpace, containerStyle },
   ref,
 ) {
   const generatedId = React.useId();
@@ -177,9 +184,9 @@ export const OtpInput = React.forwardRef<HTMLInputElement, OtpInputProps>(functi
                   display: 'flex',
                   // As wide as tall, and narrower where the row does not fit. A `width`, not a flex basis: a centred row takes its size from it.
                   flex: '0 1 auto',
-                  width: 'var(--control-height-xl)',
+                  width: BOX[size],
                   minWidth: 0,
-                  height: 'var(--control-height-xl)',
+                  height: BOX[size],
                   borderRadius: 'var(--radius-control)',
                   borderWidth: 'var(--border-width-hairline)',
                   borderStyle: 'solid',
@@ -222,7 +229,7 @@ export const OtpInput = React.forwardRef<HTMLInputElement, OtpInputProps>(functi
                     borderRadius: 'inherit',
                     textAlign: 'center',
                     fontFamily: 'var(--font-body)',
-                    fontSize: 'var(--text-2xl)',
+                    fontSize: DIGIT_SIZE[size],
                     fontWeight: 'var(--weight-semibold)',
                     fontVariantNumeric: 'tabular-nums',
                     color: disabled ? 'var(--text-disabled)' : 'var(--text-primary)',

@@ -31,3 +31,13 @@ for (const [name, example] of [['left aligned', 0], ['centred', 1]] as const) {
     for (const box of all) expect(box.width, 'still a comfortable target').toBeGreaterThanOrEqual(24);
   });
 }
+
+test('each size is as tall as its control height', async ({ page }) => {
+  await page.goto('/design-system/forms/otp-input/');
+  await page.locator('[aria-label^="Mudar para tema"]').first().waitFor(); // hydrated
+  const groups = page.locator('[data-example-preview]').nth(2).getByRole('group');
+  for (const [i, px] of [32, 40, 48, 56].entries()) {
+    const box = (await groups.nth(i).locator('input').first().evaluate((input) => input.parentElement!.getBoundingClientRect().toJSON())) as DOMRect;
+    expect([box.width, box.height]).toEqual([px, px]);
+  }
+});

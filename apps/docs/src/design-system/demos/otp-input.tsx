@@ -39,6 +39,17 @@ function OtpInputGrouped() {
   return <OtpInput label="Code" digitLabel={digitLabel} groupSize={3} hideLabel containerStyle={{ alignItems: 'center' }} />;
 }
 
+function OtpInputSizes() {
+  return (
+    <div style={col}>
+      <OtpInput label="Small" digitLabel={digitLabel} size="sm" defaultValue="481516" />
+      <OtpInput label="Medium" digitLabel={digitLabel} size="md" defaultValue="481516" />
+      <OtpInput label="Large" digitLabel={digitLabel} size="lg" defaultValue="481516" />
+      <OtpInput label="Extra large (default)" digitLabel={digitLabel} defaultValue="481516" />
+    </div>
+  );
+}
+
 function OtpInputStates() {
   return (
     <div style={col}>
@@ -52,5 +63,6 @@ function OtpInputStates() {
 export const otpInputDemos = {
   confirm: OtpInputConfirm,
   grouped: OtpInputGrouped,
+  sizes: OtpInputSizes,
   states: OtpInputStates,
 };

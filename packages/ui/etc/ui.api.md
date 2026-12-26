@@ -709,6 +709,7 @@ export interface OtpInputProps {
     preserveHelperSpace?: boolean;
     // (undocumented)
     required?: boolean;
+    size?: 'sm' | 'md' | 'lg' | 'xl';
     value?: string;
 }
 

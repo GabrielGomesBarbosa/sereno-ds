@@ -318,3 +318,19 @@ describe('OtpInput: onComplete', () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 });
+
+describe('OtpInput sizes', () => {
+  it('draws boxes of the control height of its size, xl by default', () => {
+    const box = (size?: 'sm' | 'md' | 'lg' | 'xl') => {
+      const view = render(<OtpInput label="Código" digitLabel={(i) => `Dígito ${i}`} size={size} />);
+      const frame = view.container.querySelector('input')!.parentElement!;
+      const read = [frame.style.width, frame.style.height];
+      view.unmount();
+      return read;
+    };
+    for (const [size, token] of [[undefined, 'xl'], ['sm', 'sm'], ['md', 'md'], ['lg', 'lg']] as const) {
+      expect(box(size)).toEqual([`var(--control-height-${token})`, `var(--control-height-${token})`]);
+    }
+  });
+});
+

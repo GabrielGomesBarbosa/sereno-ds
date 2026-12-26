@@ -13,6 +13,7 @@ export const otpInputMeta: ComponentMeta = {
     R('onChange', '(value: string) => void', 'Fires with the digits on every change.'),
     R('onComplete', '(code: string) => void', 'Fires with the code when the person enters the last digit (typed, pasted or autofilled), so a form can confirm by itself. Not for a value set from outside, nor for a keystroke that leaves the code as it was.'),
     R('length', 'number', 'How many digits.', '6'),
+    R('size', "'sm' | 'md' | 'lg' | 'xl'", 'The height and width of each box. `sm`, `md` and `lg` are the control heights of the other fields: `md` lines up with an `Input` and a `Button`.', "'xl'"),
     R('groupSize', 'number', 'Draws the boxes in groups of this many, with a dash between them. `0`, or the length or more, is one group.', '0'),
     R('hideLabel', 'boolean', 'Does not draw the label; it still names the group. For a screen whose title already says what to type.', 'false'),
     R('hint', 'string', 'Helper text. Replaced by `error` when present. A screen reader reads it with each box.'),
@@ -65,6 +66,15 @@ export const otpInputMeta: ComponentMeta = {
   hideLabel
   containerStyle={{ alignItems: 'center' }}
 />`,
+    },
+    {
+      id: 'sizes',
+      title: 'Sizes',
+      description: '`xl` is the default. `sm`, `md` and `lg` are as tall as the other fields of the same size, for a form where the code is one field among others.',
+      code: `<OtpInput label="Small" digitLabel={digitLabel} size="sm" />
+<OtpInput label="Medium" digitLabel={digitLabel} size="md" />
+<OtpInput label="Large" digitLabel={digitLabel} size="lg" />
+<OtpInput label="Extra large" digitLabel={digitLabel} />`,
     },
     {
       id: 'states',
