@@ -681,6 +681,38 @@ export interface MenuSeparator {
     separator: true;
 }
 
+// @public
+export const OtpInput: React_2.ForwardRefExoticComponent<OtpInputProps & React_2.RefAttributes<HTMLInputElement>>;
+
+// @public (undocumented)
+export interface OtpInputProps {
+    autoFocus?: boolean;
+    // (undocumented)
+    containerStyle?: React_2.CSSProperties;
+    defaultValue?: string;
+    digitLabel: (index: number, total: number) => string;
+    // (undocumented)
+    disabled?: boolean;
+    // (undocumented)
+    error?: string;
+    groupSize?: number;
+    hideLabel?: boolean;
+    // (undocumented)
+    hint?: string;
+    id?: string;
+    label: string;
+    length?: number;
+    name?: string;
+    onBlur?: React_2.FocusEventHandler<HTMLInputElement>;
+    onChange?: (value: string) => void;
+    onComplete?: (code: string) => void;
+    preserveHelperSpace?: boolean;
+    // (undocumented)
+    required?: boolean;
+    size?: 'sm' | 'md' | 'lg' | 'xl';
+    value?: string;
+}
+
 // @public (undocumented)
 export function Pagination(input: PaginationProps): React_2.JSX.Element | null;
 

@@ -6,20 +6,20 @@
       "limit": 1300
     },
     "Button + Input": {
-      "gzip": 3436,
+      "gzip": 3437,
       "limit": 3750
     },
     "DatePicker": {
-      "gzip": 8127,
+      "gzip": 8126,
       "limit": 8800
     },
     "everything": {
-      "gzip": 50931,
-      "limit": 55050
+      "gzip": 53343,
+      "limit": 57650
     },
     "styles.css": {
-      "gzip": 13178,
-      "limit": 14250
+      "gzip": 13330,
+      "limit": 14400
     }
   }
 }

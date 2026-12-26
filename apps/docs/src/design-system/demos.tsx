@@ -24,6 +24,7 @@ import { switchDemos } from './demos/switch';
 import { fileUploadDemos } from './demos/file-upload';
 import { avatarUploadDemos } from './demos/avatar-upload';
 import { searchInputDemos } from './demos/search-input';
+import { otpInputDemos } from './demos/otp-input';
 import { dateTimePickerDemos } from './demos/date-time-picker';
 import { datePickerDemos } from './demos/date-picker';
 import { dateRangePickerDemos } from './demos/date-range-picker';
@@ -70,6 +71,7 @@ export const DEMOS: Record<string, Record<string, React.FC>> = {
   'file-upload': fileUploadDemos,
   'avatar-upload': avatarUploadDemos,
   'search-input': searchInputDemos,
+  'otp-input': otpInputDemos,
   'date-time-picker': dateTimePickerDemos,
   'date-picker': datePickerDemos,
   'date-range-picker': dateRangePickerDemos,

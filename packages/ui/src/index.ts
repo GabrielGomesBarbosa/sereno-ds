@@ -50,6 +50,7 @@ export { ColorPicker, type ColorPickerProps, type ColorSwatch } from './forms/Co
 export { FileUpload, type FileUploadProps } from './forms/FileUpload';
 export { AvatarUpload, type AvatarUploadProps } from './forms/AvatarUpload';
 export { SearchInput, type SearchInputProps } from './forms/SearchInput';
+export { OtpInput, type OtpInputProps } from './forms/OtpInput';
 
 // navigation
 export { TopBar, type TopBarProps, type TopBarLeadingProps, type TopBarTitleProps, type TopBarActionsProps } from './navigation/TopBar';

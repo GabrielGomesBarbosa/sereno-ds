@@ -31,6 +31,7 @@ import { colorPickerMeta } from './catalog/color-picker';
 import { fileUploadMeta } from './catalog/file-upload';
 import { avatarUploadMeta } from './catalog/avatar-upload';
 import { searchInputMeta } from './catalog/search-input';
+import { otpInputMeta } from './catalog/otp-input';
 import { topBarMeta } from './catalog/top-bar';
 import { tabsMeta } from './catalog/tabs';
 import { bottomNavMeta } from './catalog/bottom-nav';
@@ -119,6 +120,7 @@ export const COMPONENTS: ComponentMeta[] = [
   fileUploadMeta,
   avatarUploadMeta,
   searchInputMeta,
+  otpInputMeta,
   // ── navigation ────────────────────────────────────────────────────────────
   topBarMeta,
   tabsMeta,
