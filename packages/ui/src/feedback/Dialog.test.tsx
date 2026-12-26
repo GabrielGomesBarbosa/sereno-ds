@@ -255,6 +255,20 @@ describe('Dialog', () => {
     expect(document.activeElement).toBe(okBtn);
   });
 
+  it('keeps Shift+Tab inside when the focus is on the panel itself (just opened, or after a click on its text)', () => {
+    render(
+      <Dialog open>
+        <Dialog.Body>
+          <button>One</button>
+          <button>Two</button>
+        </Dialog.Body>
+      </Dialog>,
+    );
+    expect(document.activeElement).toBe(screen.getByRole('dialog'));
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Two' }));
+  });
+
   it('restores focus to the trigger element once closed', () => {
     function Harness() {
       const [open, setOpen] = React.useState(false);

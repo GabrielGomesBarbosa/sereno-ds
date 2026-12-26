@@ -233,6 +233,20 @@ describe('Drawer: modal={false}, the page stays usable beside it', () => {
     expect([html(), body()]).toEqual(['', '']);
   });
 
+  it('keeps Shift+Tab inside when the focus is on the panel itself (just opened, or after a click on its text)', () => {
+    render(
+      <Drawer open>
+        <Drawer.Body>
+          <button>One</button>
+          <button>Two</button>
+        </Drawer.Body>
+      </Drawer>,
+    );
+    expect(document.activeElement).toBe(screen.getByRole('dialog'));
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Two' }));
+  });
+
   it('does not trap Tab: the key is left to the browser, so the focus can leave for the page', () => {
     render(
       <>

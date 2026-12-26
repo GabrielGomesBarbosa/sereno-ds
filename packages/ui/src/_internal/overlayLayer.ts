@@ -1,10 +1,11 @@
 import * as React from 'react';
 import { acquireScrollLock } from './scrollLock';
+import { useIsoLayoutEffect } from './useIsoLayoutEffect';
 
 /**
  * What every layer that opens over the page does, shared by `Dialog` and `Drawer` (it was inline in `Dialog`, and a second component needed
  * the same thing, #216): remember what had the focus and give it back on close, answer Escape, and, for a modal layer, lock the page scroll and
- * keep Tab inside the panel. And, once open, pull the focus into the panel.
+ * keep Tab inside the panel. And, once open, pull the focus into the panel, unless something inside already asked for it (`autoFocus`).
  *
  * A non-modal layer (`modal: false`, a `Drawer` the page stays usable beside) does not lock, does not trap, and answers Escape only while
  * the focus is inside it: Escape pressed elsewhere on the page is the page's.
@@ -45,9 +46,27 @@ export function useOverlayLayer({ open, mounted, panelRef, onClose, dismissible 
     dismissibleRef.current = dismissible;
     modalRef.current = modal;
   });
+
+  // `autoFocus` takes the focus while the content is being committed, before any effect below. So "what had the focus" is also read before
+  // the content reaches the page, and the field that asked for it is noted before another layer, closing in the same commit, gives the
+  // focus back to its own opener.
+  const openerRef = React.useRef<HTMLElement | null>(null);
+  const claimedRef = React.useRef<HTMLElement | null>(null);
+  React.useInsertionEffect(() => {
+    if (open) openerRef.current = document.activeElement as HTMLElement | null;
+  }, [open]);
+  useIsoLayoutEffect(() => {
+    if (!open || !mounted) return;
+    const active = document.activeElement as HTMLElement | null;
+    claimedRef.current = panelRef.current?.contains(active) ? active : null;
+  }, [open, mounted, panelRef]);
+
   React.useEffect(() => {
     if (!open) return;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
+    // Outside the panel: the element to go back to (after a layer that just closed, it is that layer's opener). Inside it: `autoFocus` got
+    // here first, so the earlier reading is the one.
+    const active = document.activeElement as HTMLElement | null;
+    const previouslyFocused = panelRef.current?.contains(active) ? openerRef.current : active;
     const unlock = modalRef.current ? acquireScrollLock() : () => {};
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -72,7 +91,9 @@ export function useOverlayLayer({ open, mounted, panelRef, onClose, dismissible 
       }
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      // On the panel itself (just opened, or after a click on its text) the browser's step backwards leaves the layer. Forwards it goes to
+      // the first control by itself.
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {
@@ -91,8 +112,11 @@ export function useOverlayLayer({ open, mounted, panelRef, onClose, dismissible 
     };
   }, [open, panelRef]);
 
-  // Pull focus into the panel when it opens.
+  // Pull focus into the panel when it opens. A field inside that already has it keeps it.
   React.useEffect(() => {
-    if (open && mounted) panelRef.current?.focus();
+    const panel = panelRef.current;
+    if (!open || !mounted || !panel || panel.contains(document.activeElement)) return;
+    const claimed = claimedRef.current;
+    (claimed?.isConnected ? claimed : panel).focus();
   }, [open, mounted, panelRef]);
 }
