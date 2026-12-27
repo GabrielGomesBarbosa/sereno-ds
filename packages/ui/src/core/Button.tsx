@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { sx } from '../_internal/style';
+import { rippleHandlers } from '../_internal/ripple';
 
 /**
  * Primary action control. `primary` for navigation-level commitment, `accent` for the single
@@ -75,7 +76,9 @@ export function Button({ variant = 'primary', size = 'md', fullWidth = false, di
       type="button"
       disabled={disabled || loading}
       {...rest}
-      className={['sereno-btn', className].filter(Boolean).join(' ')}
+      // A `link` is text, not a surface: no wave on it.
+      {...(isLink ? null : rippleHandlers(rest))}
+      className={['sereno-btn', !isLink && 'sereno-ripple', className].filter(Boolean).join(' ')}
       style={sx({
         ...(disabled ? DISABLED_VARS : stateVars(variant)),
         display: 'inline-flex',

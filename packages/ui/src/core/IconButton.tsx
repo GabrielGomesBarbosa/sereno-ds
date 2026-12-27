@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { sx } from '../_internal/style';
+import { rippleHandlers } from '../_internal/ripple';
 
 /**
  * Square icon-only control for toolbars, card corners and top bars. Always pass `label`.
@@ -54,7 +55,8 @@ export function IconButton({ variant = 'ghost', size = 'md', label, disabled = f
       title={label}
       disabled={disabled}
       {...rest}
-      className={['sereno-btn', className].filter(Boolean).join(' ')}
+      {...rippleHandlers(rest)}
+      className={['sereno-btn', 'sereno-ripple', className].filter(Boolean).join(' ')}
       style={sx({
         ...vars,
         display: 'inline-flex',

@@ -14,6 +14,7 @@ attr data-paused
 attr data-preview
 attr data-preview-end
 attr data-range-edge
+attr data-ripple
 attr data-selected
 attr data-sereno-collapsed
 attr data-side
@@ -85,6 +86,7 @@ class sereno-pagination-ellipsis
 class sereno-pagination-page
 class sereno-pagination-status
 class sereno-radio
+class sereno-ripple
 class sereno-sidenav
 class sereno-sidenav-btn
 class sereno-sidenav-root
