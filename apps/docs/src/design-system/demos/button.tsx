@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@sereno-ds/ui';
-import { Check, ChevronRight, Plus, Trash2 } from 'lucide-react';
+import { Check, ChevronRight, ExternalLink, Plus, Trash2 } from 'lucide-react';
 import * as React from 'react';
 import { row } from './_shared';
 
@@ -82,6 +82,21 @@ function ButtonFullWidth() {
   );
 }
 
+function ButtonAsLink() {
+  return (
+    <div style={row}>
+      <Button asChild>
+        <a href="#as-link">Open the schedule</a>
+      </Button>
+      <Button asChild variant="secondary" iconRight={<ExternalLink size={16} />}>
+        <a href="https://www.npmjs.com/package/@sereno-ds/ui" target="_blank" rel="noopener noreferrer">
+          See on npm
+        </a>
+      </Button>
+    </div>
+  );
+}
+
 export const buttonDemos: Record<string, React.FC> = {
     basic: ButtonBasico,
     variants: ButtonVariantes,
@@ -90,4 +105,5 @@ export const buttonDemos: Record<string, React.FC> = {
     'with-icon': ButtonComIcone,
     states: ButtonEstados,
     'full-width': ButtonFullWidth,
+    'as-link': ButtonAsLink,
   };

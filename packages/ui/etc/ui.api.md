@@ -244,6 +244,7 @@ export function Button(input: ButtonProps): React_2.JSX.Element;
 
 // @public
 export interface ButtonProps extends React_2.ButtonHTMLAttributes<HTMLButtonElement> {
+    asChild?: boolean;
     // (undocumented)
     children?: React_2.ReactNode;
     // (undocumented)
@@ -675,6 +676,7 @@ export function IconButton(input: IconButtonProps): React_2.JSX.Element;
 
 // @public
 export interface IconButtonProps extends React_2.ButtonHTMLAttributes<HTMLButtonElement> {
+    asChild?: boolean;
     children?: React_2.ReactNode;
     // (undocumented)
     disabled?: boolean;

@@ -13,6 +13,7 @@ export const buttonMeta: ComponentMeta = {
     R('loading', 'boolean', 'Shows a spinner and blocks interaction.', 'false'),
     R('disabled', 'boolean', 'Disabled fill and text, not-allowed cursor.', 'false'),
     R('iconLeft / iconRight', 'React.ReactNode', 'A Lucide icon passed as a React node.'),
+    R('asChild', 'boolean', 'Draws the single child (an `<a>`, a router link) as the button: it looks like one and stays a link. A disabled or loading one is a real `<button>`.', 'false'),
   ],
   code: `<Button variant="accent" size="lg" iconLeft={<Check size={18} />}>
   Confirm booking
@@ -75,6 +76,19 @@ export const buttonMeta: ComponentMeta = {
       description: '`fullWidth` stretches the button to 100% of its container, used by the fixed footer actions on mobile.',
       code: `<Button variant="accent" size="lg" fullWidth>
   Confirm booking
+</Button>`,
+    },
+    {
+      id: 'as-link',
+      title: 'As a link',
+      description: 'For a navigation that should look like a button, wrap the link with `asChild`. It stays a real link (open in a new tab, copy the address) and gets the same states and click ripple.',
+      code: `<Button asChild>
+  <Link href="/schedule">Open the schedule</Link>
+</Button>
+<Button asChild variant="secondary" iconRight={<ExternalLink size={16} />}>
+  <a href="https://www.npmjs.com/package/@sereno-ds/ui" target="_blank" rel="noopener noreferrer">
+    See on npm
+  </a>
 </Button>`,
     },
   ],

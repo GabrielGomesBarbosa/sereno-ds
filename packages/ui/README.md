@@ -68,6 +68,8 @@ Or change what the DS reads, on the element itself (the component reads `--inter
 .on-band { --interactive-ghost-hover: rgb(255 255 255 / 0.2); }
 ```
 
+`Button` and `IconButton` also carry `sereno-ripple`: the short wave of a click is their `::after`, tinted with the label's colour. `.sereno-ripple::after { display: none; }` turns it off.
+
 The class names and the `data-` attributes are the styling hooks. The `--sd-*` custom properties are how the component hands its values to the stylesheet and are **not** a public API: restyle with the rules above, not by setting them.
 
 #### High contrast (forced colors)

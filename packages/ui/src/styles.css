@@ -55,6 +55,11 @@
   border-color: var(--sd-bd);
   box-shadow: var(--sd-sh, none);
 }
+/* `asChild` puts the class on an `<a>`: the underline of a link is not the look of a button. No specificity, so the
+   hover underline of the `link` variant and any rule of the app win. */
+:where(a.sereno-btn) {
+  text-decoration: none;
+}
 .sereno-btn:hover:where(:not(:disabled)) {
   background: var(--sd-bg-hover, var(--sd-bg));
   color: var(--sd-fg-hover, var(--sd-fg));
@@ -68,6 +73,25 @@
 }
 .sereno-btn:focus-visible:where(:not(:disabled)) {
   box-shadow: var(--sd-ring, var(--focus-ring));
+}
+
+/* The wave of a click (#249), on `Button` and `IconButton`: the `::after` is a sheet of the label's colour over the
+   button that `_internal/ripple.ts` grows from the point of the click while it fades. The sheet, and the `position` it
+   needs, exist only while a wave runs (`data-ripple`): at rest the button is drawn and stacked as if there were none.
+   An app that does not want it writes `.sereno-ripple::after { display: none; }`, so the attribute is in `:where()`:
+   it adds no specificity, and a class of the app that places the button itself still wins. */
+:where(.sereno-ripple[data-ripple]) {
+  position: relative;
+}
+.sereno-ripple:where([data-ripple])::after {
+  content: '';
+  position: absolute;
+  /* Inside the border: reaching over it would be scrollable overflow of the button (`e2e/button-wrap.spec.ts`). */
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Card: a ring and a drop shadow, each with its hover value; `data-interactive` lifts on hover and
@@ -1291,4 +1315,9 @@ textarea.sereno-field {
   .sereno-accordion-trigger.sereno-collapsible-trigger:focus-visible { outline-offset: -2px; }
   .sereno-accordion[data-variant='contained'],
   .sereno-accordion[data-variant='separated'] > .sereno-accordion-item { outline: 1px solid CanvasText; }
+
+  /* The wave of a click would be a flat sheet of a system colour over the label. */
+  .sereno-ripple::after {
+    display: none;
+  }
 }

@@ -2,14 +2,13 @@ import type { Metadata } from 'next';
 import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
 import { Accessibility, ArrowRight, Ban, ExternalLink, Feather, Layers, ListChecks, MonitorSmartphone, MoonStar, Palette, Server } from 'lucide-react';
-import { Brand, Card, ThemeToggle, Typography } from '@sereno-ds/ui';
+import { Brand, Button, Card, IconButton, ThemeToggle, Typography } from '@sereno-ds/ui';
 import { COMPONENTS } from '@/design-system/catalog';
 import { DS_VERSION } from '@/design-system/version';
 import { ComponentGallery } from '@/home/ComponentGallery';
 import { HeroPreview } from '@/home/HeroPreview';
 import { GithubMark, NextMark, NpmMark, ReactMark } from '@/home/tech';
 import { CopyCode } from '@/home/CopyCode';
-import { cta } from '@/home/cta';
 
 const REPO = 'https://github.com/GabrielGomesBarbosa/sereno-ds';
 const NPM_UI = 'https://www.npmjs.com/package/@sereno-ds/ui';
@@ -109,25 +108,16 @@ export default function Home() {
             </a>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-            <a
-              href={NPM_SEARCH}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="@sereno-ds packages on npm"
-              title="@sereno-ds packages on npm"
-              style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 'var(--control-height-sm)', height: 'var(--control-height-sm)', borderRadius: 'var(--radius-control)', color: 'var(--text-secondary)' }}
-            >
-              <NpmMark size={18} />
-            </a>
-            <a
-              href={REPO}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub repository"
-              style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 'var(--control-height-sm)', height: 'var(--control-height-sm)', borderRadius: 'var(--radius-control)', color: 'var(--text-secondary)' }}
-            >
-              <GithubMark size={18} />
-            </a>
+            <IconButton asChild size="sm" label="@sereno-ds packages on npm">
+              <a href={NPM_SEARCH} target="_blank" rel="noopener noreferrer">
+                <NpmMark size={18} />
+              </a>
+            </IconButton>
+            <IconButton asChild size="sm" label="GitHub repository">
+              <a href={REPO} target="_blank" rel="noopener noreferrer">
+                <GithubMark size={18} />
+              </a>
+            </IconButton>
             <ThemeToggle variant="ghost" />
           </div>
         </header>
@@ -159,12 +149,14 @@ export default function Home() {
               </Typography>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)', marginTop: 'var(--space-1)' }}>
-              <Link href="/design-system" style={cta(true)}>
-                Open the Design System <ArrowRight size={18} strokeWidth={2} />
-              </Link>
-              <a href={DEMO_URL} target="_blank" rel="noopener noreferrer" style={cta(false)}>
-                See the app <ExternalLink size={16} strokeWidth={2} />
-              </a>
+              <Button asChild size="lg" iconRight={<ArrowRight size={18} strokeWidth={2} />}>
+                <Link href="/design-system">Open the Design System</Link>
+              </Button>
+              <Button asChild size="lg" variant="secondary" iconRight={<ExternalLink size={16} strokeWidth={2} />}>
+                <a href={DEMO_URL} target="_blank" rel="noopener noreferrer">
+                  See the app
+                </a>
+              </Button>
             </div>
             <CopyCode code="import { Button, Card } from '@sereno-ds/ui'">
               <span style={{ opacity: 0.6 }}>import</span> {'{ Button, Card }'} <span style={{ opacity: 0.6 }}>from</span>{' '}

@@ -3,7 +3,7 @@ import { Sidebar } from './Sidebar';
 import { ScrollPanel } from './ScrollPanel';
 import { MobileNav } from './MobileNav';
 import { DS_VERSION } from './version';
-import { ThemeToggle } from '@sereno-ds/ui';
+import { Button, ThemeToggle } from '@sereno-ds/ui';
 import { CustomizeButton } from './customize/CustomizeButton';
 
 // The demo is a separate app (apps/demo). SS-158 sets NEXT_PUBLIC_DEMO_URL for
@@ -46,27 +46,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-            <a
-              href={DEMO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                height: 'var(--control-height-sm)',
-                padding: '0 var(--space-4)',
-                borderRadius: 'var(--radius-control)',
-                background: 'var(--bg-brand-soft)',
-                color: 'var(--text-brand)',
-                fontFamily: 'var(--font-body)',
-                fontSize: 'var(--text-sm)',
-                fontWeight: 600,
-                textDecoration: 'none',
-              }}
-            >
-              See the app <ExternalLink size={14} strokeWidth={2} />
-            </a>
+            <Button asChild size="sm" variant="secondary" iconRight={<ExternalLink size={14} strokeWidth={2} />}>
+              <a href={DEMO_URL} target="_blank" rel="noopener noreferrer">
+                See the app
+              </a>
+            </Button>
             <CustomizeButton />
             <ThemeToggle variant="ghost" />
           </div>

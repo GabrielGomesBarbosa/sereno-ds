@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { Typography } from '@sereno-ds/ui';
+import { Button, Typography } from '@sereno-ds/ui';
 import { CustomizeProvider } from '@/design-system/customize/CustomizeProvider';
 import { Shell } from '@/design-system/Shell';
-import { cta } from '@/home/cta';
 
 export const metadata: Metadata = { title: 'Page not found' };
 
@@ -25,12 +24,12 @@ export default function NotFound() {
             Check the address, or start again from the overview, which lists every component.
           </Typography>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--space-3)' }}>
-            <Link href="/design-system" style={cta(true)}>
-              Go to the overview <ArrowRight size={18} strokeWidth={2} />
-            </Link>
-            <Link href="/" style={cta(false)}>
-              Home
-            </Link>
+            <Button asChild size="lg" iconRight={<ArrowRight size={18} strokeWidth={2} />}>
+              <Link href="/design-system">Go to the overview</Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary">
+              <Link href="/">Home</Link>
+            </Button>
           </div>
         </div>
       </Shell>

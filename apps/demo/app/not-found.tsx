@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { Brand, ThemeToggle, Typography } from '@sereno-ds/ui';
-import { cta } from '@/lib/cta';
+import { Brand, Button, ThemeToggle, Typography } from '@sereno-ds/ui';
 
 export const metadata: Metadata = { title: 'Page not found' };
 
@@ -25,9 +24,9 @@ export default function NotFound() {
         <Typography variant="body" color="secondary" style={{ maxWidth: 420 }}>
           Check the address, or go back to the start of the demo, which links to every screen.
         </Typography>
-        <Link href="/" style={cta(true)}>
-          Back to the demo <ArrowRight size={18} strokeWidth={2} />
-        </Link>
+        <Button asChild size="lg" iconRight={<ArrowRight size={18} strokeWidth={2} />}>
+          <Link href="/">Back to the demo</Link>
+        </Button>
       </main>
     </div>
   );

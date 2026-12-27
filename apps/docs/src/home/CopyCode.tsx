@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { IconButton } from '@sereno-ds/ui';
 import { Check, Copy } from 'lucide-react';
 
 /** The dark hero code pill with a copy button. `children` is shown; `code` is copied. */
@@ -40,30 +41,15 @@ export function CopyCode({ code, children }: { code: string; children: React.Rea
       >
         {children}
       </pre>
-      <button
-        type="button"
+      {/* On a dark block in both themes: the colour of the block's text, with a light wash on hover. */}
+      <IconButton
+        size="sm"
+        label={copied ? 'Copied' : 'Copy the import'}
         onClick={copy}
-        aria-label={copied ? 'Copied' : 'Copy the import'}
-        style={{
-          position: 'absolute',
-          top: 6,
-          right: 6,
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 28,
-          height: 28,
-          border: 'none',
-          borderRadius: 'var(--radius-sm)',
-          background: 'transparent',
-          color: 'currentColor',
-          opacity: copied ? 1 : 0.55,
-          cursor: 'pointer',
-          transition: 'opacity var(--duration-fast) var(--ease-standard)',
-        }}
+        style={{ position: 'absolute', top: 4, right: 4, '--sd-fg': 'currentColor', '--sd-bg-hover': 'rgb(255 255 255 / 0.12)', opacity: copied ? 1 : 0.7 } as React.CSSProperties}
       >
         {copied ? <Check size={15} strokeWidth={2} /> : <Copy size={15} strokeWidth={2} />}
-      </button>
+      </IconButton>
     </div>
   );
 }

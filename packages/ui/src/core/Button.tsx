@@ -2,6 +2,8 @@
 
 import * as React from 'react';
 import { sx } from '../_internal/style';
+import { rippleHandlers } from '../_internal/ripple';
+import { onlyChild, slot } from '../_internal/slot';
 
 /**
  * Primary action control. `primary` for navigation-level commitment, `accent` for the single
@@ -23,6 +25,11 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   loading?: boolean;
   iconLeft?: React.ReactNode;
   iconRight?: React.ReactNode;
+  /**
+   * Draws the single child (an `<a>`, a router's link) as the button, so a navigation looks like one and stays a link: new tab, copy the
+   * address. A disabled or loading one is a real `<button>`, since a link cannot be disabled.
+   */
+  asChild?: boolean;
   children?: React.ReactNode;
 }
 
@@ -63,51 +70,65 @@ function stateVars(variant: NonNullable<ButtonProps['variant']>): Record<string,
 /** A disabled control: one look, no hover, no press, no ring (the CSS rules exclude `:disabled`). */
 const DISABLED_VARS = { '--sd-bg': 'var(--interactive-disabled-bg)', '--sd-fg': 'var(--interactive-disabled-fg)', '--sd-bd': 'transparent', '--sd-sh': 'none' };
 
-export function Button({ variant = 'primary', size = 'md', fullWidth = false, disabled = false, loading = false, iconLeft, iconRight, children, className, style, ...rest }: ButtonProps) {
+export function Button({ variant = 'primary', size = 'md', fullWidth = false, disabled = false, loading = false, iconLeft, iconRight, asChild = false, children, className, style, ...rest }: ButtonProps) {
   const sz = SIZES[size] || SIZES.md;
   const isLink = variant === 'link';
+  const child = asChild ? onlyChild(children) : null;
+  // The element the button is drawn on, when it is not its own `<button>`.
+  const anchor = disabled || loading ? null : child;
   // The label of a button that fits its content stays on one line: a flex row that squeezes it would otherwise break two words inside a control
   // that keeps its height (#231). A `fullWidth` one has its width given by the container, so there the label wraps and the button grows.
   // `max-content`, not `auto`: a flex row or a grid would stretch an `auto` height to its tallest neighbour.
   const height = isLink ? 'auto' : fullWidth ? 'max-content' : sz.h;
-  return (
-    <button
-      type="button"
-      disabled={disabled || loading}
-      {...rest}
-      className={['sereno-btn', className].filter(Boolean).join(' ')}
-      style={sx({
-        ...(disabled ? DISABLED_VARS : stateVars(variant)),
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: sz.gap,
-        height,
-        minHeight: fullWidth && !isLink ? sz.h : undefined,
-        padding: isLink ? 0 : (fullWidth ? 'var(--space-1) ' : '0 ') + sz.px,
-        width: fullWidth ? '100%' : undefined,
-        whiteSpace: fullWidth || isLink ? undefined : 'nowrap',
-        fontFamily: 'var(--font-body)',
-        fontSize: sz.fs,
-        fontWeight: 'var(--weight-semibold)',
-        letterSpacing: 'var(--tracking-snug)',
-        borderRadius: isLink ? 'var(--radius-xs)' : 'var(--radius-control)',
-        borderWidth: 'var(--border-width-hairline)',
-        borderStyle: 'solid',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        opacity: loading ? 0.75 : 1,
-        transition: 'var(--transition-control)',
-        textUnderlineOffset: '2px',
-        ...style,
-      })}
-    >
+  const props = {
+    ...rest,
+    // A `link` is text, not a surface: no wave on it.
+    ...(isLink ? null : rippleHandlers(rest)),
+    className: ['sereno-btn', !isLink && 'sereno-ripple', className].filter(Boolean).join(' '),
+    style: sx({
+      ...(disabled ? DISABLED_VARS : stateVars(variant)),
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: sz.gap,
+      height,
+      minHeight: fullWidth && !isLink ? sz.h : undefined,
+      padding: isLink ? 0 : (fullWidth ? 'var(--space-1) ' : '0 ') + sz.px,
+      width: fullWidth ? '100%' : undefined,
+      whiteSpace: fullWidth || isLink ? undefined : 'nowrap',
+      fontFamily: 'var(--font-body)',
+      fontSize: sz.fs,
+      fontWeight: 'var(--weight-semibold)',
+      letterSpacing: 'var(--tracking-snug)',
+      borderRadius: isLink ? 'var(--radius-xs)' : 'var(--radius-control)',
+      borderWidth: 'var(--border-width-hairline)',
+      borderStyle: 'solid',
+      cursor: disabled ? 'not-allowed' : 'pointer',
+      opacity: loading ? 0.75 : 1,
+      transition: 'var(--transition-control)',
+      textUnderlineOffset: '2px',
+      ...style,
+    }),
+  };
+  // A `<button>` is border-box on its own; another element is not, and the border would add to the height of its `size`.
+  if (anchor) props.style.boxSizing = 'border-box';
+
+  const content = (
+    <>
       {loading ? (
         <span style={sx({ width: '1em', height: '1em', borderRadius: '999px', border: '2px solid currentColor', borderTopColor: 'transparent', display: 'inline-block', animation: 'sereno-spin .7s linear infinite' })} />
       ) : (
         iconLeft
       )}
-      {children}
+      {child ? child.props.children : children}
       {iconRight}
+    </>
+  );
+
+  if (anchor) return slot(anchor, props, content);
+  return (
+    <button type="button" disabled={disabled || loading} {...props}>
+      {content}
     </button>
   );
 }
