@@ -43,7 +43,7 @@ export function Badge({ tone = 'neutral', size = 'md', dot = true, pulse = false
         display: 'inline-flex',
         alignItems: 'center',
         gap: sm ? 5 : 6,
-        padding: sm ? '2px 8px' : '4px 10px',
+        padding: sm ? '4px 8px' : '6px 10px',
         borderRadius: 'var(--radius-chip)',
         background: 'var(' + bg + ')',
         // The neutral fill can match a tinted surface it sits on - a hairline
@@ -54,7 +54,9 @@ export function Badge({ tone = 'neutral', size = 'md', dot = true, pulse = false
         fontSize: sm ? 'var(--text-2xs)' : 'var(--text-xs)',
         fontWeight: 'var(--weight-semibold)',
         letterSpacing: 'var(--tracking-snug)',
-        lineHeight: 1.4,
+        // A whole-pixel line box, with the padding taking the room. At 1.4 it was 16.8px: depending on where the badge
+        // landed on the page the label rounded one pixel up, leaving the dot 1.5px below it.
+        lineHeight: 1,
         whiteSpace: 'nowrap',
         ...style,
       })}

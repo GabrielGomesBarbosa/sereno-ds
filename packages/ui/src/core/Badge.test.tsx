@@ -88,3 +88,11 @@ describe('Badge pulse', () => {
     expect(container.querySelector('[role="img"]')).toBeNull();
   });
 });
+
+describe('Badge: the label stays level with the dot (#245)', () => {
+  // jsdom draws nothing: what is held here is the whole-pixel line box. A fraction let the label round a pixel up.
+  it.each(['sm', 'md'] as const)('%s: the line box is as tall as the text, not a fraction over it', (size) => {
+    const { container } = render(<Badge size={size}>Ativo</Badge>);
+    expect((container.firstChild as HTMLElement).style.lineHeight).toBe('1');
+  });
+});
