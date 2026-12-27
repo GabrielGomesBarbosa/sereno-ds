@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 /** Every component the barrel is meant to export. */
 const EXPECTED = [
-  'Typography', 'Button', 'IconButton', 'Badge', 'StatusDot', 'Divider', 'Card', 'ActionCard', 'StatCard', 'Avatar', 'Brand', 'Menu', 'Table',
+  'Typography', 'Button', 'IconButton', 'Badge', 'StatusDot', 'Divider', 'Card', 'Collapsible', 'Accordion', 'ActionCard', 'StatCard', 'Avatar', 'Brand', 'Menu', 'Table',
   'Input', 'Textarea', 'Select', 'Autocomplete', 'Checkbox', 'Radio', 'Switch', 'DateTimePicker', 'DatePicker', 'DateRangePicker', 'CalendarLegend', 'ColorPicker',
   'FileUpload', 'AvatarUpload', 'SearchInput', 'OtpInput',
   'TopBar', 'Tabs', 'BottomNav', 'SidebarNav', 'Stepper', 'Pagination',
@@ -27,6 +27,22 @@ const CASES: Record<string, React.ReactElement> = {
   StatusDot: <UI.StatusDot tone="success" pulse label="Online" />,
   Divider: <UI.Divider variant="strong" />,
   Card: <UI.Card>body</UI.Card>,
+  Collapsible: (
+    <UI.Collapsible defaultOpen>
+      <UI.Collapsible.Trigger headingLevel={2}>SendGrid</UI.Collapsible.Trigger>
+      <UI.Collapsible.Content>the form</UI.Collapsible.Content>
+    </UI.Collapsible>
+  ),
+  Accordion: (
+    <UI.Accordion defaultValue="a">
+      <UI.Accordion.Item value="a" title="Payment" description="Pix or card" meta="2" icon={icon}>
+        pay
+      </UI.Accordion.Item>
+      <UI.Accordion.Item value="b" title="Cancel">
+        cancel
+      </UI.Accordion.Item>
+    </UI.Accordion>
+  ),
   ActionCard: <UI.ActionCard title="Reagendar" description="Escolher outro horário" icon={icon} />,
   StatCard: <UI.StatCard label="Agendamentos hoje" value={12} hint="3 confirmados" progress={{ percent: 60 }} />,
   Avatar: <UI.Avatar name="Ana Ramos" />,

@@ -7,6 +7,8 @@ import { iconButtonDemos } from './demos/icon-button';
 import { badgeDemos } from './demos/badge';
 import { statusDotDemos } from './demos/status-dot';
 import { cardDemos } from './demos/card';
+import { collapsibleDemos } from './demos/collapsible';
+import { accordionDemos } from './demos/accordion';
 import { actionCardDemos } from './demos/action-card';
 import { dividerDemos } from './demos/divider';
 import { statCardDemos } from './demos/stat-card';
@@ -54,6 +56,8 @@ export const DEMOS: Record<string, Record<string, React.FC>> = {
   badge: badgeDemos,
   'status-dot': statusDotDemos,
   card: cardDemos,
+  collapsible: collapsibleDemos,
+  accordion: accordionDemos,
   'action-card': actionCardDemos,
   divider: dividerDemos,
   'stat-card': statCardDemos,

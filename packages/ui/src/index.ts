@@ -11,6 +11,8 @@ export { Badge, type BadgeProps } from './core/Badge';
 export { StatusDot, type StatusDotProps, type StatusDotTone, type StatusDotSize } from './core/StatusDot';
 export { Divider, type DividerProps } from './core/Divider';
 export { Card, type CardProps } from './core/Card';
+export { Collapsible, type CollapsibleProps, type CollapsibleTriggerProps, type CollapsibleContentProps } from './core/Collapsible';
+export { Accordion, type AccordionProps, type AccordionBaseProps, type AccordionItemProps, type AccordionVariant, type AccordionSize } from './core/Accordion';
 export { ActionCard, type ActionCardProps, type ActionCardVariant } from './core/ActionCard';
 export { StatCard, type StatCardProps, type StatCardTone } from './core/StatCard';
 export { Avatar, type AvatarProps } from './core/Avatar';

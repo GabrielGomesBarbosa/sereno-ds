@@ -12,13 +12,12 @@ import { useIsoLayoutEffect } from './useIsoLayoutEffect';
  */
 
 // Cheap, dependency-free focusable check - matches what most hand-rolled
-// focus traps use. No visibility filtering: nothing inside a layer is ever
-// conditionally hidden today, and jsdom doesn't compute layout (offsetParent
-// is always null there), so a visibility check would be untestable dead
-// weight rather than a real safeguard.
+// focus traps use. No computed-style check (jsdom doesn't compute layout): the
+// one thing hidden while mounted is closed `Collapsible` content (#242), which
+// the browser's Tab skips, so the trap skips it too, by its attribute.
 const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 export function focusableIn(el: HTMLElement): HTMLElement[] {
-  return Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+  return Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter((node) => !node.closest('[data-sereno-collapsed]'));
 }
 
 export interface OverlayLayerOptions {

@@ -9,6 +9,8 @@ import { iconButtonMeta } from './catalog/icon-button';
 import { badgeMeta } from './catalog/badge';
 import { statusDotMeta } from './catalog/status-dot';
 import { cardMeta } from './catalog/card';
+import { collapsibleMeta } from './catalog/collapsible';
+import { accordionMeta } from './catalog/accordion';
 import { actionCardMeta } from './catalog/action-card';
 import { statCardMeta } from './catalog/stat-card';
 import { dividerMeta } from './catalog/divider';
@@ -97,6 +99,8 @@ export const COMPONENTS: ComponentMeta[] = [
   badgeMeta,
   statusDotMeta,
   cardMeta,
+  collapsibleMeta,
+  accordionMeta,
   actionCardMeta,
   statCardMeta,
   dividerMeta,

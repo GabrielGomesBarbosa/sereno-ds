@@ -811,6 +811,219 @@ textarea.sereno-field {
   .sereno-color-stops { height: calc(18px * var(--scaling)); margin: calc(6px * var(--scaling)) calc(12px * var(--scaling)); }
 }
 
+/* ── Collapsible (#242) ──────────────────────────────────────────────────────
+   The content is a one-row grid going from 0fr to 1fr, so it animates to its own height with nothing measured. Closed it is
+   `visibility: hidden`: out of the tab order and of the accessibility tree, and still mounted (a form keeps what was typed).
+   The clip cuts the overflow only while closed or moving: once open, a popup inside (Select, DatePicker) is not cut off.
+   Open sets no `visibility` of its own, so an open block inside a closed one stays hidden. */
+.sereno-collapse {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--duration-fast) var(--ease-standard);
+}
+.sereno-collapse[data-sereno-collapsed] {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows var(--duration-fast) var(--ease-standard), visibility 0s linear var(--duration-fast);
+}
+.sereno-collapse-clip {
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  transition: overflow 0s linear var(--duration-fast);
+  transition-behavior: allow-discrete;
+}
+.sereno-collapse[data-sereno-collapsed] > .sereno-collapse-clip {
+  overflow: hidden;
+  transition: none;
+}
+/* The space under the trigger is a default: in a layer, so a utility class of the app replaces it. */
+@layer base {
+  .sereno-collapse-body { padding-top: var(--space-3); }
+}
+.sereno-collapsible-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+/* The padding is taken back by the margin: the text lines up with the content, and the focus ring has room around it. */
+.sereno-collapsible-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: calc(100% + 2 * var(--space-2));
+  min-width: 0;
+  flex: 1 1 auto;
+  min-height: var(--control-height-md);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-align: start;
+  cursor: pointer;
+}
+.sereno-collapsible-trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.sereno-collapsible-trigger:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+.sereno-collapsible-label {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.sereno-collapsible-chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+.sereno-collapsible-trigger[aria-expanded='true'] > .sereno-collapsible-chevron { transform: rotate(180deg); }
+.sereno-collapsible-trigger[data-chevron='start'] > .sereno-collapsible-chevron { transform: rotate(-90deg); }
+.sereno-collapsible-trigger[data-chevron='start'][aria-expanded='true'] > .sereno-collapsible-chevron { transform: none; }
+
+/* ── Accordion (#242) ──────────────────────────────────────────────────────── */
+.sereno-accordion {
+  --sd-acc-px: var(--space-4);
+  --sd-acc-py: var(--space-3);
+  --sd-acc-pt: var(--sd-acc-py);
+  --sd-acc-pb: var(--space-4);
+  --sd-acc-h: var(--control-height-lg);
+  --sd-acc-font: var(--text-base);
+  --sd-acc-body: var(--text-sm);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sereno-accordion[data-size='sm'] {
+  --sd-acc-px: var(--space-3);
+  --sd-acc-py: var(--space-2);
+  --sd-acc-pb: var(--space-3);
+  --sd-acc-h: var(--control-height-md);
+  --sd-acc-font: var(--text-sm);
+}
+.sereno-accordion[data-size='lg'] {
+  --sd-acc-px: var(--space-5);
+  --sd-acc-py: var(--space-4);
+  --sd-acc-pb: var(--space-5);
+  --sd-acc-h: var(--control-height-xl);
+  --sd-acc-font: var(--text-lg);
+  --sd-acc-body: var(--text-base);
+}
+.sereno-accordion[data-variant='contained'],
+.sereno-accordion[data-variant='separated'] > .sereno-accordion-item {
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
+  box-shadow: 0 0 0 1px var(--border-default), var(--shadow-xs);
+}
+.sereno-accordion[data-variant='contained'] > .sereno-accordion-item + .sereno-accordion-item,
+.sereno-accordion[data-variant='divided'] > .sereno-accordion-item + .sereno-accordion-item {
+  border-top: var(--border-width-hairline) solid var(--border-default);
+}
+.sereno-accordion[data-variant='separated'] { gap: var(--space-3); }
+/* Only the lines: the text lines up with what is around the accordion. Its header draws no band either, so the text
+   needs no room of its own under it. */
+.sereno-accordion[data-variant='divided'] { --sd-acc-px: 0px; --sd-acc-pt: 0px; }
+.sereno-accordion-trigger.sereno-collapsible-trigger {
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--sd-acc-h);
+  margin: 0;
+  padding: var(--sd-acc-py) var(--sd-acc-px);
+  border-radius: 0;
+  font-size: var(--sd-acc-font);
+  line-height: var(--leading-snug);
+  transition: var(--transition-control);
+}
+.sereno-accordion-trigger.sereno-collapsible-trigger:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+/* The header follows the corners of the surface it sits in. */
+.sereno-accordion[data-variant='contained'] > .sereno-accordion-item:first-child > * > .sereno-accordion-trigger.sereno-collapsible-trigger {
+  border-top-left-radius: var(--radius-card);
+  border-top-right-radius: var(--radius-card);
+}
+.sereno-accordion[data-variant='contained'] > .sereno-accordion-item:last-child > * > .sereno-accordion-trigger[aria-expanded='false'] {
+  border-bottom-left-radius: var(--radius-card);
+  border-bottom-right-radius: var(--radius-card);
+}
+.sereno-accordion[data-variant='separated'] > .sereno-accordion-item > * > .sereno-accordion-trigger.sereno-collapsible-trigger {
+  border-radius: var(--radius-card);
+}
+.sereno-accordion[data-variant='separated'] > .sereno-accordion-item > * > .sereno-accordion-trigger.sereno-collapsible-trigger[aria-expanded='true'] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+/* The hover and the focus ring get room on the sides, taken back by the margin. */
+.sereno-accordion[data-variant='divided'] > .sereno-accordion-item > * > .sereno-accordion-trigger.sereno-collapsible-trigger {
+  width: calc(100% + 2 * var(--space-2));
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+.sereno-accordion:not([data-variant='divided']) > .sereno-accordion-item > * > .sereno-accordion-trigger:hover:where(:not(:disabled)) {
+  background: var(--bg-subtle);
+}
+.sereno-accordion[data-variant='divided'] > .sereno-accordion-item > * > .sereno-accordion-trigger:hover:where(:not(:disabled)) .sereno-accordion-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sereno-accordion-trigger > .sereno-collapsible-label {
+  flex-wrap: nowrap;
+  gap: var(--space-3);
+}
+.sereno-accordion-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-muted);
+}
+.sereno-accordion-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sereno-accordion-description {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+.sereno-accordion-meta {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+/* A disabled section is dimmed whole, not only its title. */
+.sereno-accordion-trigger:disabled :is(.sereno-accordion-icon, .sereno-accordion-description, .sereno-accordion-meta, .sereno-collapsible-chevron),
+.sereno-collapsible-trigger:disabled > .sereno-collapsible-chevron {
+  color: var(--text-disabled);
+}
+.sereno-accordion-content.sereno-collapse-body {
+  padding: var(--sd-acc-pt) var(--sd-acc-px) var(--sd-acc-pb);
+  color: var(--text-secondary);
+  font-size: var(--sd-acc-body);
+  line-height: var(--leading-normal);
+}
+
 /* ── Reduced motion ──────────────────────────────────────────────────────────
    The token layer already zeroes `--duration-*`, but Button's spinner and
    Skeleton's pulse use fixed loop durations - damp every animation so the
@@ -1066,4 +1279,12 @@ textarea.sereno-field {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }
+  .sereno-collapsible-trigger:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  /* Inside a frame the ring is drawn inwards, so the next section does not cover it. */
+  .sereno-accordion-trigger.sereno-collapsible-trigger:focus-visible { outline-offset: -2px; }
+  .sereno-accordion[data-variant='contained'],
+  .sereno-accordion[data-variant='separated'] > .sereno-accordion-item { outline: 1px solid CanvasText; }
 }
