@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { ChevronLeft } from 'lucide-react';
 import { sx } from '../_internal/style';
 import { SidebarNavContext, type SidebarNavContextValue } from './_internal/sidebarNavContext';
@@ -13,7 +13,7 @@ export type { SidebarNavItemProps, SidebarNavSectionProps, SidebarNavSubItemProp
 
 /**
  * Desktop primary navigation - a **compound component**, the counterpart to
- * `BottomNav`. Grouped sections with dividers, an optional second level per
+ * `BottomNav`. Grouped sections with dividers, up to two more levels under an
  * item, and a collapse toggle that drops it to a 72px icon rail.
  *
  * ```tsx
@@ -144,13 +144,15 @@ function SidebarNavRoot({
   const navRef = React.useRef<HTMLElement>(null);
   const fieldRef = React.useRef<HTMLInputElement>(null);
 
-  const select = (v: string) => {
-    closeFlyoutNow();
+  const [openFor, setOpenFor] = React.useState<string | null>(null);
+  const select = (v: string, closeLater = false) => {
+    if (closeLater) setTimeout(closeFlyoutNow, 0);
+    else closeFlyoutNow();
     setTyped('');
     onChange?.(v);
   };
 
-  const ctx: SidebarNavContextValue = { value, disabled, select, collapsed, linkComponent, flyoutValue, openFlyout, closeFlyoutSoon, closeFlyoutNow, showTip, hideTip, query };
+  const ctx: SidebarNavContextValue = { value, disabled, select, collapsed, linkComponent, flyoutValue, openFlyout, closeFlyoutSoon, closeFlyoutNow, showTip, hideTip, query, openFor };
 
   const entries = React.useMemo(
     () => (query ? collectEntries(query, children, { section: (t) => t === Section, item: (t) => t === Item }, false, disabled) : []),
@@ -183,9 +185,13 @@ function SidebarNavRoot({
   const openBest = () => {
     const best = bestEntry(entries);
     if (!best) return;
-    const row = Array.from(navRef.current?.querySelectorAll<HTMLElement>('[data-nav-value]') ?? []).find((el) => el.dataset.navValue === best.value);
+    const find = () => Array.from(navRef.current?.querySelectorAll<HTMLElement>('[data-nav-value]') ?? []).find((el) => el.dataset.navValue === best.value);
+    // Inside a closed group the row is not in the page yet: open the way to it, so that a link still navigates.
+    if (!find()) flushSync(() => setOpenFor(best.value));
+    const row = find();
     if (row) row.click();
     else select(best.value);
+    setOpenFor(null);
   };
 
   const searchLabel = labels?.search ?? 'Search';

@@ -4,8 +4,13 @@ export interface SidebarNavContextValue {
   value?: string;
   /** The root's `disabled` - what an `Item` falls back to when it doesn't set its own. */
   disabled: boolean;
-  /** Closes any open flyout, then calls the root's `onChange`. What `Item` / `SubItem` call on click. */
-  select: (value: string) => void;
+  /**
+   * Closes any open flyout, then calls the root's `onChange`. What `Item` / `SubItem` call on click. `closeLater` is for a link
+   * inside the flyout: it has to stay in the page until the browser has followed it.
+   */
+  select: (value: string, closeLater?: boolean) => void;
+  /** A destination whose branches must be open now: Enter on a search result that is inside a closed group. */
+  openFor: string | null;
   collapsed: boolean;
   linkComponent?: React.ElementType;
   /** Which item's collapsed-rail flyout is open, if any - single, cross-item (opening one closes another). */
@@ -32,3 +37,6 @@ export function useSidebarNavContext(component: string): SidebarNavContextValue 
   if (!ctx) throw new Error(`<SidebarNav.${component}> must be rendered inside <SidebarNav>.`);
   return ctx;
 }
+
+/** While searching: an ancestor of this row matched by its own label, so everything under it shows. */
+export const BranchMatchedContext = React.createContext(false);

@@ -2698,7 +2698,7 @@ Don't:
 
 ### SidebarNav
 
-Desktop primary navigation: a **compound component**, the counterpart to `BottomNav`. Grouped sections with dividers, an inline second level (a hover flyout on the rail), and an edge toggle that drops it to a 72px icon rail.
+Desktop primary navigation: a **compound component**, the counterpart to `BottomNav`. Grouped sections with dividers, up to two more levels under an item (a hover flyout on the rail), and an edge toggle that drops it to a 72px icon rail.
 
 #### Props
 
@@ -2718,7 +2718,9 @@ Desktop primary navigation: a **compound component**, the counterpart to `Bottom
 | `SidebarNav.Item · href` | `string` | - | Renders this leaf through `linkComponent` instead of a `<button>`. Ignored while `disabled`. |
 | `SidebarNav.Item · keywords` | `string[]` | - | Extra words `searchable` matches besides the label: a slug, a synonym, an old name. |
 | `SidebarNav.Item · disabled` | `boolean` | `inherits root` | Not selectable. Inherits the root’s `disabled` when unset; an explicit `false` opts back in. `aria-disabled` + out of the Tab order, never a link, a parent doesn’t toggle or open its flyout. Can still be the current page (`aria-current`), just muted. |
-| `SidebarNav.SubItem · value / label / count` | `string / string / number` | - | A second-level destination, nested inside an `Item`. |
+| `SidebarNav.SubItem · value / label / count` | `string / string / number` | - | A row under an `Item` (second level) or under another `SubItem` (third). |
+| `SidebarNav.SubItem · href` | `string` | - | Renders this destination through `linkComponent` instead of a `<button>`. Ignored while `disabled` or with children. |
+| `SidebarNav.SubItem · children` | `SidebarNav.SubItem[]` | - | A third level. The `SubItem` then opens and closes them instead of being a destination. |
 | `SidebarNav.SubItem · keywords` | `string[]` | - | Extra words `searchable` matches besides the label. |
 | `SidebarNav.SubItem · disabled` | `boolean` | `inherits parent` | Not selectable. Inherits from its parent `Item`; an explicit value wins. |
 
@@ -2744,6 +2746,22 @@ Desktop primary navigation: a **compound component**, the counterpart to `Bottom
   </SidebarNav.Section>
   <SidebarNav.Section label="Account">
     <SidebarNav.Item value="settings" label="Settings" icon={<Settings size={18} />} />
+  </SidebarNav.Section>
+</SidebarNav>
+```
+
+**Three levels**: A `SubItem` can hold `SubItem`s of its own. Like an `Item` with children it is not a destination: it opens and closes them. The branch with the current page starts open and is marked at every level, the search reaches the third level, and on the collapsed rail it opens inside the same flyout. A destination takes `href`, like an `Item`: a real link, to open in a new tab or copy.
+
+```tsx
+<SidebarNav value={view} onChange={setView} linkComponent={Link} searchable>
+  <SidebarNav.Section label="Administration">
+    <SidebarNav.Item value="settings" label="Settings" icon={<Settings size={18} />}>
+      <SidebarNav.SubItem value="sms" label="SMS" href="/settings/sms" />
+      <SidebarNav.SubItem value="email" label="Email">
+        <SidebarNav.SubItem value="email:sendgrid" label="SendGrid" href="/settings/email/sendgrid" />
+        <SidebarNav.SubItem value="email:resend" label="Resend" href="/settings/email/resend" />
+      </SidebarNav.SubItem>
+    </SidebarNav.Item>
   </SidebarNav.Section>
 </SidebarNav>
 ```
@@ -2789,13 +2807,13 @@ const [collapsed, setCollapsed] = React.useState(false);
 Do:
 - Group into 2–4 labelled sections; keep each to ~6 items.
 - Keep a locked destination visible but `disabled` when hiding it would confuse (a higher plan, an inactive account), and explain why somewhere near.
-- Second level only one deep: no grandchildren.
+- Three levels at most: a `SubItem` of a `SubItem` has no children of its own.
 - To keep something above the list while it scrolls (a search field), give it `position: sticky; top: 0` and an opaque background. The scroll area has no top padding, so it sits flush and nothing shows above it.
 - On mobile it hides; `BottomNav` takes over under 900px.
 
 Don't:
 - A parent item that both navigates and has children.
-- More than two levels.
+- More than three levels.
 - Using it as the mobile navigation.
 
 ### Stepper

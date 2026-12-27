@@ -28,18 +28,26 @@ export function SubmenuPopover({
     const el = ref.current;
     const anchor = anchorRef.current;
     if (!el || !anchor) return;
-    const a = anchor.getBoundingClientRect();
-    const p = el.getBoundingClientRect();
-    let left = a.right + 10;
-    let onRight = true;
-    if (left + p.width > window.innerWidth - 8) {
-      left = Math.max(8, a.left - p.width - 10);
-      onRight = false;
-    }
-    let top = a.top - 4;
-    if (top + p.height > window.innerHeight - 8) top = Math.max(8, window.innerHeight - 8 - p.height);
-    const caret = onRight ? a.top + a.height / 2 - top : null;
-    setPos({ top, left, caret });
+    // Placed again when it grows or shrinks: a group inside it opens in place.
+    const place = () => {
+      const a = anchor.getBoundingClientRect();
+      const p = el.getBoundingClientRect();
+      let left = a.right + 10;
+      let onRight = true;
+      if (left + p.width > window.innerWidth - 8) {
+        left = Math.max(8, a.left - p.width - 10);
+        onRight = false;
+      }
+      let top = a.top - 4;
+      if (top + p.height > window.innerHeight - 8) top = Math.max(8, window.innerHeight - 8 - p.height);
+      const caret = onRight ? a.top + a.height / 2 - top : null;
+      setPos({ top, left, caret });
+    };
+    place();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(place);
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [anchorRef]);
 
   React.useEffect(() => {

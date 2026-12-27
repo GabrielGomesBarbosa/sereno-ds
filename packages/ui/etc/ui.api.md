@@ -953,10 +953,12 @@ export interface SidebarNavSectionProps {
 
 // @public (undocumented)
 export interface SidebarNavSubItemProps {
+    children?: React_2.ReactNode;
     compact?: boolean;
     // (undocumented)
     count?: number;
     disabled?: boolean;
+    href?: string;
     keywords?: string[];
     // (undocumented)
     label: string;
