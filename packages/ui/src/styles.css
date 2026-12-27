@@ -263,11 +263,15 @@ textarea.sereno-field {
   outline: 2px solid var(--border-focus);
   outline-offset: -2px;
 }
+/* A row may be a link. The underline is removed here and not inline, so that the forced-colors rule for the current row
+   (further down) can put it back: it is the only mark that mode leaves. */
 .sereno-sidenav-row {
   background: var(--sd-bg, transparent);
+  text-decoration: none;
 }
 .sereno-sidenav-row:hover {
   background: var(--sd-bg-hover, var(--sd-bg, transparent));
+  text-decoration: none;
 }
 /* The collapse control that straddles the rail's edge: SidebarNav declares its fill, ink and border and their
    hover values (`--sd-bg`, `--sd-fg`, `--sd-bd`, each with `-hover`), as it does for the rows. The hover used to be

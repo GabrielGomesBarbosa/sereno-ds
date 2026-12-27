@@ -46,13 +46,18 @@ export function subItemsOf(children: React.ReactNode): React.ReactElement<Search
   return React.Children.toArray(children).filter((c): c is React.ReactElement<SearchableProps> => React.isValidElement(c));
 }
 
+/** Whether an `Item` or `SubItem` element matches, itself or through anything under it. */
+export function matchesDeep(query: string, props: Pick<SearchableProps, 'label' | 'keywords' | 'children'>): boolean {
+  return matchesOwn(query, props) || subItemsOf(props.children).some((sub) => matchesDeep(query, sub.props));
+}
+
 /**
  * Whether an `Item` element shows while searching: it matches by itself, because the section it is in matched, or through one of its `SubItem`s.
  * (`sectionMatched`: a section whose label matches shows all its items.)
  */
 export function itemShows(query: string, item: React.ReactElement<SearchableProps>, sectionMatched: boolean): boolean {
   if (!query || sectionMatched || matchesOwn(query, item.props)) return true;
-  return subItemsOf(item.props.children).some((sub) => matchesOwn(query, sub.props));
+  return subItemsOf(item.props.children).some((sub) => matchesDeep(query, sub.props));
 }
 
 /** One place the search can take you: a leaf `Item` or a `SubItem`. */
@@ -90,11 +95,17 @@ export function collectEntries(
       } else {
         const parentDisabled = child.props.disabled ?? rootDisabled;
         const ownMatch = sectionMatched || matchesOwn(query, child.props);
-        for (const sub of subs) {
-          const rank = matchRank(query, sub.props.label, ...(sub.props.keywords ?? []));
-          const disabled = sub.props.disabled ?? parentDisabled;
-          if (!disabled && (ownMatch || rank !== null)) out.push({ value: sub.props.value, label: sub.props.label, rank: rank ?? 3 });
-        }
+        // A `SubItem` with `SubItem`s of its own is a group, like an `Item` with children: only the leaves are destinations.
+        const walk = (rows: React.ReactElement<SearchableProps>[], inheritedDisabled: boolean, matchedAbove: boolean) => {
+          for (const row of rows) {
+            const rank = matchRank(query, row.props.label, ...(row.props.keywords ?? []));
+            const disabled = row.props.disabled ?? inheritedDisabled;
+            const inner = subItemsOf(row.props.children);
+            if (inner.length) walk(inner, disabled, matchedAbove || rank !== null);
+            else if (!disabled && (matchedAbove || rank !== null)) out.push({ value: row.props.value, label: row.props.label, rank: rank ?? 3 });
+          }
+        };
+        walk(subs, parentDisabled, ownMatch);
       }
     }
   });

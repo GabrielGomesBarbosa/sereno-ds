@@ -105,13 +105,13 @@ async function pin(preview: Locator) {
 
 /**
  * Pages whose demos have a layer of their own in the browser: a bar with `position: sticky` or a `backdrop-filter` (BottomNav,
- * TopBar) or a region that scrolls with a sticky header (Table). The picture of such a demo is not a function of the demo alone:
+ * TopBar) or a region that scrolls with a sticky header (Table) or with a pinned row beside it (the search of SidebarNav). The picture of such a demo is not a function of the demo alone:
  * with a few pixels of text added above it the text inside the sticky part comes out painted differently, though every box is at
  * the same place (measured: #180), and it also changes with another demo with a layer of its own close to it. So these pages are
  * photographed with each example **alone**: the title, the other examples and the rest are taken out of the layout for the
  * picture, and nothing above or below it can change it.
  */
-const ALONE = new Set(['bottom-nav', 'top-bar', 'table']);
+const ALONE = new Set(['bottom-nav', 'top-bar', 'table', 'sidebar-nav']);
 
 /** Takes everything of the page but this example out of the layout (`display: none`), so the example is photographed alone. */
 async function isolate(page: Page, exampleId: string) {

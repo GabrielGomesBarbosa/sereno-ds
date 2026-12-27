@@ -2,11 +2,15 @@
 
 import * as React from 'react';
 import {
+  Activity,
   BarChart3,
+  Briefcase,
+  Building2,
   Calendar,
   CalendarOff,
   Settings,
   Sparkles,
+  TriangleAlert,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -64,12 +68,12 @@ const SIDE_SECTIONS: SideSection[] = [
   },
 ];
 
-function SideFrame({ children }: { children: React.ReactNode }) {
+function SideFrame({ children, height = 460 }: { children: React.ReactNode; height?: number }) {
   return (
     <div
       style={{
         display: 'flex',
-        height: 460,
+        height,
         maxWidth: 640,
         borderRadius: R,
         boxShadow: '0 0 0 1px var(--border-default)',
@@ -205,4 +209,64 @@ function SidebarNavDesabilitado() {
   );
 }
 
-export const sidebarNavDemos: Record<string, React.FC> = { basic: SidebarNavBasico, collapsible: SidebarNavColapsavel, disabled: SidebarNavDesabilitado };
+const LEVEL_LABELS: Record<string, string> = {
+  professionals: 'Professionals',
+  companies: 'Companies',
+  clients: 'Clients',
+  failures: 'Failures',
+  health: 'Health',
+  features: 'Settings · Features',
+  sms: 'Settings · SMS',
+  'email:sendgrid': 'Settings · Email · SendGrid',
+  'email:resend': 'Settings · Email · Resend',
+  maps: 'Settings · Google Maps',
+  captcha: 'Settings · CAPTCHA',
+  storage: 'Settings · Storage',
+  access: 'Settings · Client access',
+  database: 'Settings · Database',
+};
+
+function SidebarNavTresNiveis() {
+  const [view, setView] = React.useState('email:sendgrid');
+  const [collapsed, setCollapsed] = React.useState(false);
+  const icon = (Icon: typeof Users) => <Icon size={18} strokeWidth={1.75} />;
+  return (
+    <SideFrame height={780}>
+      <SidebarNav
+        searchable
+        // A plain link to an anchor: an app passes its router's `Link`.
+        linkComponent="a"
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
+        labels={{ expand: 'Expand', collapse: 'Collapse' }}
+        value={view}
+        onChange={setView}
+        header={<Wordmark compact={collapsed} />}
+      >
+        <SidebarNav.Section label="Administration">
+          <SidebarNav.Item value="professionals" href="#professionals" label="Professionals" icon={icon(Briefcase)} />
+          <SidebarNav.Item value="companies" href="#companies" label="Companies" icon={icon(Building2)} />
+          <SidebarNav.Item value="clients" href="#clients" label="Clients" icon={icon(Users)} />
+          <SidebarNav.Item value="failures" href="#failures" label="Failures" icon={icon(TriangleAlert)} count={59} />
+          <SidebarNav.Item value="health" href="#health" label="Health" icon={icon(Activity)} />
+          <SidebarNav.Item value="settings" label="Settings" icon={icon(Settings)}>
+            <SidebarNav.SubItem value="features" href="#features" label="Features" />
+            <SidebarNav.SubItem value="sms" href="#sms" label="SMS" />
+            <SidebarNav.SubItem value="email" label="Email">
+              <SidebarNav.SubItem value="email:sendgrid" href="#email-sendgrid" label="SendGrid" />
+              <SidebarNav.SubItem value="email:resend" href="#email-resend" label="Resend" />
+            </SidebarNav.SubItem>
+            <SidebarNav.SubItem value="maps" href="#maps" label="Google Maps" />
+            <SidebarNav.SubItem value="captcha" href="#captcha" label="CAPTCHA" />
+            <SidebarNav.SubItem value="storage" href="#storage" label="Storage" />
+            <SidebarNav.SubItem value="access" href="#access" label="Client access" />
+            <SidebarNav.SubItem value="database" href="#database" label="Database" />
+          </SidebarNav.Item>
+        </SidebarNav.Section>
+      </SidebarNav>
+      <SidePane label={LEVEL_LABELS[view] ?? view} />
+    </SideFrame>
+  );
+}
+
+export const sidebarNavDemos: Record<string, React.FC> = { levels: SidebarNavTresNiveis, basic: SidebarNavBasico, collapsible: SidebarNavColapsavel, disabled: SidebarNavDesabilitado };
