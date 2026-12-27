@@ -76,3 +76,8 @@ export function yearWindowStart(viewYear: number, range: CalendarRange): number 
   if (Number.isFinite(range.minYear)) base = Math.max(base, range.minYear);
   return base;
 }
+
+/** How many days the month has (`month` is 0-indexed). */
+export function daysIn(year: number, month: number): number {
+  return new Date(year, month + 1, 0).getDate();
+}

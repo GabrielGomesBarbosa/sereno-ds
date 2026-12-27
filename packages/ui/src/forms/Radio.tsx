@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { sx } from '../_internal/style';
 import { choiceVars } from './_internal/choiceVars';
+import { ChoiceText } from './_internal/ChoiceText';
 
 /**
  * Single-choice control for mutually exclusive options (payment method, appointment format).
@@ -68,22 +69,7 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(function Rad
           })}
         />
       </span>
-      <span style={sx({ display: 'flex', flexDirection: 'column', gap: 2 })}>
-        {label && <span style={sx({ fontFamily: 'var(--font-body)', fontSize: 'var(--text-base)', color: 'var(--text-primary)', lineHeight: 1.35 })}>{label}</span>}
-        {(description || error || preserveHelperSpace) && (
-          <span
-            style={sx({
-              fontFamily: 'var(--font-body)',
-              fontSize: 'var(--text-xs)',
-              color: error ? 'var(--interactive-error)' : 'var(--text-muted)',
-              lineHeight: 1.45,
-              minHeight: preserveHelperSpace ? 'calc(var(--text-xs) * 1.45)' : undefined,
-            })}
-          >
-            {error || description}
-          </span>
-        )}
-      </span>
+      <ChoiceText label={label} description={description} error={error} preserveHelperSpace={preserveHelperSpace} />
     </label>
   );
 });
