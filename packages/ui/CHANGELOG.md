@@ -1,5 +1,11 @@
 # @sereno-ds/ui
 
+## 0.60.1
+
+### Patch Changes
+
+- cd81ca0: `Badge`: the dot no longer drops below its label. The line box was a fraction of a pixel, so in some positions on the page the text rounded one pixel up. The badge is now 26px tall at `md` (was 26.8) and 21px at `sm` (was 21.4).
+
 ## 0.60.0
 
 ### Minor Changes
