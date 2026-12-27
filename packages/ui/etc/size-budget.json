@@ -2,24 +2,24 @@
   "note": "gzip bytes of one import of the built @sereno-ds/ui, bundled alone (scripts/check-bundle-size.mjs, #185). `limit` is what CI holds the size to; `gzip` is what was measured when it was written. Rewrite with `npm run size:update`; the diff of this file is the size change.",
   "scenarios": {
     "Button": {
-      "gzip": 1543,
-      "limit": 1700
+      "gzip": 2034,
+      "limit": 2200
     },
     "Button + Input": {
-      "gzip": 3807,
-      "limit": 4150
+      "gzip": 4270,
+      "limit": 4650
     },
     "DatePicker": {
-      "gzip": 8466,
-      "limit": 9150
+      "gzip": 8903,
+      "limit": 9650
     },
     "everything": {
-      "gzip": 55911,
-      "limit": 60400
+      "gzip": 56418,
+      "limit": 60950
     },
     "styles.css": {
-      "gzip": 15244,
-      "limit": 16500
+      "gzip": 15412,
+      "limit": 16650
     }
   }
 }

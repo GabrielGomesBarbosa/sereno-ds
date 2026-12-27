@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { sx } from '../_internal/style';
 import { rippleHandlers } from '../_internal/ripple';
+import { onlyChild, slot } from '../_internal/slot';
 
 /**
  * Square icon-only control for toolbars, card corners and top bars. Always pass `label`.
@@ -14,6 +15,8 @@ export interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
   /** Accessible name - becomes aria-label and title. Required. */
   label: string;
   disabled?: boolean;
+  /** Draws the single child (an `<a>`, a router's link) as the button, with the child's own content as the icon. A disabled one is a real `<button>`. */
+  asChild?: boolean;
   /** The icon element (Lucide 20px stroke 1.75). */
   children?: React.ReactNode;
 }
@@ -28,7 +31,7 @@ const SOLID: Partial<Record<NonNullable<IconButtonProps['variant']>, [string, st
   error: ['--interactive-error', '--interactive-error-hover', '--interactive-error-fg'],
 };
 
-export function IconButton({ variant = 'ghost', size = 'md', label, disabled = false, children, className, style, ...rest }: IconButtonProps) {
+export function IconButton({ variant = 'ghost', size = 'md', label, disabled = false, asChild = false, children, className, style, ...rest }: IconButtonProps) {
   const d = S[size] || S.md;
   const solid = SOLID[variant];
   const outline = variant === 'secondary';
@@ -48,32 +51,38 @@ export function IconButton({ variant = 'ghost', size = 'md', label, disabled = f
   vars['--sd-bd'] = outline ? 'var(--border-default)' : 'transparent';
   vars['--sd-sh'] = 'none';
 
+  const child = asChild ? onlyChild(children) : null;
+  const anchor = disabled ? null : child;
+  const props = {
+    'aria-label': label,
+    title: label,
+    ...rest,
+    ...rippleHandlers(rest),
+    className: ['sereno-btn', 'sereno-ripple', className].filter(Boolean).join(' '),
+    style: sx({
+      ...vars,
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: d,
+      height: d,
+      flex: '0 0 auto',
+      borderRadius: 'var(--radius-control)',
+      borderWidth: 'var(--border-width-hairline)',
+      borderStyle: 'solid',
+      cursor: disabled ? 'not-allowed' : 'pointer',
+      transition: 'var(--transition-control)',
+      ...style,
+    }),
+  };
+  // A `<button>` is border-box on its own; another element is not.
+  if (anchor) props.style.boxSizing = 'border-box';
+  const content = child ? child.props.children : children;
+
+  if (anchor) return slot(anchor, props, content);
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      {...rest}
-      {...rippleHandlers(rest)}
-      className={['sereno-btn', 'sereno-ripple', className].filter(Boolean).join(' ')}
-      style={sx({
-        ...vars,
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: d,
-        height: d,
-        flex: '0 0 auto',
-        borderRadius: 'var(--radius-control)',
-        borderWidth: 'var(--border-width-hairline)',
-        borderStyle: 'solid',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        transition: 'var(--transition-control)',
-        ...style,
-      })}
-    >
-      {children}
+    <button type="button" disabled={disabled} {...props}>
+      {content}
     </button>
   );
 }

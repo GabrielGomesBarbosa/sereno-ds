@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Typography } from '@sereno-ds/ui';
+import { Button, Typography } from '@sereno-ds/ui';
 import { CATEGORIES, COMPONENTS } from '@/design-system/catalog';
 import { DocPage } from '@/design-system/DocPage';
 import { docSectionAnchor } from '@/design-system/TableOfContents';
@@ -19,12 +19,12 @@ export default function DesignSystemOverview() {
             below has a live preview, a props table and usage examples, toggle the theme in the top-right to see light and dark.
           </p>
           <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-            <Link href="/design-system/tokens" style={pill}>
-              View tokens
-            </Link>
-            <Link href="/design-system/core/button" style={pill}>
-              Start with Button
-            </Link>
+            <Button asChild variant="secondary">
+              <Link href="/design-system/tokens">View tokens</Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link href="/design-system/core/button">Start with Button</Link>
+            </Button>
           </div>
         </>
       }
@@ -71,17 +71,3 @@ export default function DesignSystemOverview() {
     </DocPage>
   );
 }
-
-const pill: React.CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  height: 'var(--control-height-md)',
-  padding: '0 var(--space-4)',
-  borderRadius: 'var(--radius-pill)',
-  background: 'var(--bg-brand-soft)',
-  color: 'var(--text-brand)',
-  fontFamily: 'var(--font-body)',
-  fontSize: 'var(--text-sm)',
-  fontWeight: 600,
-  textDecoration: 'none',
-};

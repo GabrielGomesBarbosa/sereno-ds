@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ExternalLink } from 'lucide-react';
-import { Brand, Card, ThemeToggle, Typography } from '@sereno-ds/ui';
-import { cta } from '@/lib/cta';
+import { Brand, Button, Card, ThemeToggle, Typography } from '@sereno-ds/ui';
 
 // The Design System lives in a separate app (apps/docs). SS-158 sets
 // NEXT_PUBLIC_DS_URL for the deployed build; locally it runs on :3001.
@@ -72,9 +71,11 @@ export default function DemoHome() {
             <Brand variant="lockup" size={26} />
           </Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-            <a href={DS_URL} target="_blank" rel="noopener noreferrer" className="demo-pill-link">
-              Design System <ExternalLink size={14} strokeWidth={2} />
-            </a>
+            <Button asChild size="sm" variant="secondary" iconRight={<ExternalLink size={14} strokeWidth={2} />}>
+              <a href={DS_URL} target="_blank" rel="noopener noreferrer">
+                Design System
+              </a>
+            </Button>
             <ThemeToggle variant="ghost" />
           </div>
         </header>
@@ -93,12 +94,14 @@ export default function DemoHome() {
             primitives and navigable end to end on mocked data.
           </Typography>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)', marginTop: 'var(--space-1)' }}>
-            <Link href="/agendar/ana-ramos" style={cta(true)}>
-              Start with the booking flow <ArrowRight size={18} strokeWidth={2} />
-            </Link>
-            <a href={DS_URL} target="_blank" rel="noopener noreferrer" style={cta(false)}>
-              Open the Design System <ExternalLink size={16} strokeWidth={2} />
-            </a>
+            <Button asChild size="lg" iconRight={<ArrowRight size={18} strokeWidth={2} />}>
+              <Link href="/agendar/ana-ramos">Start with the booking flow</Link>
+            </Button>
+            <Button asChild size="lg" variant="secondary" iconRight={<ExternalLink size={16} strokeWidth={2} />}>
+              <a href={DS_URL} target="_blank" rel="noopener noreferrer">
+                Open the Design System
+              </a>
+            </Button>
           </div>
         </section>
 

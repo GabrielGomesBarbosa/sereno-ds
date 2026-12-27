@@ -15,9 +15,9 @@ type Handlers = Pick<React.DOMAttributes<HTMLButtonElement>, 'onPointerDown' | '
  * centre without one, while it fades. The Web Animations API does it, so nothing is added to the DOM, nothing is
  * held in state and nothing re-renders.
  */
-function wave(button: HTMLButtonElement, point?: { clientX: number; clientY: number }) {
+function wave(button: HTMLElement, point?: { clientX: number; clientY: number }) {
   // No `animate` (jsdom, a very old browser) means no wave: the button works the same.
-  if (button.disabled || typeof button.animate !== 'function') return;
+  if (button.matches(':disabled') || typeof button.animate !== 'function') return;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const box = button.getBoundingClientRect();
   const at = point ? `${point.clientX - box.left}px ${point.clientY - box.top}px` : '50% 50%';
@@ -50,7 +50,8 @@ export function rippleHandlers({ onPointerDown, onPointerUp, onKeyDown }: Handle
     },
     onKeyDown: (e) => {
       onKeyDown?.(e);
-      if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) wave(e.currentTarget);
+      // Space presses a button, and scrolls the page on a link (`asChild`).
+      if (!e.repeat && (e.key === 'Enter' || (e.key === ' ' && e.currentTarget.tagName !== 'A'))) wave(e.currentTarget);
     },
   };
 }

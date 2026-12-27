@@ -118,6 +118,7 @@ Primary action control. `primary` for navigation-level commitment, `accent` for 
 | `loading` | `boolean` | `false` | Shows a spinner and blocks interaction. |
 | `disabled` | `boolean` | `false` | Disabled fill and text, not-allowed cursor. |
 | `iconLeft / iconRight` | `React.ReactNode` | - | A Lucide icon passed as a React node. |
+| `asChild` | `boolean` | `false` | Draws the single child (an `<a>`, a router link) as the button: it looks like one and stays a link. A disabled or loading one is a real `<button>`. |
 
 #### Examples
 
@@ -180,6 +181,19 @@ Primary action control. `primary` for navigation-level commitment, `accent` for 
 </Button>
 ```
 
+**As a link**: For a navigation that should look like a button, wrap the link with `asChild`. It stays a real link (open in a new tab, copy the address) and gets the same states and click ripple.
+
+```tsx
+<Button asChild>
+  <Link href="/schedule">Open the schedule</Link>
+</Button>
+<Button asChild variant="secondary" iconRight={<ExternalLink size={16} />}>
+  <a href="https://www.npmjs.com/package/@sereno-ds/ui" target="_blank" rel="noopener noreferrer">
+    See on npm
+  </a>
+</Button>
+```
+
 #### Guidelines
 
 Do:
@@ -208,6 +222,7 @@ Square icon-only control for bars, card corners and top bars. Always pass `label
 | `variant` | `'ghost' \| 'secondary' \| 'primary' \| 'success' \| 'warning' \| 'error'` | `'ghost'` | Visual role. Semantic fills follow the same words as `Badge` / `Alert`. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Square side (32 / 40 / 48px). |
 | `children` | `React.ReactNode` | - | The icon (Lucide 20px, stroke 1.75). |
+| `asChild` | `boolean` | `false` | Draws the single child (an `<a>`, a router link) as the button, with the child's own content as the icon. |
 | `disabled` | `boolean` | `false` | Native `disabled`: the muted fill and text, no hover or press, out of the tab order. |
 
 #### Examples

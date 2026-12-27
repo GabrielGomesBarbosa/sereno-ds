@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { ChevronDown } from 'lucide-react';
+import { onlyChild } from '../_internal/slot';
 
 export interface CollapsibleProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Controlled state. */
@@ -83,7 +84,7 @@ function Trigger({ headingLevel, chevron = 'end', asChild = false, className, ch
 
   let button: React.ReactElement;
   if (asChild) {
-    const child = React.Children.only(children) as React.ReactElement<React.ButtonHTMLAttributes<HTMLButtonElement>>;
+    const child = onlyChild(children) as React.ReactElement<React.ButtonHTMLAttributes<HTMLButtonElement>>;
     button = React.cloneElement(child, {
       ...rest,
       // A plain `<button>` inside a form would submit it on opening.

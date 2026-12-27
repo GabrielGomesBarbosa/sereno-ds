@@ -55,6 +55,11 @@
   border-color: var(--sd-bd);
   box-shadow: var(--sd-sh, none);
 }
+/* `asChild` puts the class on an `<a>`: the underline of a link is not the look of a button. No specificity, so the
+   hover underline of the `link` variant and any rule of the app win. */
+:where(a.sereno-btn) {
+  text-decoration: none;
+}
 .sereno-btn:hover:where(:not(:disabled)) {
   background: var(--sd-bg-hover, var(--sd-bg));
   color: var(--sd-fg-hover, var(--sd-fg));
