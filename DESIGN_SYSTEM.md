@@ -10,7 +10,7 @@ Shared by `Badge`, `Alert` and `Toast`: the same five words everywhere: `success
 
 ## Categories
 
-- **Core**: Actions, status pills and identity. (Typography, Button, IconButton, Badge, StatusDot, Card, ActionCard, StatCard, Divider, Avatar, Brand, Menu, Table)
+- **Core**: Actions, status pills and identity. (Typography, Button, IconButton, Badge, StatusDot, Card, Collapsible, Accordion, ActionCard, StatCard, Divider, Avatar, Brand, Menu, Table)
 - **Forms**: Fields, selects, toggles and the calendar. (Input, Textarea, Select, Autocomplete, Checkbox, Radio, Switch, DateTimePicker, DatePicker, DateRangePicker, CalendarLegend, ColorPicker, FileUpload, AvatarUpload, SearchInput, OtpInput)
 - **Navigation**: Headers, tabs and progress. (TopBar, Tabs, BottomNav, SidebarNav, Stepper, Pagination)
 - **Feedback**: Notices, confirmations and loading. (Alert, Toast, Dialog, Drawer, Skeleton, EmptyState)
@@ -425,6 +425,221 @@ Do:
 Don't:
 - Stacking two shadows.
 - A coloured left border to indicate selection.
+
+### Collapsible
+
+One block that opens and closes, around whatever you already have: a card, a form section. A **compound component** that draws no surface of its own. For a list of sections that answer to each other, use `Accordion`.
+
+#### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open / onOpenChange` | `boolean / (open) => void` | - | Controlled state. Leave `open` out to let the component keep it. |
+| `defaultOpen` | `boolean` | `false` | Open on the first render, when uncontrolled. |
+| `disabled` | `boolean` | `false` | The trigger cannot be pressed; the content stays as it is. |
+| `Collapsible.Trigger · headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | - | Wraps the button in a heading of this level. Put no heading and no other control inside the trigger. |
+| `Collapsible.Trigger · chevron` | `'start' \| 'end' \| 'none'` | `'end'` | Where the chevron goes. |
+| `Collapsible.Trigger · asChild` | `boolean` | `false` | Uses the child, a `Button` or an `IconButton`, as the trigger. It keeps its own look and gets no chevron. |
+| `Collapsible.Trigger · children` | `ReactNode` | - | What the button says: text, a logo, a badge. |
+| `Collapsible.Content` | `ReactNode` | - | What opens. Closed, it stays mounted and hidden, so what was typed in it is kept. |
+
+#### Examples
+
+**Cards that close**: The `Card` stays a `Card`: the `Collapsible` goes inside it. A button for another action sits **beside** the trigger, not inside it. A popup inside the content, like this `Select`, is not cut off.
+
+```tsx
+<Card padding="lg">
+  <Collapsible>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <Collapsible.Trigger headingLevel={3}>Resend <Badge>Not configured</Badge></Collapsible.Trigger>
+      <Button variant="secondary" size="sm">Activate</Button>
+    </div>
+    <Collapsible.Content>…</Collapsible.Content>
+  </Collapsible>
+</Card>
+```
+
+**Inside a form**: `chevron="start"` reads as a small disclosure, for options most people never need.
+
+```tsx
+<Collapsible>
+  <Collapsible.Trigger chevron="start">Advanced options</Collapsible.Trigger>
+  <Collapsible.Content>…</Collapsible.Content>
+</Collapsible>
+```
+
+**Controlled**: With `open` your screen decides: open the section that has an error, or one asked for from elsewhere.
+
+```tsx
+const [open, setOpen] = React.useState(false);
+
+<Button variant="secondary" onClick={() => setOpen(true)}>Show the address</Button>
+<Collapsible open={open} onOpenChange={setOpen}>
+  <Collapsible.Trigger>Address</Collapsible.Trigger>
+  <Collapsible.Content>…</Collapsible.Content>
+</Collapsible>
+```
+
+**Summary and details**: What matters stays on screen; the rest opens under it.
+
+```tsx
+<Collapsible>
+  <Collapsible.Trigger>Order #4189</Collapsible.Trigger>
+  <div>Status: <Badge tone="success">Shipped</Badge></div>
+  <Collapsible.Content>…address and items…</Collapsible.Content>
+</Collapsible>
+```
+
+**Settings**: A group of options kept closed until asked for. What was ticked is kept.
+
+```tsx
+<Collapsible>
+  <Collapsible.Trigger chevron="start">Notification settings</Collapsible.Trigger>
+  <Collapsible.Content>
+    <Checkbox label="Push notifications" defaultChecked />
+    <Checkbox label="E-mail notifications" />
+    <Checkbox label="SMS notifications" />
+  </Collapsible.Content>
+</Collapsible>
+```
+
+**Show more, at the bottom**: The trigger can come after the content. With `asChild` it is a `Button` of yours, and `open` lets its words follow.
+
+```tsx
+<Collapsible open={open} onOpenChange={setOpen}>
+  <Collapsible.Content>…</Collapsible.Content>
+  <Collapsible.Trigger asChild>
+    <Button variant="ghost" fullWidth>{open ? 'Show less' : 'Show more'}</Button>
+  </Collapsible.Trigger>
+</Collapsible>
+```
+
+**More fields**: An `IconButton` beside a field opens the ones that go with it.
+
+```tsx
+<Collapsible>
+  <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
+    <Input label="Price" prefix="R$" containerStyle={{ flex: 1, minWidth: 0 }} />
+    <Collapsible.Trigger asChild>
+      <IconButton variant="secondary" label="Pricing options"><SlidersHorizontal /></IconButton>
+    </Collapsible.Trigger>
+  </div>
+  <Collapsible.Content>…</Collapsible.Content>
+</Collapsible>
+```
+
+**A person**: The trigger takes any content: here an `Avatar` and two lines.
+
+```tsx
+<Collapsible>
+  <Collapsible.Trigger><Avatar name="Ana Ramos" size="sm" /> Ana Ramos</Collapsible.Trigger>
+  <Collapsible.Content>…</Collapsible.Content>
+</Collapsible>
+```
+
+**Nested**: One `Collapsible` inside another: folders, a menu with groups.
+
+```tsx
+<Collapsible defaultOpen>
+  <Collapsible.Trigger chevron="start">src</Collapsible.Trigger>
+  <Collapsible.Content>
+    <Collapsible>
+      <Collapsible.Trigger chevron="start">components</Collapsible.Trigger>
+      <Collapsible.Content>…</Collapsible.Content>
+    </Collapsible>
+  </Collapsible.Content>
+</Collapsible>
+```
+
+**Disabled**: The trigger cannot be pressed.
+
+```tsx
+<Collapsible disabled>
+  <Collapsible.Trigger>Billing (ask an administrator)</Collapsible.Trigger>
+</Collapsible>
+```
+
+### Accordion
+
+A list of sections that open and close: questions and answers, service details. A **compound component** built on `Collapsible`, one section open at a time unless `multiple`. To close a single block you already have, use `Collapsible`.
+
+#### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `multiple` | `boolean` | `false` | Several sections can be open at once. `value` and `onChange` are then lists. |
+| `value / onChange` | `string \| null / (value) => void` | - | The open section, controlled. `null`: all closed. With `multiple`, a `string[]`. |
+| `defaultValue` | `string \| string[]` | - | The open section on the first render, when uncontrolled. |
+| `variant` | `'contained' \| 'separated' \| 'divided'` | `'contained'` | One surface, one card per section, or lines only. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height, padding and type size of the sections. |
+| `headingLevel` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | Level of the heading around each header, to fit the page outline. |
+| `Accordion.Item · value` | `string` | - | This section’s identity: compared against the root `value`. |
+| `Accordion.Item · title` | `ReactNode` | - | The header. |
+| `Accordion.Item · description / icon / meta` | `ReactNode` | - | A second line, a leading icon, and trailing content such as a badge or a price. Nothing clickable. |
+| `Accordion.Item · disabled` | `boolean` | `false` | The section cannot be opened or closed. |
+| `Accordion.Item · children` | `ReactNode` | - | What opens. |
+
+#### Examples
+
+**Questions and answers**: The default: one surface, one section open at a time. Pressing the open one closes it. Up, Down, Home and End move between headers.
+
+```tsx
+<Accordion defaultValue="payment">
+  <Accordion.Item value="payment" title="How can I pay?">…</Accordion.Item>
+  <Accordion.Item value="cancel" title="Can I cancel or reschedule?">…</Accordion.Item>
+  <Accordion.Item value="late" title="What if I am late?">…</Accordion.Item>
+</Accordion>
+```
+
+**A help page**: `variant="divided"`: only the lines, the text aligned with the page.
+
+```tsx
+<Accordion variant="divided" defaultValue="shipping">
+  <Accordion.Item value="shipping" title="What are your shipping options?">…</Accordion.Item>
+  <Accordion.Item value="returns" title="What is your return policy?">…</Accordion.Item>
+  <Accordion.Item value="support" title="How can I contact customer support?">…</Accordion.Item>
+</Accordion>
+```
+
+**In a card**: A title and a line of context in a `Card`, with a `divided` accordion under them.
+
+```tsx
+<Card padding="lg">
+  <Typography variant="h3">Subscription and billing</Typography>
+  <Typography variant="bodySm" color="secondary">Plans, payments and cancellations.</Typography>
+  <Accordion variant="divided" defaultValue="plans">
+    <Accordion.Item value="plans" title="What plans do you offer?">…</Accordion.Item>
+    <Accordion.Item value="billing" title="How does billing work?">…</Accordion.Item>
+    <Accordion.Item value="cancel" title="How do I cancel?">…</Accordion.Item>
+  </Accordion>
+</Card>
+```
+
+**Icon, description and meta**: `multiple` leaves the others open. `meta` takes a price, a count or a `Badge`.
+
+```tsx
+<Accordion multiple>
+  <Accordion.Item value="cut" icon={<Scissors size={18} />} title="Haircut" description="45 minutes" meta="R$ 60">…</Accordion.Item>
+  <Accordion.Item value="beard" icon={<Sparkles size={18} />} title="Beard" description="30 minutes" meta={<Badge tone="success">New</Badge>}>…</Accordion.Item>
+  <Accordion.Item value="kids" icon={<Baby size={18} />} title="Kids" description="Not available online" disabled>…</Accordion.Item>
+</Accordion>
+```
+
+**Variants**: `contained` is one surface, `separated` a card per section, `divided` only the lines, for a section that already sits on a surface.
+
+```tsx
+<Accordion variant="contained">…</Accordion>
+<Accordion variant="separated">…</Accordion>
+<Accordion variant="divided">…</Accordion>
+```
+
+**Sizes**: `sm` for a side panel, `md` (the default) for a page, `lg` for a landing page.
+
+```tsx
+<Accordion size="sm">…</Accordion>
+<Accordion size="md">…</Accordion>
+<Accordion size="lg">…</Accordion>
+```
 
 ### ActionCard
 
@@ -1955,7 +2170,7 @@ A colour, with opacity and gradients when you ask for them. A text box with a sw
 
 #### Examples
 
-**Gradients, opacity and saved colours**: On the Gradient tab: drag the ends of the line or type the angle, press the bar to add a stop, drag it to move it, and press the square of a stop to edit its colour. The value is CSS, painted in the box next to the field. "Add" saves the current one in this page.
+**Gradients, opacity and saved colours**: On the Gradient tab: drag the two points anywhere on the preview (the one you leave alone stays put) or type the angle, press the bar to add a stop, drag it to move it or type its position, and press the square of a stop to edit its colour. The value is CSS, painted in the box next to the field. "Add" saves the current one in this page.
 
 ```tsx
 <ColorPicker
@@ -2232,6 +2447,7 @@ A one-time code, one box per digit, for a code sent by e-mail or SMS or shown by
 | `onChange` | `(value: string) => void` | - | Fires with the digits on every change. |
 | `onComplete` | `(code: string) => void` | - | Fires with the code when the person enters the last digit (typed, pasted or autofilled), so a form can confirm by itself. Not for a value set from outside, nor for a keystroke that leaves the code as it was. |
 | `length` | `number` | `6` | How many digits. |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'xl'` | The height and width of each box. `sm`, `md` and `lg` are the control heights of the other fields: `md` lines up with an `Input` and a `Button`. |
 | `groupSize` | `number` | `0` | Draws the boxes in groups of this many, with a dash between them. `0`, or the length or more, is one group. |
 | `hideLabel` | `boolean` | `false` | Does not draw the label; it still names the group. For a screen whose title already says what to type. |
 | `hint` | `string` | - | Helper text. Replaced by `error` when present. A screen reader reads it with each box. |
@@ -2276,6 +2492,15 @@ A one-time code, one box per digit, for a code sent by e-mail or SMS or shown by
   hideLabel
   containerStyle={{ alignItems: 'center' }}
 />
+```
+
+**Sizes**: `xl` is the default. `sm`, `md` and `lg` are as tall as the other fields of the same size, for a form where the code is one field among others.
+
+```tsx
+<OtpInput label="Small" digitLabel={digitLabel} size="sm" />
+<OtpInput label="Medium" digitLabel={digitLabel} size="md" />
+<OtpInput label="Large" digitLabel={digitLabel} size="lg" />
+<OtpInput label="Extra large" digitLabel={digitLabel} />
 ```
 
 **Required, error and disabled**: The same label, hint and error as the other fields. `length` sets how many boxes.

@@ -7,6 +7,54 @@
 import * as React_2 from 'react';
 
 // @public (undocumented)
+export const Accordion: typeof AccordionRoot & {
+    Item: typeof Item;
+};
+
+// @public (undocumented)
+export interface AccordionBaseProps extends Omit<React_2.HTMLAttributes<HTMLDivElement>, 'defaultValue' | 'onChange'> {
+    // (undocumented)
+    children?: React_2.ReactNode;
+    headingLevel?: 2 | 3 | 4 | 5 | 6;
+    // (undocumented)
+    size?: AccordionSize;
+    variant?: AccordionVariant;
+}
+
+// @public (undocumented)
+export interface AccordionItemProps extends Omit<React_2.HTMLAttributes<HTMLDivElement>, 'title'> {
+    // (undocumented)
+    children?: React_2.ReactNode;
+    description?: React_2.ReactNode;
+    // (undocumented)
+    disabled?: boolean;
+    icon?: React_2.ReactNode;
+    meta?: React_2.ReactNode;
+    // (undocumented)
+    title: React_2.ReactNode;
+    value: string;
+}
+
+// @public (undocumented)
+export type AccordionProps = AccordionBaseProps & ({
+    multiple?: false;
+    value?: string | null;
+    defaultValue?: string | null;
+    onChange?: (value: string | null) => void;
+} | {
+    multiple: true;
+    value?: string[];
+    defaultValue?: string[];
+    onChange?: (value: string[]) => void;
+});
+
+// @public (undocumented)
+export type AccordionSize = 'sm' | 'md' | 'lg';
+
+// @public (undocumented)
+export type AccordionVariant = 'contained' | 'separated' | 'divided';
+
+// @public (undocumented)
 export function ActionCard(input: ActionCardProps): React_2.JSX.Element;
 
 // @public
@@ -156,7 +204,7 @@ export interface BadgeProps extends React_2.HTMLAttributes<HTMLSpanElement> {
 
 // @public (undocumented)
 export const BottomNav: typeof BottomNavRoot & {
-    Item: typeof Item;
+    Item: typeof Item_2;
 };
 
 // @public (undocumented)
@@ -287,6 +335,35 @@ export interface CheckboxProps extends Omit<React_2.InputHTMLAttributes<HTMLInpu
     label?: string;
     preserveHelperSpace?: boolean;
     size?: 'sm' | 'md';
+}
+
+// @public (undocumented)
+export const Collapsible: typeof CollapsibleRoot & {
+    Trigger: typeof Trigger;
+    Content: typeof Content;
+};
+
+// @public
+export type CollapsibleContentProps = Omit<React_2.HTMLAttributes<HTMLDivElement>, 'hidden'>;
+
+// @public (undocumented)
+export interface CollapsibleProps extends React_2.HTMLAttributes<HTMLDivElement> {
+    // (undocumented)
+    children?: React_2.ReactNode;
+    defaultOpen?: boolean;
+    disabled?: boolean;
+    // (undocumented)
+    onOpenChange?: (open: boolean) => void;
+    open?: boolean;
+}
+
+// @public (undocumented)
+export interface CollapsibleTriggerProps extends React_2.ButtonHTMLAttributes<HTMLButtonElement> {
+    asChild?: boolean;
+    chevron?: 'start' | 'end' | 'none';
+    // (undocumented)
+    children?: React_2.ReactNode;
+    headingLevel?: 2 | 3 | 4 | 5 | 6;
 }
 
 // @public
@@ -819,7 +896,7 @@ export interface SelectProps {
 // @public (undocumented)
 export const SidebarNav: typeof SidebarNavRoot & {
     Section: typeof Section;
-    Item: typeof Item_2;
+    Item: typeof Item_3;
     SubItem: typeof SubItem;
 };
 

@@ -15,7 +15,7 @@ export default function DesignSystemOverview() {
       intro={
         <>
           <p style={{ margin: 0 }}>
-            25 token-driven React primitives for the Sereno scheduling platform. Minimal, clean, native dark mode. Every component
+            {COMPONENTS.length} token-driven React primitives for the Sereno scheduling platform. Minimal, clean, native dark mode. Every component
             below has a live preview, a props table and usage examples, toggle the theme in the top-right to see light and dark.
           </p>
           <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
