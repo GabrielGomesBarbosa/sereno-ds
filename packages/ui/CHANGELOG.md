@@ -1,5 +1,11 @@
 # @sereno-ds/ui
 
+## 0.62.1
+
+### Patch Changes
+
+- a57e342: Internal cleanup: the calendar, `Autocomplete`, `Select`, `Checkbox` and `Radio` are split into smaller files. No change in behaviour, looks or API.
+
 ## 0.62.0
 
 ### Minor Changes
