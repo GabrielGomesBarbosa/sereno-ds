@@ -27,11 +27,11 @@
     "count": 1,
     "reason": "The width of the toast: a content width."
   },
-  "forms/Autocomplete.tsx | width: 18": {
+  "forms/_internal/AutocompleteList.tsx | width: 18": {
     "count": 1,
     "reason": "The loading spinner: a graphic of the size of an icon, and icons do not scale."
   },
-  "forms/Autocomplete.tsx | height: 18": {
+  "forms/_internal/AutocompleteList.tsx | height: 18": {
     "count": 1,
     "reason": "The loading spinner: a graphic of the size of an icon, and icons do not scale."
   },
@@ -39,11 +39,11 @@
     "count": 1,
     "reason": "The minimum width of the menu: a content width."
   },
-  "forms/_internal/CalendarGrid.tsx | gap: 4": {
+  "forms/_internal/CalendarDayCell.tsx | gap: 4": {
     "count": 1,
     "reason": "The gap between the day dots: the dots are fixed graphics."
   },
-  "forms/_internal/CalendarGrid.tsx | minHeight: 12": {
+  "forms/_internal/CalendarDayCell.tsx | minHeight: 12": {
     "count": 1,
     "reason": "The room kept for the row of day dots: the dots are fixed graphics."
   },

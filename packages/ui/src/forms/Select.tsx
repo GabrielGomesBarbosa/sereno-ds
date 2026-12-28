@@ -9,11 +9,13 @@ import { useCoarsePointer } from '../_internal/useCoarsePointer';
 import { useMenuPlacement } from '../_internal/useMenuPlacement';
 import { useOutsidePress } from '../_internal/useOutsidePress';
 import { useRevealActive } from '../_internal/useRevealActive';
+import { popupPosition } from '../_internal/popupPosition';
 import { MenuOption, menuListStyle, menuRowPadY, menuSurfaceStyle } from '../_internal/MenuOption';
 import { Field } from '../_internal/Field';
 import { fieldA11y } from '../_internal/fieldA11y';
 import { fieldBoxStyle } from './_internal/fieldBoxStyle';
 import { fieldBoxProps } from './_internal/fieldFrame';
+import { SelectSheet } from './_internal/SelectSheet';
 
 export interface SelectOption {
   value: string;
@@ -246,6 +248,13 @@ function CustomSelect({
     />
   ));
 
+  // The mouse dropdown, under the field or, inside a Dialog, portalled: the same list either way.
+  const dropdown = place && (
+    <ul ref={panelRef} id={listboxId} role="listbox" tabIndex={-1} style={sx({ ...listStyleBase, ...popupPosition(place), maxHeight: place.maxH })}>
+      {optionRows}
+    </ul>
+  );
+
   return (
     <div style={sx({ position: 'relative', width: '100%' })}>
       <button
@@ -310,115 +319,13 @@ function CustomSelect({
 
       {open && mounted && coarse &&
         createPortal(
-          <div
-            role="presentation"
-            onClick={() => closeMenu()}
-            style={sx({
-              position: 'fixed',
-              inset: 0,
-              zIndex: 1100,
-              display: 'flex',
-              alignItems: 'flex-end',
-              background: 'var(--bg-overlay)',
-              backdropFilter: 'blur(2px)',
-              animation: 'sereno-fade-in var(--duration-fast) var(--ease-standard)',
-            })}
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              style={sx({
-                width: '100%',
-                maxHeight: '70dvh',
-                display: 'flex',
-                flexDirection: 'column',
-                background: 'var(--bg-surface)',
-                borderRadius: 'var(--radius-sheet) var(--radius-sheet) 0 0',
-                boxShadow: 'var(--shadow-sheet)',
-                paddingBottom: 'env(safe-area-inset-bottom)',
-                animation: 'sereno-slide-up var(--duration-sheet) var(--ease-gentle)',
-              })}
-            >
-              {label && (
-                <div
-                  style={sx({
-                    flex: '0 0 auto',
-                    padding: 'var(--space-3) var(--space-4)',
-                    borderBottom: 'var(--border-width-hairline) solid var(--border-subtle)',
-                    fontFamily: 'var(--font-body)',
-                    fontSize: 'var(--text-base)',
-                    fontWeight: 'var(--weight-semibold)',
-                    letterSpacing: 'var(--tracking-snug)',
-                    color: 'var(--text-primary)',
-                  })}
-                >
-                  {label}
-                </div>
-              )}
-              <ul
-                ref={panelRef}
-                id={listboxId}
-                role="listbox"
-                aria-label={label}
-                tabIndex={-1}
-                style={sx({
-                  ...listStyleBase,
-                  flex: '1 1 auto',
-                  minHeight: 0,
-                  border: 'none',
-                  borderRadius: 0,
-                  boxShadow: 'none',
-                  background: 'transparent',
-                  padding: 'var(--space-2)',
-                  overscrollBehavior: 'contain', // don't chain the list's scroll to the page
-                })}
-              >
-                {optionRows}
-              </ul>
-            </div>
-          </div>,
-          document.body,
-        )}
-      {open && !coarse && place && place.strategy === 'inline' && (
-        <ul
-          ref={panelRef}
-          id={listboxId}
-          role="listbox"
-          tabIndex={-1}
-          style={sx({
-            ...listStyleBase,
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            ...(place.above ? { bottom: 'calc(100% + 6px * var(--scaling))' } : { top: 'calc(100% + 6px * var(--scaling))' }),
-            maxHeight: place.maxH,
-            zIndex: 100,
-          })}
-        >
-          {optionRows}
-        </ul>
-      )}
-      {open && !coarse && mounted && place && place.strategy === 'fixed' &&
-        createPortal(
-          <ul
-            ref={panelRef}
-            id={listboxId}
-            role="listbox"
-            tabIndex={-1}
-            style={sx({
-              ...listStyleBase,
-              position: 'fixed',
-              top: place.top,
-              left: place.left,
-              width: place.width,
-              ...(place.above ? { transform: 'translateY(-100%)' } : null),
-              maxHeight: place.maxH,
-              zIndex: 1100,
-            })}
-          >
+          <SelectSheet label={label} listboxId={listboxId} panelRef={panelRef} listStyle={listStyleBase} onClose={() => closeMenu()}>
             {optionRows}
-          </ul>,
+          </SelectSheet>,
           document.body,
         )}
+      {open && !coarse && place?.strategy === 'inline' && dropdown}
+      {open && !coarse && mounted && place?.strategy === 'fixed' && createPortal(dropdown, document.body)}
     </div>
   );
 }

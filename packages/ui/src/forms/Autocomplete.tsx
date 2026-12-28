@@ -7,15 +7,17 @@ import { sx } from '../_internal/style';
 import { srOnlyStyle } from '../_internal/srOnly';
 import { Field } from '../_internal/Field';
 import { fieldA11y } from '../_internal/fieldA11y';
-import { useIsoLayoutEffect } from '../_internal/useIsoLayoutEffect';
 import { useLatest } from '../_internal/useLatest';
 import { useCoarsePointer } from '../_internal/useCoarsePointer';
 import { useMenuPlacement } from '../_internal/useMenuPlacement';
 import { useOutsidePress } from '../_internal/useOutsidePress';
 import { revealInList, useRevealActive } from '../_internal/useRevealActive';
-import { MenuOption, menuListStyle, menuRowPadY, menuSurfaceStyle } from '../_internal/MenuOption';
 import { fieldBoxStyle } from './_internal/fieldBoxStyle';
 import { fieldBoxProps } from './_internal/fieldFrame';
+import { AutocompleteList } from './_internal/AutocompleteList';
+import { narrow } from './_internal/autocompleteFilter';
+import { useAutocompleteSearch } from './_internal/useAutocompleteSearch';
+import { useListPaging } from './_internal/useListPaging';
 
 export interface AutocompleteOption {
   value: string;
@@ -141,24 +143,6 @@ export interface AutocompleteProps {
   labels?: Partial<AutocompleteLabels>;
 }
 
-/** How close to the end of the list, in rows, `onReachEnd` fires. */
-const REACH_ROWS = 5;
-
-const MARKS = /[̀-ͯ]/g;
-const plain = (s: string) => s.normalize('NFD').replace(MARKS, '').toLowerCase();
-
-function narrow(
-  options: AutocompleteOption[],
-  filter: AutocompleteProps['filter'],
-  query: string,
-): AutocompleteOption[] {
-  if (filter === false) return options;
-  const q = query.trim();
-  if (!q) return options;
-  if (typeof filter === 'function') return options.filter((o) => filter(o, query));
-  const needle = plain(q);
-  return options.filter((o) => plain(o.label).includes(needle));
-}
 
 /**
  * `ref` reaches the hidden `<input type="hidden">` that mirrors the chosen value (rendered only
@@ -245,20 +229,7 @@ export const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps
   }, [open, onOpenChangeRef]);
 
   // ── search: told to the app when the query changes, debounced while typing ──
-  const onSearchRef = useLatest(onSearch);
-  const searchTimer = React.useRef<number | undefined>(undefined);
-  const toldQuery = React.useRef('');
-  React.useEffect(() => () => window.clearTimeout(searchTimer.current), []);
-  const search = (q: string, immediate: boolean) => {
-    window.clearTimeout(searchTimer.current);
-    const run = () => {
-      if (q === toldQuery.current) return;
-      toldQuery.current = q;
-      onSearchRef.current?.(q);
-    };
-    if (immediate) run();
-    else searchTimer.current = window.setTimeout(run, debounce);
-  };
+  const search = useAutocompleteSearch(onSearch, debounce);
 
   /** The box goes back to the chosen label: closes the list, drops what was typed, resets the query. */
   const settle = () => {
@@ -280,34 +251,7 @@ export const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps
   useRevealActive(open, activeId, place, revealInList, (el) => !activeFromOpen.current || (el.parentElement?.scrollTop ?? 0) === 0);
 
   // ── pagination: ask for more once the list is near its end ──
-  const onReachEndRef = useLatest(onReachEnd);
-  const askedFor = React.useRef<string | null>(null);
-  // What the list is, for "once per size": a new search that happens to return as many rows is a new list.
-  const shape = options.length + '|' + (options[0]?.value ?? '') + '|' + (options[options.length - 1]?.value ?? '');
-  useIsoLayoutEffect(() => {
-    if (!open) {
-      askedFor.current = null;
-      return;
-    }
-    const list = listRef.current;
-    if (!list || rows === 0) return;
-    const check = () => {
-      if (loading || !onReachEndRef.current || askedFor.current === shape) return;
-      const remaining = list.scrollHeight - list.scrollTop - list.clientHeight;
-      if (remaining > (list.scrollHeight / rows) * REACH_ROWS) return;
-      askedFor.current = shape;
-      onReachEndRef.current();
-    };
-    check();
-    list.addEventListener('scroll', check, { passive: true });
-    return () => list.removeEventListener('scroll', check);
-  }, [open, loading, shape, place, rows, onReachEndRef]);
-
-  // A new search starts at the top.
-  const firstValue = options[0]?.value;
-  useIsoLayoutEffect(() => {
-    if (draft !== null && listRef.current) listRef.current.scrollTop = 0;
-  }, [draft, firstValue]);
+  useListPaging({ open, loading, rows, options, draft, place, listRef, onReachEnd });
 
   // iOS keeps the keyboard (and the field) up when you tap on plain page: close on any press outside.
   useOutsidePress(open, [boxRef, panelRef], () => settle());
@@ -427,106 +371,27 @@ export const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps
   const selectOnClick = React.useRef(false);
 
   const fieldAria = fieldA11y(rid, { hint, error, required });
-  const rowPadY = menuRowPadY(coarse, size);
   const fontSize = size === 'sm' ? 'var(--text-sm)' : 'var(--text-base)';
   const showClear = clearable && !disabled && text !== '';
 
   const list = (
-    <div
-      ref={panelRef}
-      // Keeps the focus in the text box: pressing the list (or its scrollbar) must not blur it.
-      onMouseDown={(e) => e.preventDefault()}
-      style={sx({
-        ...menuSurfaceStyle(size, coarse),
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-        maxHeight: place?.maxH,
-        ...(place?.strategy === 'fixed'
-          ? {
-              position: 'fixed',
-              top: place.top,
-              left: place.left,
-              width: place.width,
-              ...(place.above ? { transform: 'translateY(-100%)' } : null),
-              zIndex: 1100,
-            }
-          : {
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              ...(place?.above ? { bottom: 'calc(100% + 6px * var(--scaling))' } : { top: 'calc(100% + 6px * var(--scaling))' }),
-              zIndex: 100,
-            }),
-      })}
-    >
-      <ul
-        ref={listRef}
-        id={listboxId}
-        role="listbox"
-        aria-label={ariaLabel ?? label}
-        aria-busy={loading || undefined}
-        tabIndex={-1}
-        style={sx({
-          ...menuListStyle,
-          position: 'relative', // so an option's offsetTop is measured from the list
-          flex: '1 1 auto',
-          minHeight: 0,
-          padding: rows ? 'var(--space-1)' : 0,
-          overscrollBehavior: 'contain', // don't chain the list's scroll to the page
-        })}
-      >
-        {visible.map((o, i) => (
-          <MenuOption
-            key={o.value}
-            id={`${rid}-opt-${i}`}
-            label={o.label}
-            selected={o.value === selectedKey}
-            active={i === activeIndex}
-            disabled={o.disabled}
-            coarse={coarse}
-            padY={rowPadY}
-            // Pointer *move*, not enter: a list that scrolls under a still mouse (the keyboard
-            // revealing a row) must not hand the highlight to whatever slid beneath it.
-            onPointerMove={() => !o.disabled && pick(o.value)}
-            onClick={() => choose(o)}
-          />
-        ))}
-      </ul>
-      {status && (
-        // Loading is a lone spinner, no text and no rule above it: a screen reader gets the words from the
-        // live region below, and this is for the eye. "No results" is the same row with words.
-        <div
-          aria-hidden="true"
-          style={sx({
-            flex: '0 0 auto',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            minHeight: coarse ? 44 : undefined,
-            padding: 'var(--space-3)',
-            color: 'var(--text-muted)',
-            fontSize: coarse ? 'var(--text-base)' : 'var(--text-sm)',
-          })}
-        >
-          {loading ? (
-            <span
-              style={sx({
-                flex: '0 0 auto',
-                width: 18,
-                height: 18,
-                borderRadius: '999px',
-                border: '2px solid var(--border-default)',
-                borderTopColor: 'var(--text-brand)',
-                animation: 'sereno-spin .7s linear infinite',
-              })}
-            />
-          ) : (
-            status
-          )}
-        </div>
-      )}
-    </div>
+    <AutocompleteList
+      panelRef={panelRef}
+      listRef={listRef}
+      size={size}
+      coarse={coarse}
+      place={place}
+      rid={rid}
+      listboxId={listboxId}
+      label={ariaLabel ?? label}
+      loading={loading}
+      status={status}
+      visible={visible}
+      selectedKey={selectedKey}
+      activeIndex={activeIndex}
+      onPoint={pick}
+      onChoose={choose}
+    />
   );
 
   return (
