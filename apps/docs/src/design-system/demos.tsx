@@ -31,6 +31,7 @@ import { dateTimePickerDemos } from './demos/date-time-picker';
 import { datePickerDemos } from './demos/date-picker';
 import { dateRangePickerDemos } from './demos/date-range-picker';
 import { calendarLegendDemos } from './demos/calendar-legend';
+import { dateStripDemos } from './demos/date-strip';
 import { colorPickerDemos } from './demos/color-picker';
 import { topBarDemos } from './demos/top-bar';
 import { tabsDemos } from './demos/tabs';
@@ -79,6 +80,7 @@ export const DEMOS: Record<string, Record<string, React.FC>> = {
   'date-time-picker': dateTimePickerDemos,
   'date-picker': datePickerDemos,
   'date-range-picker': dateRangePickerDemos,
+  'date-strip': dateStripDemos,
   'calendar-legend': calendarLegendDemos,
   'color-picker': colorPickerDemos,
   'top-bar': topBarDemos,

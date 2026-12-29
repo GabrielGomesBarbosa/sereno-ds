@@ -30,6 +30,7 @@ export function CalendarDays({
   renderDay,
   dayDots,
   dayDotLabel,
+  dayLabel,
   squareCells,
   trimEmptyRows,
 }: {
@@ -54,6 +55,7 @@ export function CalendarDays({
   renderDay?: (day: number, context: CalendarDayContext) => React.ReactNode;
   dayDots?: CalendarDayDots;
   dayDotLabel?: string;
+  dayLabel?: (day: number) => string;
   squareCells: boolean;
   trimEmptyRows: boolean;
 }) {
@@ -147,6 +149,7 @@ export function CalendarDays({
               extra={extra}
               dot={dot}
               dayDotLabel={dayDotLabel}
+              label={dayLabel?.(d)}
               hasSlot={hasSlot}
               cellSizing={cellSizing}
               rovingDay={rovingDay}

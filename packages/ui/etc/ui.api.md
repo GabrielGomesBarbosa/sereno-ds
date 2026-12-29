@@ -289,6 +289,7 @@ export namespace CalendarLegend {
 
 // @public (undocumented)
 export interface CalendarLegendItem {
+    availability?: 'few' | 'many';
     dot?: boolean | CalendarDotTone;
     // (undocumented)
     label: string;
@@ -410,6 +411,9 @@ export interface ColorSwatch {
 }
 
 // @public
+export type DateAvailability = 'none' | 'few' | 'many';
+
+// @public
 export const DatePicker: React_2.ForwardRefExoticComponent<DatePickerProps & React_2.RefAttributes<DatePickerHandle>>;
 
 // @public
@@ -500,6 +504,31 @@ export interface DateRangePickerProps {
     // (undocumented)
     size?: 'sm' | 'md' | 'lg';
     value?: DateRange;
+}
+
+// @public (undocumented)
+export const DateStrip: React_2.ForwardRefExoticComponent<DateStripProps & React_2.RefAttributes<HTMLDivElement>>;
+
+// @public
+export interface DateStripProps extends Omit<React_2.HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
+    availability?: Readonly<Record<string, DateAvailability>>;
+    availabilityLabels?: Partial<Record<DateAvailability, string>>;
+    closed?: readonly string[];
+    defaultValue?: string;
+    defaultView?: 'strip' | 'month';
+    locale?: 'pt-BR' | 'en';
+    max?: string;
+    min?: string;
+    // (undocumented)
+    onChange?: (date: string) => void;
+    onRangeChange?: (from: string, to: string) => void;
+    // (undocumented)
+    onViewChange?: (view: 'strip' | 'month') => void;
+    today?: string;
+    unavailable?: readonly string[];
+    value?: string | null;
+    // (undocumented)
+    view?: 'strip' | 'month';
 }
 
 // @public

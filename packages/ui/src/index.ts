@@ -46,6 +46,7 @@ export {
   type CalendarDotTone,
 } from './forms/DateTimePicker';
 export { CalendarLegend, type CalendarLegendProps, type CalendarLegendItem } from './forms/CalendarLegend';
+export { DateStrip, type DateStripProps, type DateAvailability } from './forms/DateStrip';
 export { DatePicker, type DatePickerProps, type DatePickerHandle } from './forms/DatePicker';
 export { DateRangePicker, type DateRangePickerProps, type DateRangePickerHandle, type DateRange } from './forms/DateRangePicker';
 export { ColorPicker, type ColorPickerProps, type ColorSwatch } from './forms/ColorPicker';

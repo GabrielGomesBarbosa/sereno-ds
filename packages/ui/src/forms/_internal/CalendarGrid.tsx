@@ -23,6 +23,10 @@ import { useRovingDay } from './useRovingDay';
 export interface CalendarGridProps {
   year?: number;
   month?: number;
+  /** The day taken as today, ISO "YYYY-MM-DD". Defaults to the browser's. */
+  today?: string;
+  /** The whole accessible name of a day, in place of its number and what is under it (`DateStrip`). */
+  dayLabel?: (day: number) => string;
   selectedDate?: number;
   /**
    * Draw a range instead of one picked day (`DateRangePicker`): the two ends like a picked day, the days between as a
@@ -79,6 +83,8 @@ export interface CalendarGridProps {
 export function CalendarGrid({
   year,
   month,
+  today,
+  dayLabel,
   selectedDate,
   range: rangeValue,
   unavailable = [],
@@ -94,7 +100,7 @@ export function CalendarGrid({
   locale = 'pt-BR',
 }: CalendarGridProps) {
   const t = CALENDAR_TEXT[locale];
-  const { now, range, initialIndex, viewIndex, setViewIndex, viewYear, viewMonth } = useCalendarView({ year, month, min, max, onMonthChange });
+  const { now, range, initialIndex, viewIndex, setViewIndex, viewYear, viewMonth } = useCalendarView({ year, month, today, min, max, onMonthChange });
   const { gridRef, first, total, rovingDay, setActiveDay, onGridKeyDown } = useRovingDay({
     selectedDate,
     now,
@@ -135,6 +141,7 @@ export function CalendarGrid({
         renderDay={renderDay}
         dayDots={dayDots}
         dayDotLabel={dayDotLabel}
+        dayLabel={dayLabel}
         squareCells={squareCells}
         trimEmptyRows={trimEmptyRows}
       />

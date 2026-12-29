@@ -11,7 +11,7 @@ Shared by `Badge`, `Alert` and `Toast`: the same five words everywhere: `success
 ## Categories
 
 - **Core**: Actions, status pills and identity. (Typography, Button, IconButton, Badge, StatusDot, Card, Collapsible, Accordion, ActionCard, StatCard, Divider, Avatar, Brand, Menu, Table)
-- **Forms**: Fields, selects, toggles and the calendar. (Input, Textarea, Select, Autocomplete, Checkbox, Radio, Switch, DateTimePicker, DatePicker, DateRangePicker, CalendarLegend, ColorPicker, FileUpload, AvatarUpload, SearchInput, OtpInput)
+- **Forms**: Fields, selects, toggles and the calendar. (Input, Textarea, Select, Autocomplete, Checkbox, Radio, Switch, DateTimePicker, DatePicker, DateRangePicker, DateStrip, CalendarLegend, ColorPicker, FileUpload, AvatarUpload, SearchInput, OtpInput)
 - **Navigation**: Headers, tabs and progress. (TopBar, Tabs, BottomNav, SidebarNav, Stepper, Pagination)
 - **Feedback**: Notices, confirmations and loading. (Alert, Toast, Dialog, Drawer, Skeleton, EmptyState)
 
@@ -2110,6 +2110,88 @@ Don't:
 - Presets such as "last 7 days": put your own buttons next to it and set the value.
 - Setting `locale="en"` in the real product. Sereno is pt-BR only; the prop exists for this docs site.
 
+### DateStrip
+
+One row of days that shows which still have room, with the whole month one button away. For booking, above all on a phone, where a month grid takes the screen.
+
+#### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value / onChange` | `string \| null / (date) => void` | - | The selected day, ISO "YYYY-MM-DD" (the strip crosses months, so a day number would not be enough). `null` for none. |
+| `defaultValue` | `string` | - | The first selected day when the component is not controlled. |
+| `min / max` | `string` | - | First and last day that can be picked. The strip starts at `min`; the arrows and the month view stop at both. With no `min` it starts today and can go back. |
+| `today` | `string` | `the browser's` | The day marked as today. An app in another time zone passes its own. |
+| `availability` | `Record<string, 'none' \| 'few' \| 'many'>` | - | How full each day is. `many` draws a bar, `few` a dot, `none` turns the day off. A day that is not listed can still be picked and has no mark. |
+| `availabilityLabels` | `Partial<Record<level, string>>` | - | What a screen reader says for each level. Defaults to the `locale`'s text ("Many times free", "Few times free", "no times free"). |
+| `unavailable` | `string[]` | - | Days shown but off. |
+| `closed` | `string[]` | - | Days the place is closed: off, with the word "Closed" under the number, in both views. |
+| `onRangeChange` | `(from, to) => void` | - | The days on screen, also when it first shows, in both views: load their availability here. |
+| `view / onViewChange` | `'strip' \| 'month' / (view) => void` | - | Controls which of the two is shown. |
+| `defaultView` | `'strip' \| 'month'` | `'strip'` | The view it starts on when `view` is not given. |
+| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Language of the days, the months and the labels. |
+| `className / style / …` | `-` | - | Passed to the root, a `div` with `role="group"`. Give it an `aria-label` to name it better. |
+
+#### Examples
+
+**Basic**: A bar for many free times, a dot for few: the shape differs, so colour is not the only cue. A `CalendarLegend` says what they mean. As many days as the width holds, from 4 to 7.
+
+```tsx
+<DateStrip value={day} onChange={setDay} min={today} availability={availability} />
+<CalendarLegend
+  items={[
+    { label: 'Many times free', availability: 'many' },
+    { label: 'Few times free', availability: 'few' },
+  ]}
+/>
+```
+
+**Limits**: Nothing before `min` or after `max`: the strip starts at the first, and the arrows stop at both.
+
+```tsx
+<DateStrip min="2026-06-17" max="2026-07-05" />
+```
+
+**Closed and unavailable**: Closed says so under the number. A day in `unavailable`, or with the level `none`, is only off.
+
+```tsx
+<DateStrip closed={sundays} unavailable={['2026-06-17']} availability={availability} />
+```
+
+**Month view**: The calendar button swaps the strip for the month, with the same limits, days off and marks. A day picked there goes back to the strip.
+
+```tsx
+<DateStrip defaultView="month" value={day} onChange={setDay} closed={sundays} availability={availability} />
+```
+
+**The days on screen**: `onRangeChange` says which days are showing, so their availability can be loaded page by page.
+
+```tsx
+<DateStrip onRangeChange={(from, to) => loadAvailability(from, to)} />
+```
+
+**In a dialog**: It has no frame of its own, so it sits in a dialog, a drawer or a card.
+
+```tsx
+<Dialog open={open} onClose={close}>
+  <Dialog.Header title="New booking" />
+  <Dialog.Body>
+    <DateStrip value={day} onChange={setDay} availability={availability} />
+  </Dialog.Body>
+</Dialog>
+```
+
+#### Guidelines
+
+Do:
+- A `min` that is the first day with a free time, so the strip does not open on days that are gone.
+- A `CalendarLegend` under it whenever `availability` is used.
+- Load the levels in `onRangeChange`: a day not listed yet can still be picked.
+
+Don't:
+- Time slots inside it: show them below, for the day picked.
+- Using it to pick a date far away, a birth date for one: that is a `DatePicker`.
+
 ### CalendarLegend
 
 The footer that explains what a calendar marks: the dots under the days and the ring around today. Draws the same dot and the same ring the calendar does.
@@ -2118,7 +2200,7 @@ The footer that explains what a calendar marks: the dots under the days and the 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | `{ label: string; dot?: boolean \| tone; outline?: boolean }[]` | - | One entry per thing the calendar marks. `dot` draws the filled dot of `dayDots` (`true` is the primary color; a tone picks `success`, `warning`, `error` or `info`). `outline` draws the thin ring around today; with `dot` as well, the dot sits inside the ring. An item with neither is just its label. |
+| `items` | `{ label: string; dot?: boolean \| tone; outline?: boolean; availability?: 'many' \| 'few' }[]` | - | One entry per thing the calendar marks. `dot` draws the filled dot of `dayDots` (`true` is the primary color; a tone picks `success`, `warning`, `error` or `info`). `outline` draws the thin ring around today; with `dot` as well, the dot sits inside the ring. `availability`, used alone, draws the mark of a `DateStrip`: a bar for `many`, a dot for `few`. An item with none of them is just its label. |
 | `className / style / …` | `-` | - | Passed to the list (a `ul`). Your `style` comes last. It centers and wraps, so it fits a narrow screen. |
 
 #### Examples

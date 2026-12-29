@@ -19,6 +19,7 @@ export function CalendarDayCell({
   extra,
   dot,
   dayDotLabel,
+  label,
   hasSlot,
   cellSizing,
   rovingDay,
@@ -37,6 +38,8 @@ export function CalendarDayCell({
   extra?: React.ReactNode;
   dot: ReturnType<typeof dotFor>;
   dayDotLabel?: string;
+  /** The whole accessible name, when the number and what is under it are not enough. */
+  label?: string;
   hasSlot: boolean;
   cellSizing: React.CSSProperties;
   rovingDay: number;
@@ -47,6 +50,7 @@ export function CalendarDayCell({
     <button
       type="button"
       data-day={d}
+      aria-label={label}
       // Not the native `disabled` - an unavailable day stays a real,
       // focusable stop on the roving cursor (aria-disabled only) so
       // arrow-key navigation can still land on it and the user can

@@ -7,7 +7,7 @@ export const calendarLegendMeta: ComponentMeta = {
   category: 'forms',
   summary: 'The footer that explains what a calendar marks: the dots under the days and the ring around today. Draws the same dot and the same ring the calendar does.',
   props: [
-    R('items', '{ label: string; dot?: boolean | tone; outline?: boolean }[]', 'One entry per thing the calendar marks. `dot` draws the filled dot of `dayDots` (`true` is the primary color; a tone picks `success`, `warning`, `error` or `info`). `outline` draws the thin ring around today; with `dot` as well, the dot sits inside the ring. An item with neither is just its label.'),
+    R('items', "{ label: string; dot?: boolean | tone; outline?: boolean; availability?: 'many' | 'few' }[]", 'One entry per thing the calendar marks. `dot` draws the filled dot of `dayDots` (`true` is the primary color; a tone picks `success`, `warning`, `error` or `info`). `outline` draws the thin ring around today; with `dot` as well, the dot sits inside the ring. `availability`, used alone, draws the mark of a `DateStrip`: a bar for `many`, a dot for `few`. An item with none of them is just its label.'),
     R('className / style / …', '-', 'Passed to the list (a `ul`). Your `style` comes last. It centers and wraps, so it fits a narrow screen.'),
   ],
   code: `<CalendarLegend
