@@ -29,6 +29,7 @@ import { dateTimePickerMeta } from './catalog/date-time-picker';
 import { datePickerMeta } from './catalog/date-picker';
 import { dateRangePickerMeta } from './catalog/date-range-picker';
 import { calendarLegendMeta } from './catalog/calendar-legend';
+import { dateStripMeta } from './catalog/date-strip';
 import { colorPickerMeta } from './catalog/color-picker';
 import { fileUploadMeta } from './catalog/file-upload';
 import { avatarUploadMeta } from './catalog/avatar-upload';
@@ -119,6 +120,7 @@ export const COMPONENTS: ComponentMeta[] = [
   dateTimePickerMeta,
   datePickerMeta,
   dateRangePickerMeta,
+  dateStripMeta,
   calendarLegendMeta,
   colorPickerMeta,
   fileUploadMeta,

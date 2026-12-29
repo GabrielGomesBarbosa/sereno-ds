@@ -1,23 +1,28 @@
 'use client';
 
 import * as React from 'react';
-import { calendarRange, clampIndex } from './calendarRange';
+import { calendarRange, clampIndex, parseISODate } from './calendarRange';
 
 /** The month on screen: kept inside `min` .. `max`, and told to the caller when it changes. */
 export function useCalendarView({
   year,
   month,
+  today,
   min,
   max,
   onMonthChange,
 }: {
   year?: number;
   month?: number;
+  today?: string;
   min?: string;
   max?: string;
   onMonthChange?: (year: number, month: number) => void;
 }) {
-  const now = React.useMemo(() => new Date(), []);
+  const now = React.useMemo(() => {
+    const given = parseISODate(today);
+    return given ? new Date(given.year, given.month, given.day) : new Date();
+  }, [today]);
   // One integer for the visible month - `year*12 + month`. Keeps ‹ / › arithmetic
   // (and rapid clicks) correct across year boundaries with no Date() juggling.
   // `year` / `month` are the *initial* view; the component then owns it. A

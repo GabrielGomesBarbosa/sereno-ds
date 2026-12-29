@@ -10,6 +10,7 @@ attr data-fill
 attr data-in-range
 attr data-interactive
 attr data-leaving
+attr data-level
 attr data-paused
 attr data-preview
 attr data-preview-end
@@ -65,6 +66,15 @@ class sereno-color-swatch
 class sereno-color-swatches
 class sereno-color-thumb
 class sereno-color-trigger
+class sereno-datestrip-closed
+class sereno-datestrip-day
+class sereno-datestrip-days
+class sereno-datestrip-header
+class sereno-datestrip-number
+class sereno-datestrip-title
+class sereno-datestrip-under
+class sereno-datestrip-weekday
+class sereno-day-mark
 class sereno-dialog-close
 class sereno-dialog-footer
 class sereno-dismiss

@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { sx } from '../_internal/style';
 import { Typography } from '../core/Typography';
+import { AvailabilityMark } from './_internal/AvailabilityMark';
 import { dotProps, TODAY_RING, type CalendarDotTone } from './_internal/calendarDots';
 
 export interface CalendarLegendItem {
@@ -14,16 +15,19 @@ export interface CalendarLegendItem {
   dot?: boolean | CalendarDotTone;
   /** The thin ring the calendar draws around today. Together with `dot`, the dot sits inside the ring. */
   outline?: boolean;
+  /** The mark a `DateStrip` draws for how full a day is: a bar for `many`, a small dot for `few`. Used alone. */
+  availability?: 'few' | 'many';
 }
 
 export interface CalendarLegendProps extends Omit<React.HTMLAttributes<HTMLUListElement>, 'children'> {
-  /** One entry per thing the calendar marks. An item with neither `dot` nor `outline` is just its label. */
+  /** One entry per thing the calendar marks. An item with none of `dot`, `outline` and `availability` is just its label. */
   items: CalendarLegendItem[];
 }
 
 const RING = 12;
 
-function Swatch({ dot, outline }: Pick<CalendarLegendItem, 'dot' | 'outline'>) {
+function Swatch({ dot, outline, availability }: Pick<CalendarLegendItem, 'dot' | 'outline' | 'availability'>) {
+  if (availability) return <AvailabilityMark level={availability} />;
   const tone: CalendarDotTone = typeof dot === 'string' ? dot : 'brand';
   const dotEl = dot ? <span {...dotProps(tone)} /> : null;
   if (!outline) return dotEl;
@@ -72,9 +76,9 @@ export function CalendarLegend({ items, style, ...rest }: CalendarLegendProps) {
     >
       {items.map((item, i) => (
         <li key={i} style={sx({ display: 'inline-flex', alignItems: 'center', gap: 'calc(6px * var(--scaling))' })}>
-          {item.dot || item.outline ? (
+          {item.dot || item.outline || item.availability ? (
             <span aria-hidden style={sx({ display: 'inline-flex' })}>
-              <Swatch dot={item.dot} outline={item.outline} />
+              <Swatch dot={item.dot} outline={item.outline} availability={item.availability} />
             </span>
           ) : null}
           <Typography as="span" variant="caption" color="secondary">

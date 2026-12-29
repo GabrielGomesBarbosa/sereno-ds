@@ -506,6 +506,52 @@ textarea.sereno-field {
    inline (a tone, or the text colour on the picked day) and its corners are here, so the forced-colors rules below can
    replace the fill and the shape: an inline `background` or `border-radius` would beat them. */
 .sereno-dtp-dot { background: var(--sd-dot); border-radius: var(--radius-pill); }
+/* ── DateStrip (#252) ───────────────────────────────────────────────────── */
+.sereno-datestrip-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.sereno-datestrip-title { margin: 0; font-family: var(--font-body); font-size: var(--text-base); font-weight: var(--weight-semibold); color: var(--text-primary); }
+@media (max-width: 640px) {
+  .sereno-datestrip-title { font-size: var(--text-sm); }
+}
+/* The columns are set inline: how many depends on the width. A sideways swipe turns the page, so it must not scroll. */
+.sereno-datestrip-days { display: grid; gap: var(--space-1); touch-action: pan-y pinch-zoom; }
+.sereno-datestrip-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-2) 0;
+  border: var(--border-width-hairline) solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  cursor: pointer;
+  outline: none;
+  transition: var(--transition-control);
+}
+.sereno-datestrip-day:hover:not([aria-disabled='true'], [aria-pressed='true']) { background: var(--interactive-ghost-hover); }
+.sereno-datestrip-day[aria-current='date'] { border-color: var(--interactive-accent); }
+.sereno-datestrip-day[aria-pressed='true'] { border-color: transparent; background: var(--interactive-accent); color: var(--interactive-accent-fg); }
+.sereno-datestrip-day[aria-disabled='true'] { cursor: not-allowed; opacity: 0.45; }
+.sereno-datestrip-day:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.sereno-datestrip-weekday { font-size: var(--text-2xs); line-height: 1.4; text-transform: uppercase; letter-spacing: var(--tracking-caps); }
+.sereno-datestrip-number { font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: 1.25; }
+.sereno-datestrip-under { display: flex; align-items: center; height: 12px; }
+/* Small on purpose, and never wrapped: it has to fit under a number on a 320px screen. */
+.sereno-datestrip-closed { display: inline-block; font-size: 9px; font-weight: var(--weight-medium); line-height: 1; white-space: nowrap; }
+.sereno-dtp-days .sereno-datestrip-closed { color: var(--text-muted); }
+@media (max-width: 639px) {
+  .sereno-dtp-days .sereno-datestrip-closed { font-size: 8px; }
+}
+/* How full a day is: a bar for many free times, a dot for few (`AvailabilityMark`). */
+.sereno-day-mark { display: block; border-radius: var(--radius-pill); }
+.sereno-day-mark[data-level='many'] { width: 20px; height: 4px; background: var(--status-success-dot); }
+.sereno-day-mark[data-level='few'] { width: 6px; height: 6px; background: var(--status-warning-dot); }
+/* On the picked day the fill is the accent: the mark takes the colour of the text on it. */
+.sereno-datestrip-day[aria-pressed='true'] .sereno-day-mark,
+.sereno-dtp-days button[aria-pressed='true'] .sereno-day-mark { background: currentColor; }
+
 /* A range in a calendar (`DateRangePicker`, #166). The two ends are picked days (the primary fill, set inline like any picked
    day); the days between them are a continuous band, drawn here by a pseudo-element that reaches half a grid gap past the cell
    on each side so the cells read as one bar. An end has only the half of the band that faces the range. A pick in progress
@@ -1180,6 +1226,25 @@ textarea.sereno-field {
   }
   .sereno-dtp-days button[aria-current='date']:not([aria-pressed='true']) {
     border: 1px solid CanvasText;
+  }
+
+  /* DateStrip: the picked day gets the calendar's heavy border and today (when it is not the picked day) a medium one
+     (every day has a thin border here, and the colour that told today apart is gone), a day off the disabled colour, and
+     the marks (plain fills) are drawn in the text colour. Their shapes already differ. */
+  .sereno-datestrip-day[aria-current='date']:not([aria-pressed='true']) {
+    border: 2px solid CanvasText;
+  }
+  .sereno-datestrip-day[aria-pressed='true'] {
+    border: 3px solid Highlight;
+  }
+  .sereno-datestrip-day[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+  .sereno-day-mark[data-level],
+  .sereno-datestrip-day[aria-pressed='true'] .sereno-day-mark,
+  .sereno-dtp-days button[aria-pressed='true'] .sereno-day-mark {
+    background: CanvasText;
   }
 
   /* Calendar marks (#157): the dot under a day and the swatches of CalendarLegend are plain fills, which this mode turns into
