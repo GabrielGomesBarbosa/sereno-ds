@@ -221,7 +221,7 @@ function List({ children, style, onKeyDown, ...rest }: TabsListProps) {
               width: indicator.width,
               zIndex: 0,
               pointerEvents: 'none',
-              transition: 'left 200ms ease, width 200ms ease, top 200ms ease, height 200ms ease',
+              transition: 'left var(--duration-normal) var(--ease-standard), width var(--duration-normal) var(--ease-standard), top var(--duration-normal) var(--ease-standard), height var(--duration-normal) var(--ease-standard)',
               // Match the active Tab's own box exactly (offsetTop/offsetHeight,
               // not top:0/bottom:0) - the latter is relative to the scroll
               // container's *padding edge*, which for `pill` ignores the

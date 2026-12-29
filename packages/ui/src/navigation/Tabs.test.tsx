@@ -116,4 +116,14 @@ describe('Tabs', () => {
     expect(() => render(<Tabs.Tab value="a">A</Tabs.Tab>)).toThrow(/must be rendered inside <Tabs>/);
     spy.mockRestore();
   });
+
+  it('the indicator transition reads the duration token, so reduced motion zeroes it', () => {
+    const { container } = render(<Basic value="agenda" />);
+    const indicator = container.querySelector('span[aria-hidden="true"]') as HTMLElement | null;
+    expect(indicator).not.toBeNull();
+    // A literal duration (the old 200ms) ignores the token layer, which is
+    // what @media (prefers-reduced-motion: reduce) zeroes in motion.css.
+    expect(indicator!.style.transition).toContain('var(--duration-normal)');
+    expect(indicator!.style.transition).not.toContain('200ms');
+  });
 });
