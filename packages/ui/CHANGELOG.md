@@ -1,5 +1,11 @@
 # @sereno-ds/ui
 
+## 0.63.1
+
+### Patch Changes
+
+- af22eca: Tabs: the sliding indicator now transitions on the `--duration-normal` token instead of a literal 200ms, so it moves at once under `prefers-reduced-motion: reduce`.
+
 ## 0.63.0
 
 ### Minor Changes
