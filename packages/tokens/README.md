@@ -80,5 +80,6 @@ const { overrides, adjustments } = fitTheme(createPalette('#EAB308'));
 
 See [`docs/theming.md`](https://github.com/GabrielGomesBarbosa/sereno-ds/blob/main/docs/theming.md).
 
-`createTheme({ brand, accent, radius, density, fonts })` ties the scales, `--radius-factor`, `--scaling` and the fonts together and returns the variables and the CSS to load after
-`tokens.css`; with no argument it is the Sereno look.
+`createTheme({ brand, accent, gray, background, radius, density, fonts })` ties the scales, `--radius-factor`, `--scaling` and the fonts together and returns the variables and the CSS to load after
+`tokens.css`; with no argument it is the Sereno look. `gray` tints the greys (texts, borders, surfaces) with the hue of a colour and
+`background: { light, dark }` sets the page colour of each theme; the contrast is checked against them.

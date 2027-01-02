@@ -1,6 +1,6 @@
-import { createAccentPalette } from './accent.js';
-import { checkAccent, fitAccent } from './accent.js';
-import { checkTheme, fitTheme, type Adjustment, type Overrides, type PairResult } from './fit.js';
+import { checkAccentOn, createAccentPalette, fitAccentOn } from './accent.js';
+import { checkThemeOn, fitThemeOn, type Adjustment, type Overrides, type PairResult } from './fit.js';
+import { neutralTheme } from './neutral.js';
 import { createPalette } from './palette.js';
 import { parseHex } from './oklch.js';
 
@@ -22,6 +22,10 @@ export interface ThemeOptions {
   brand?: string;
   /** The accent colour: a hex colour. */
   accent?: string;
+  /** The colour the greys take their hue and strength from (texts, borders, surfaces): a hex colour. Their lightness does not change. */
+  gray?: string;
+  /** The page canvas of each theme: a hex colour. A light one has to be very light and a dark one very dark; one that is not is brought there. */
+  background?: { light?: string; dark?: string };
   radius?: Radius;
   density?: Density;
   /** Font family names for the three font variables (`Poppins`, `Source Serif 4`). Loading the font files is the app's job. */
@@ -41,7 +45,7 @@ export interface Theme {
   css: string;
   /** What the contrast fit changed, in words. Empty for the Sereno look. */
   adjustments: Adjustment[];
-  /** The contrast of every pair of the brand and the accent after the fit: all `ok`. */
+  /** The contrast of every pair of the brand and the accent after the fit, and of the greys when the theme has its own: all `ok`. */
   results: PairResult[];
 }
 
@@ -60,14 +64,16 @@ function color(value: string, field: string): string {
 }
 
 /**
- * Makes a theme from a few choices: a brand colour and an accent (run through the engine and made accessible), how round the corners are, how dense
- * the interface is, and the fonts. With no argument it is the Sereno look: applying it changes nothing. It throws a `TypeError` for a value it does
+ * Makes a theme from a few choices: a brand colour and an accent (run through the engine and made accessible), the greys and the page background,
+ * how round the corners are, how dense the interface is, and the fonts. With no argument it is the Sereno look: applying it changes nothing. It throws a `TypeError` for a value it does
  * not understand, and says which.
  */
 export function createTheme(options: ThemeOptions = {}): Theme {
-  const { brand = SERENO_BRAND, accent = SERENO_ACCENT, radius = 'medium', density = 'default', fonts = {} } = options;
+  const { brand = SERENO_BRAND, accent = SERENO_ACCENT, gray, background = {}, radius = 'medium', density = 'default', fonts = {} } = options;
   color(brand, 'brand');
   color(accent, 'accent');
+  if (gray !== undefined) color(gray, 'gray');
+  for (const theme of ['light', 'dark'] as const) if (background[theme] !== undefined) color(background[theme], `background.${theme}`);
   if (!own(RADII, radius)) throw new TypeError(`radius is ${JSON.stringify(radius)}: expected ${Object.keys(RADII).join(', ')}`);
   if (!own(DENSITIES, density)) throw new TypeError(`density is ${JSON.stringify(density)}: expected ${Object.keys(DENSITIES).join(', ')}`);
 
@@ -84,17 +90,26 @@ export function createTheme(options: ThemeOptions = {}): Theme {
   for (const [step, hex] of Object.entries(brandPalette)) root[`--brand-${step}`] = hex;
   for (const [step, hex] of Object.entries(accentPalette)) root[`--accent-${step}`] = hex;
 
-  const b = fitTheme(brandPalette);
-  const a = fitAccent(accentPalette);
-  const variables: ThemeVariables = { root, light: { ...b.overrides.light, ...a.overrides.light }, dark: { ...b.overrides.dark, ...a.overrides.dark } };
-  const results = [...checkTheme(brandPalette, b.overrides), ...checkAccent(accentPalette, a.overrides)];
-  return { variables, css: toCss(variables), adjustments: [...b.adjustments, ...a.adjustments], results };
+  // The greys come first: the brand and the accent are read against the surfaces they make.
+  const neutral = neutralTheme(gray, background);
+  Object.assign(root, neutral.scale);
+  const ownNeutrals = gray !== undefined || background.light !== undefined || background.dark !== undefined;
+
+  const b = fitThemeOn(neutral.surfaces, brandPalette);
+  const a = fitAccentOn(neutral.surfaces, accentPalette);
+  const variables: ThemeVariables = {
+    root,
+    light: { ...neutral.light, ...b.overrides.light, ...a.overrides.light },
+    dark: { ...neutral.dark, ...b.overrides.dark, ...a.overrides.dark },
+  };
+  const results = [...checkThemeOn(neutral.surfaces, brandPalette, b.overrides), ...checkAccentOn(neutral.surfaces, accentPalette, a.overrides), ...(ownNeutrals ? neutral.results : [])];
+  return { variables, css: toCss(variables), adjustments: [...neutral.adjustments, ...b.adjustments, ...a.adjustments], results };
 }
 
 const block = (selector: string, vars: Record<string, string>) => `${selector} {\n${Object.entries(vars).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}`;
 
 function toCss({ root, light, dark }: ThemeVariables): string {
-  const isScale = (name: string) => /^--(brand|accent)-\d+$/.test(name);
+  const isScale = (name: string) => /^--(brand|accent|neutral)-\d+$/.test(name);
   const page = Object.fromEntries(Object.entries(root).filter(([k]) => !isScale(k)));
   const scales = Object.fromEntries(Object.entries(root).filter(([k]) => isScale(k)));
   const parts = [

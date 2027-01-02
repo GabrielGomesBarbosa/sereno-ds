@@ -31,7 +31,7 @@ export function createPalette(seed: string): Palette;
 export function createTheme(options?: ThemeOptions): Theme;
 
 // @public
-export type DecodedTheme = Required<Pick<ThemeOptions, 'brand' | 'accent' | 'radius' | 'density'>> & Pick<ThemeOptions, 'fonts'>;
+export type DecodedTheme = Required<Pick<ThemeOptions, 'brand' | 'accent' | 'radius' | 'density'>> & Pick<ThemeOptions, 'gray' | 'background' | 'fonts'>;
 
 // @public
 export function decodeTheme(code: unknown): DecodedTheme | null;
@@ -100,7 +100,16 @@ export type Radius = keyof typeof RADII;
 export const SERENO_ACCENT = "#0FA695";
 
 // @public
+export const SERENO_BACKGROUND: {
+    readonly light: "#E8ECF3";
+    readonly dark: "#12161E";
+};
+
+// @public
 export const SERENO_BRAND = "#4A55B4";
+
+// @public
+export const SERENO_GRAY = "#6F788A";
 
 // @public (undocumented)
 export interface Theme {
@@ -125,6 +134,10 @@ export type ThemeName = 'light' | 'dark';
 // @public
 export interface ThemeOptions {
     accent?: string;
+    background?: {
+        light?: string;
+        dark?: string;
+    };
     brand?: string;
     // (undocumented)
     density?: Density;
@@ -133,6 +146,7 @@ export interface ThemeOptions {
         body?: string;
         mono?: string;
     };
+    gray?: string;
     // (undocumented)
     radius?: Radius;
 }

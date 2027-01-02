@@ -58,8 +58,11 @@ const DEFAULT_STEP: Record<ThemeName, Record<Exclude<Role, 'fg'>, PaletteStep>> 
 };
 const DEFAULT_FG: Record<ThemeName, string> = { light: '#FFFFFF', dark: '#0F1220' };
 
-/** The neutral surfaces the brand sits on (`--bg-surface`, `--bg-canvas`): not part of a theme of the brand, they are what it is read against. */
-const SURFACES: Record<ThemeName, { surface: string; canvas: string }> = {
+/** The neutral surfaces something sits on (`--bg-surface`, `--bg-canvas`), per theme: what its contrast is read against. */
+export type Surfaces = Record<ThemeName, { surface: string; canvas: string }>;
+
+/** The Sereno ones. A theme with its own greys or background passes its own (#258). */
+export const SERENO_SURFACES: Surfaces = {
   light: { surface: '#FFFFFF', canvas: '#E8ECF3' },
   dark: { surface: '#1B202A', canvas: '#12161E' },
 };
@@ -78,8 +81,8 @@ interface Backgrounds {
   infoBg: string; // --status-info-bg
 }
 
-function backgrounds(palette: Palette, theme: ThemeName): Backgrounds {
-  const { surface, canvas } = SURFACES[theme];
+function backgrounds(palette: Palette, theme: ThemeName, surfaces: Surfaces): Backgrounds {
+  const { surface, canvas } = surfaces[theme];
   return theme === 'light'
     ? { surface, canvas, soft: palette[100], infoBg: palette[50] }
     : { surface, canvas, soft: mixSrgb(palette[500], surface, 0.16), infoBg: mixSrgb(palette[500], surface, 0.2) };
@@ -105,8 +108,8 @@ interface Pair {
   min: number;
 }
 
-function pairs(palette: Palette, theme: ThemeName, overrides: Overrides): Pair[] {
-  const bg = backgrounds(palette, theme);
+function pairs(palette: Palette, theme: ThemeName, overrides: Overrides, surfaces: Surfaces): Pair[] {
+  const bg = backgrounds(palette, theme, surfaces);
   const c = (role: Role) => colorOf(palette, theme, overrides, role);
   return [
     { token: TOKEN.text, against: '--bg-surface', fg: c('text'), bg: bg.surface, min: TEXT_MIN },
@@ -126,9 +129,14 @@ function pairs(palette: Palette, theme: ThemeName, overrides: Overrides): Pair[]
 
 /** The contrast of every pair of the brand in both themes, with the overrides applied (none: the default reading of the semantic layer). */
 export function checkTheme(palette: Palette, overrides: Partial<ThemeFit> = {}): PairResult[] {
+  return checkThemeOn(SERENO_SURFACES, palette, overrides);
+}
+
+/** `checkTheme` against other surfaces than the Sereno ones. */
+export function checkThemeOn(surfaces: Surfaces, palette: Palette, overrides: Partial<ThemeFit> = {}): PairResult[] {
   const out: PairResult[] = [];
   for (const theme of ['light', 'dark'] as const) {
-    for (const p of pairs(palette, theme, overrides[theme] ?? {})) {
+    for (const p of pairs(palette, theme, overrides[theme] ?? {}, surfaces)) {
       const ratio = contrastRatio(p.fg, p.bg);
       out.push({ theme, token: p.token, against: p.against, ratio, min: p.min, ok: ratio >= p.min });
     }
@@ -217,12 +225,17 @@ export function fitFill(spec: FillSpec): { overrides: Overrides; adjustments: Ad
  * `results` is the contrast of every pair after the fit, all `ok`.
  */
 export function fitTheme(palette: Palette): { overrides: ThemeFit; adjustments: Adjustment[]; results: PairResult[] } {
+  return fitThemeOn(SERENO_SURFACES, palette);
+}
+
+/** `fitTheme` against other surfaces than the Sereno ones. */
+export function fitThemeOn(surfaces: Surfaces, palette: Palette): { overrides: ThemeFit; adjustments: Adjustment[]; results: PairResult[] } {
   const overrides: ThemeFit = { light: {}, dark: {} };
   const adjustments: Adjustment[] = [];
 
   for (const theme of ['light', 'dark'] as const) {
     const ov = overrides[theme];
-    const bg = backgrounds(palette, theme);
+    const bg = backgrounds(palette, theme, surfaces);
     const darker = theme === 'light';
     const step = DEFAULT_STEP[theme];
     const describe = (hex: string, step?: number) => (step === undefined ? hex : `brand-${step} ${hex}`);
@@ -269,5 +282,5 @@ export function fitTheme(palette: Palette): { overrides: ThemeFit; adjustments: 
     Object.assign(ov, fill.overrides);
     adjustments.push(...fill.adjustments);
   }
-  return { overrides, adjustments, results: checkTheme(palette, overrides) };
+  return { overrides, adjustments, results: checkThemeOn(surfaces, palette, overrides) };
 }
