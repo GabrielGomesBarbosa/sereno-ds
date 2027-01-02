@@ -2,31 +2,140 @@
  * Step 1 of `npm run gen:banner`: writes the page that gets photographed into the link-share card of the
  * Design System site and the banner of the README (apps/docs/app/opengraph-image.png, 1200x630).
  *
- * The page is not a drawing: the right-hand card is `HeroPreview` from the docs home, i.e. the real
- * `@sereno-ds/ui` components rendered on the real tokens and the real fonts, and the number in the headline is
- * `COMPONENTS.length` of the catalogue, so the banner cannot drift away from the library the way a hand-written
- * "30 token-driven..." did. Step 2 (`render.mjs`, run in the pinned Playwright image) takes the picture.
+ * The page is not a drawing: the cards are the real `@sereno-ds/ui` components on the real tokens and fonts, in the
+ * look of the site's home page (its sky, cover art and bars come from apps/docs/src/home), and the number of
+ * components is `COMPONENTS.length` of the catalogue, so the banner cannot drift away from the library the way a
+ * hand-written "30 token-driven..." did. Step 2 (`render.mjs`, run in the pinned Playwright image) takes the picture.
  */
 import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { Brand } from '@sereno-ds/ui';
+import { Check } from 'lucide-react';
+import { Avatar, Badge, Brand, Button, Card, StatCard, StatusDot, Switch, Toast, Typography } from '@sereno-ds/ui';
 import { COMPONENTS } from '../../apps/docs/src/design-system/catalog.ts';
-import { HeroPreview } from '../../apps/docs/src/home/HeroPreview.tsx';
+import { LOOKS } from '../../apps/docs/src/design-system/looks.ts';
+import { CoverArt, Waves, WeekBars } from '../../apps/docs/src/home/art.tsx';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT_DIR = join(ROOT, 'scripts', '.banner');
 const COUNT = COMPONENTS.length;
 
-const LINES = ['Native dark mode. No UI base library.', 'One live preview per component.'];
-const TAGLINE = LINES.join(' ');
+const LINES = [`${COUNT} components with native dark mode,`, 'no UI base library, and a theme for your brand.'];
 /** What a screen reader (and the og:image:alt tag) says about the picture. */
-export const ALT = `Sereno Design System: ${COUNT} token-driven React primitives. ${TAGLINE} A booking card built with the library is shown next to the text.`;
+export const ALT = `Sereno Design System: ${COUNT} token-driven React primitives, native dark mode, no UI base library and a theme for your brand. Cards built with the library are shown next to the text.`;
 
-const brand = renderToStaticMarkup(<Brand variant="lockup" size={54} />);
-const preview = renderToStaticMarkup(<HeroPreview />);
+const TEAM = [
+  { name: 'Juliana Prado', role: 'Dermatologist', tone: 'success', state: 'Free' },
+  { name: 'Carlos Dias', role: 'Physiotherapist', tone: 'warning', state: 'Busy' },
+  { name: 'Marina Alves', role: 'Nutritionist', tone: 'success', state: 'Free' },
+] as const;
+
+function Cards() {
+  return (
+    <div className="cards">
+      <div className="col">
+        <Card padding="none" elevation="md" className="hm-cover">
+          <CoverArt />
+          <div className="hm-cover-body">
+            <div className="hm-line">
+              <div className="hm-stack">
+                <Typography as="span" variant="h3">
+                  Therapy session
+                </Typography>
+                <Typography as="span" variant="caption" color="muted">
+                  50 min · R$ 180
+                </Typography>
+              </div>
+              <Badge tone="info" style={{ marginLeft: 'auto' }}>
+                Online
+              </Badge>
+            </div>
+            <Button fullWidth>Book a time</Button>
+          </div>
+        </Card>
+        <Toast tone="success" title="Booking confirmed" description="Ana Ramos, Tuesday at 10:00" />
+        <Card padding="md" elevation="md" className="hm-tile fill">
+          <div className="hm-line">
+            <div className="hm-stack">
+              <Typography as="span" variant="eyebrow">
+                This week
+              </Typography>
+              <span className="hm-figure">R$ 4,320</span>
+            </div>
+            <Badge tone="success" style={{ marginLeft: 'auto', alignSelf: 'flex-start' }}>
+              +12%
+            </Badge>
+          </div>
+          <WeekBars />
+        </Card>
+      </div>
+      <div className="col">
+        <Card padding="md" elevation="md" className="hm-tile">
+          <div className="hm-line">
+            <Avatar name="Ana Ramos" size="md" status="confirmed" />
+            <div className="hm-stack">
+              <Typography as="span" variant="h3">
+                Ana Ramos
+              </Typography>
+              <Typography as="span" variant="caption" color="muted">
+                Tue, 10:00
+              </Typography>
+            </div>
+            <Badge tone="success" size="sm" style={{ marginLeft: 'auto' }}>
+              Confirmed
+            </Badge>
+          </div>
+          <div className="hm-times">
+            {['09:00', '10:00', '11:30', '14:00'].map((time) => (
+              <Button key={time} size="sm" variant={time === '10:00' ? 'accent' : 'secondary'}>
+                {time}
+              </Button>
+            ))}
+          </div>
+          <Switch label="WhatsApp reminder" checked onChange={() => {}} />
+          <div className="hm-line">
+            <Button variant="secondary">Back</Button>
+            <Button variant="accent" fullWidth iconLeft={<Check size={17} strokeWidth={2} />}>
+              Confirm
+            </Button>
+          </div>
+        </Card>
+        <div className="hm-pair">
+          <StatCard label="Today" value={12} />
+          <StatCard label="Clients" value={48} />
+        </div>
+        <Card padding="md" elevation="md" className="hm-tile hm-team fill">
+          {TEAM.map((person) => (
+            <div key={person.name} className="hm-line">
+              <Avatar name={person.name} size="sm" />
+              <div className="hm-stack">
+                <Typography as="span" variant="bodySm">
+                  {person.name}
+                </Typography>
+                <Typography as="span" variant="caption" color="muted">
+                  {person.role}
+                </Typography>
+              </div>
+              <span className="hm-state">
+                <StatusDot tone={person.tone} />
+                <Typography as="span" variant="caption">
+                  {person.state}
+                </Typography>
+              </span>
+            </div>
+          ))}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+const brand = renderToStaticMarkup(<Brand variant="lockup" size={46} />);
+const cards = renderToStaticMarkup(<Cards />);
+const waves = renderToStaticMarkup(<Waves />);
+const dots = LOOKS.map((look) => `<i style="background: linear-gradient(135deg, ${look.swatch[0]} 50%, ${look.swatch[1]} 50%)"></i>`).join('');
 
 const css = `
 @font-face { font-family: 'Inter'; src: url('../../fonts/Inter-latin.woff2') format('woff2'); font-weight: 400 700; font-style: normal; }
@@ -34,80 +143,61 @@ const css = `
 @font-face { font-family: 'JetBrains Mono'; src: url('../../fonts/JetBrainsMono-latin.woff2') format('woff2'); font-weight: 400 500; font-style: normal; }
 :root { --font-inter: 'Inter'; --font-manrope: 'Manrope'; --font-jetbrains-mono: 'JetBrains Mono'; }
 
-html, body { margin: 0; padding: 0; background: #0b0d12; }
+html, body { margin: 0; padding: 0; background: var(--bg-canvas); }
 .banner {
-  position: relative; width: 1200px; height: 630px; overflow: hidden;
-  background:
-    radial-gradient(820px 560px at 6% -12%, color-mix(in srgb, var(--brand-500) 36%, transparent), transparent 64%),
-    radial-gradient(720px 520px at 100% 108%, color-mix(in srgb, var(--accent-500) 26%, transparent), transparent 64%),
-    var(--bg-canvas);
+  position: relative; isolation: isolate; width: 1200px; height: 630px; overflow: hidden;
   font-family: var(--font-body); color: var(--text-primary); -webkit-font-smoothing: antialiased;
 }
-/* A faint dot grid that fades out away from the text, so the left side has texture without competing with it. */
-.grid {
-  position: absolute; inset: 0;
-  background-image: radial-gradient(color-mix(in srgb, white 14%, transparent) 1px, transparent 1.2px);
-  background-size: 26px 26px;
-  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 28% 42%, #000 15%, transparent 78%);
-          mask-image: radial-gradient(ellipse 70% 80% at 28% 42%, #000 15%, transparent 78%);
-}
-.copy { position: absolute; left: 76px; top: 66px; width: 590px; display: flex; flex-direction: column; }
-.eyebrow {
-  align-self: flex-start; margin-top: 46px; padding: 7px 14px; border-radius: 999px;
-  font-family: var(--font-body); font-size: 15px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--brand-300); background: color-mix(in srgb, var(--brand-500) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand-400) 38%, transparent);
-}
+.banner .hm-sky { inset: 0; }
+.banner .hm-sky::after { display: none; }
+.copy { position: absolute; left: 60px; top: 0; bottom: 0; width: 520px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 h1 {
-  margin: 22px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 62px; line-height: 1.05; letter-spacing: -0.035em;
+  margin: 44px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 60px; line-height: 1.06; letter-spacing: -0.04em;
   color: var(--text-primary);
 }
-h1 .num {
-  background: linear-gradient(118deg, var(--brand-300) 0%, var(--accent-400) 100%);
+h1 span {
+  display: block;
+  background: linear-gradient(100deg, var(--text-brand), color-mix(in srgb, var(--interactive-accent) 72%, var(--text-primary)));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.sub { margin: 24px 0 0; font-size: 24px; line-height: 1.55; color: var(--text-secondary); }
-.foot { position: absolute; left: 76px; bottom: 58px; display: flex; align-items: center; gap: 22px; }
+.sub { margin: 20px 0 0; font-size: 21px; line-height: 1.55; color: var(--text-secondary); }
+.row { display: flex; align-items: center; gap: 16px; margin-top: 30px; }
 .install {
-  display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; border-radius: 12px;
-  font-family: var(--font-mono); font-size: 19px; color: var(--text-primary);
-  background: color-mix(in srgb, white 6%, var(--bg-canvas));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, white 13%, transparent);
+  display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; border-radius: var(--radius-control);
+  font-family: var(--font-mono); font-size: 17px; background: var(--bg-surface); border: 1px solid var(--border-default); box-shadow: var(--shadow-sm);
 }
-.install b { color: var(--accent-400); font-weight: 500; }
-.repo { font-size: 18px; color: var(--text-muted); letter-spacing: .005em; }
-.stage { position: absolute; right: 88px; top: 196px; width: 400px; transform: scale(1.1); transform-origin: 100% 50%; }
-/* A soft pool of brand colour behind the card, so it reads as lit rather than pasted on. */
-.stage::before {
-  content: ''; position: absolute; inset: -70px -60px; z-index: -1;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--brand-500) 38%, transparent), transparent);
-  filter: blur(6px);
-}
+.install b { color: var(--text-brand); font-weight: 500; }
+.dots { display: flex; gap: 8px; padding: 12px; border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border-default); box-shadow: var(--shadow-sm); }
+.dots i { display: block; width: 18px; height: 18px; border-radius: 50%; }
+.cards { position: absolute; right: 40px; top: 36px; bottom: 36px; width: 572px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.fill { flex: 1; justify-content: center; }
+.banner .hm-art { height: 126px; }
 `;
 
 const html = `<!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <title>Sereno Design System banner</title>
 <link rel="stylesheet" href="../../packages/tokens/tokens.css" />
 <link rel="stylesheet" href="../../packages/ui/src/styles.css" />
+<link rel="stylesheet" href="../../apps/docs/src/home/home.css" />
 <style>${css}</style>
 </head>
 <body>
 <div class="banner" id="banner">
-  <div class="grid"></div>
+  <div class="hm-sky">${waves}</div>
   <div class="copy">
     ${brand}
-    <span class="eyebrow">Design System</span>
-    <h1><span class="num">${COUNT}</span> token-driven<br />React primitives</h1>
+    <h1>The UI behind Sereno,<span>as a system.</span></h1>
     <p class="sub">${LINES[0]}<br />${LINES[1]}</p>
+    <div class="row">
+      <span class="install"><b>$</b> npm i @sereno-ds/ui</span>
+      <span class="dots">${dots}</span>
+    </div>
   </div>
-  <div class="foot">
-    <span class="install"><b>$</b> npm i @sereno-ds/ui</span>
-    <span class="repo">github.com/GabrielGomesBarbosa/sereno-ds</span>
-  </div>
-  <div class="stage">${preview}</div>
+  ${cards}
 </div>
 </body>
 </html>

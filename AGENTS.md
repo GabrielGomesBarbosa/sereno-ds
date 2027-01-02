@@ -84,8 +84,8 @@ npm workspaces + Turborepo. Four workspaces:
   after the library had 37). `apps/docs/app/opengraph-image.png` is the README banner and
   the link-share card of the docs site; `npm run gen:banner` (Docker, the same Playwright
   image as the pixel tests) makes it from the catalogue and the real components
-  (`scripts/banner/build-banner.tsx` writes the page: `HeroPreview` on the real tokens and
-  fonts, the number is `COMPONENTS.length`; `render.mjs` photographs it) and writes the alt
+  (`scripts/banner/build-banner.tsx` writes the page: real cards on the real tokens and fonts,
+  in the look of the docs home, the number is `COMPONENTS.length`; `render.mjs` photographs it) and writes the alt
   text next to it. `npm run check:banner` runs in CI and fails when the number in that alt
   text differs from the catalogue: **adding a component means running `gen:banner` and
   committing the two files.** Change the look in `build-banner.tsx`, not in an image editor.

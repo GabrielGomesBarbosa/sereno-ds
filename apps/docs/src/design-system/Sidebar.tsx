@@ -44,14 +44,22 @@ export function Sidebar() {
           <SidebarNav.Item key={item.href} value={item.href} label={item.label} href={item.href} />
         ))}
       </SidebarNav.Section>
-      {CATEGORIES.map((cat) => (
-        <SidebarNav.Section key={cat.id} label={cat.label}>
-          {COMPONENTS.filter((c) => c.category === cat.id).map((c) => {
-            const href = `/design-system/${c.category}/${c.slug}`;
-            return <SidebarNav.Item key={href} value={href} label={c.name} href={href} keywords={[c.slug]} />;
-          })}
-        </SidebarNav.Section>
-      ))}
+      {/* One fold per category, with its count. The one holding the current page starts open: the key remounts it when that changes, since
+          an `Item` only takes its open state when it mounts. */}
+      <SidebarNav.Section label="Components">
+        {CATEGORIES.map((cat) => {
+          const components = COMPONENTS.filter((c) => c.category === cat.id);
+          const current = active.startsWith(`/design-system/${cat.id}/`);
+          return (
+            <SidebarNav.Item key={`${cat.id}-${current}`} value={cat.id} label={cat.label} count={components.length}>
+              {components.map((c) => {
+                const href = `/design-system/${c.category}/${c.slug}`;
+                return <SidebarNav.SubItem key={href} value={href} label={c.name} href={href} keywords={[c.slug]} />;
+              })}
+            </SidebarNav.Item>
+          );
+        })}
+      </SidebarNav.Section>
     </SidebarNav>
   );
 }

@@ -1,1 +1,1 @@
-Sereno Design System: 44 token-driven React primitives. Native dark mode. No UI base library. One live preview per component. A booking card built with the library is shown next to the text.
+Sereno Design System: 44 token-driven React primitives, native dark mode, no UI base library and a theme for your brand. Cards built with the library are shown next to the text.

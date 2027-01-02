@@ -15,3 +15,4 @@ npx esbuild scripts/banner/build-banner.tsx --bundle --platform=node --format=es
   --outfile=scripts/.banner/build-banner.mjs --log-level=error
 node scripts/.banner/build-banner.mjs
 docker run --rm --platform linux/arm64 -v "$PWD":/work -w /work "$IMAGE" node scripts/banner/render.mjs
+node scripts/banner/compress.mjs
