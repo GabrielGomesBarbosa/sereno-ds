@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { followAnchor } from './followAnchor';
 import { useIsoLayoutEffect } from './useIsoLayoutEffect';
 import { useLatest } from './useLatest';
 
@@ -14,7 +15,8 @@ export type MenuPlace =
  *    JS, zero jitter, never closes on scroll. Only re-flips the side if room runs out.
  *  - 'fixed' - used when the field is inside a `position: fixed` container (a Dialog), where an inline
  *    child would be clipped by the dialog's overflow. Portalled to <body>, `position: fixed` at the
- *    anchor's viewport rect. The dialog itself doesn't scroll, so it stays glued; scrolling the dialog
+ *    anchor's viewport rect. It follows the anchor while the dialog (or drawer) animates, and is measured
+ *    again when the boxes around it change size and after every render of the field. Scrolling the dialog
  *    *body* detaches it, and `onDismiss` closes it then.
  *
  * `place` is null until the layout effect has measured, one render after `open`, so the list is only
@@ -45,6 +47,8 @@ export function useMenuPlacement({
   // Read through a ref: a new `onDismiss` every render must not re-run the measuring effect below,
   // which would set `place` again and loop.
   const dismissRef = useLatest(onDismiss);
+  // The measuring of the open fixed popup, for the effect that runs after every render.
+  const remeasureRef = React.useRef<(() => void) | null>(null);
 
   useIsoLayoutEffect(() => {
     if (!open || disabled) return;
@@ -65,32 +69,45 @@ export function useMenuPlacement({
       return { r, above, maxH };
     };
 
-    let fixed = false;
+    let container: HTMLElement | null = null;
     for (let el: HTMLElement | null = t.parentElement; el && el !== document.body; el = el.parentElement) {
       if (getComputedStyle(el).position === 'fixed') {
-        fixed = true;
+        container = el;
         break;
       }
     }
 
-    if (fixed) {
-      const { r, above, maxH } = evalRoom();
-      setPlace({ strategy: 'fixed', above, maxH, left: r.left, width: r.width, top: above ? r.top - GAP : r.bottom + GAP });
-      const anchorTop = r.top;
+    if (container) {
+      // Where the anchor was at the last measuring: what a scroll or a resize is compared against.
+      let last = { top: 0, width: 0 };
+      let placed = '';
+      const measure = () => {
+        const { r, above, maxH } = evalRoom();
+        last = { top: r.top, width: r.width };
+        const next: MenuPlace = { strategy: 'fixed', above, maxH, left: r.left, width: r.width, top: above ? r.top - GAP : r.bottom + GAP };
+        const key = JSON.stringify(next);
+        if (key === placed) return; // nothing moved: no state update, or the effect after every render would loop
+        placed = key;
+        setPlace(next);
+      };
+      measure();
+      remeasureRef.current = measure;
+      const stopFollowing = followAnchor(t, container, measure);
       const onScroll = (e: Event) => {
         if (e.target instanceof Node && panelRef.current?.contains(e.target)) return;
-        if (Math.abs(t.getBoundingClientRect().top - anchorTop) > 1) dismissRef.current();
+        if (Math.abs(t.getBoundingClientRect().top - last.top) > 1) dismissRef.current();
       };
       // A resize only detaches the list if the anchor moved or changed width: the on-screen keyboard of a
       // phone resizes the window while the field stays where it is, and must not close the list under the user.
-      const anchorWidth = r.width;
       const onResize = () => {
         const now = t.getBoundingClientRect();
-        if (Math.abs(now.top - anchorTop) > 1 || Math.abs(now.width - anchorWidth) > 1) dismissRef.current();
+        if (Math.abs(now.top - last.top) > 1 || Math.abs(now.width - last.width) > 1) dismissRef.current();
       };
       window.addEventListener('scroll', onScroll, true);
       window.addEventListener('resize', onResize);
       return () => {
+        remeasureRef.current = null;
+        stopFollowing();
         window.removeEventListener('scroll', onScroll, true);
         window.removeEventListener('resize', onResize);
       };
@@ -118,6 +135,11 @@ export function useMenuPlacement({
       window.removeEventListener('resize', applyFull);
     };
   }, [open, disabled, itemCount, anchorRef, panelRef, dismissRef]);
+
+  // Typing filters the list, and what is around the field can change in the same render.
+  useIsoLayoutEffect(() => {
+    remeasureRef.current?.();
+  });
 
   return place;
 }
