@@ -4,6 +4,7 @@ import { CATEGORIES, COMPONENTS } from '@/design-system/catalog';
 import { DocPage } from '@/design-system/DocPage';
 import { docSectionAnchor } from '@/design-system/TableOfContents';
 import { InlineCode } from '@/design-system/ExampleSection';
+import { ComponentPreview } from '@/design-system/previews';
 
 export default function DesignSystemOverview() {
   const toc = CATEGORIES.map((cat) => ({ id: cat.id, label: cat.label }));
@@ -12,11 +13,12 @@ export default function DesignSystemOverview() {
     <DocPage
       title="Sereno Design System"
       toc={toc}
+      wide
       intro={
         <>
           <p style={{ margin: 0 }}>
-            {COMPONENTS.length} token-driven React primitives for the Sereno scheduling platform. Minimal, clean, native dark mode. Every component
-            below has a live preview, a props table and usage examples, toggle the theme in the top-right to see light and dark.
+            {COMPONENTS.length} token-driven React primitives for the Sereno scheduling platform. Minimal, clean, native dark mode. Each card below
+            shows the component itself and opens its examples and props. Change the theme in the top-right and the cards follow.
           </p>
           <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
             <Button asChild variant="secondary">
@@ -39,31 +41,23 @@ export default function DesignSystemOverview() {
               {cat.blurb}
             </Typography>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 'var(--space-3)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: 'var(--space-4)' }}>
             {COMPONENTS.filter((c) => c.category === cat.id).map((c) => (
-              <Link
-                key={c.slug}
-                href={`/design-system/${c.category}/${c.slug}`}
-                // The border, the shadow and the hover are in `.ds-overview-card` (globals.css): an inline style cannot be `:hover`, and it
-                // would also beat the class.
-                className="ds-overview-card"
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 6,
-                  padding: 'var(--space-4)',
-                  background: 'var(--bg-surface)',
-                  borderRadius: 'var(--radius-card)',
-                  textDecoration: 'none',
-                }}
-              >
-                <Typography as="span" variant="h3" style={{ letterSpacing: 'normal', lineHeight: 'normal' }}>
-                  {c.name}
-                </Typography>
-                <Typography as="span" variant="caption" color="secondary">
-                  <InlineCode text={c.summary} />
-                </Typography>
-              </Link>
+              // The border, the shadow and the hover are in `.ds-overview-card` (globals.css). The link is the name, stretched over the card: the
+              // preview above it has buttons and fields, which may not live inside an `<a>`.
+              <div key={c.slug} className="ds-overview-card">
+                <ComponentPreview slug={c.slug} />
+                <div className="ds-overview-text">
+                  <Typography as="span" variant="h3" style={{ letterSpacing: 'normal', lineHeight: 'normal' }}>
+                    <Link className="ds-overview-link" href={`/design-system/${c.category}/${c.slug}`}>
+                      {c.name}
+                    </Link>
+                  </Typography>
+                  <Typography as="span" variant="caption" color="secondary">
+                    <InlineCode text={c.summary} />
+                  </Typography>
+                </div>
+              </div>
             ))}
           </div>
         </section>

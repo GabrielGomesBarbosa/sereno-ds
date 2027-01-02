@@ -17,12 +17,14 @@ export interface DocPageProps {
   intro?: React.ReactNode;
   toc: { id: string; label: string }[];
   children: React.ReactNode;
+  /** A wider column, for a grid of cards (the overview). */
+  wide?: boolean;
 }
 
-export function DocPage({ kicker, title, intro, toc, children }: DocPageProps) {
+export function DocPage({ kicker, title, intro, toc, children, wide }: DocPageProps) {
   return (
     <div className="cv-layout">
-      <article className="cv-article">
+      <article className={wide ? 'cv-article cv-article-wide' : 'cv-article'}>
         <header style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginBottom: 'var(--space-8)' }}>
           {kicker && (
             <Typography as="span" variant="eyebrow" style={{ fontWeight: 'var(--weight-bold)' }}>

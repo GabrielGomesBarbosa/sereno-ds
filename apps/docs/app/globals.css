@@ -139,6 +139,7 @@ html, body { padding: 0; margin: 0; }
 /* ── Component page (MUI-style) - nav flush left, TOC flush right, article centred ── */
 .cv-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--ds-toc); align-items: start; min-height: 100%; }
 .cv-article { min-width: 0; width: 100%; max-width: var(--ds-content-max); margin-inline: auto; padding: var(--space-8) var(--space-9) var(--space-10); }
+.cv-article-wide { max-width: 1120px; }
 .cv-toc {
   position: sticky;
   top: 0;
@@ -168,6 +169,13 @@ html, body { padding: 0; margin: 0; }
    border takes a touch of the brand colour (a mix with the default border, so it stays a border and not a highlight). `:focus-visible` does the same, so
    a keyboard gets what a mouse gets. The motion tokens are the design system's own. */
 .ds-overview-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border-radius: var(--radius-card);
   border: 1px solid var(--border-default);
   box-shadow: var(--shadow-sm);
   transition:
@@ -184,7 +192,7 @@ html, body { padding: 0; margin: 0; }
   }
   .ds-overview-card:active { transform: translateY(0); box-shadow: var(--shadow-sm); transition-duration: var(--duration-instant); }
 }
-.ds-overview-card:focus-visible {
+.ds-overview-card:has(.ds-overview-link:focus-visible) {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
   border-color: color-mix(in srgb, var(--brand-500) 45%, var(--border-default));
@@ -194,8 +202,33 @@ html, body { padding: 0; margin: 0; }
   .ds-overview-card { transition: box-shadow var(--duration-fast) linear, border-color var(--duration-fast) linear; }
   .ds-overview-card:hover,
   .ds-overview-card:active,
-  .ds-overview-card:focus-visible { transform: none; }
+  .ds-overview-card:has(.ds-overview-link:focus-visible) { transform: none; }
 }
+.ds-overview-text { display: flex; flex-direction: column; gap: 6px; padding: var(--space-4); border-top: 1px solid var(--border-subtle); }
+.ds-overview-link { color: var(--text-primary); text-decoration: none; }
+/* The whole card is the link. The ring goes on the card, which is what is being picked. */
+.ds-overview-link::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-card); }
+.ds-overview-link:focus-visible { outline: none; }
+.ds-overview-link:focus-visible::after { outline: 2px solid var(--interactive-primary); outline-offset: -2px; }
+/* The picture of the component. Off screen it is not painted: there are more than forty on the page. */
+.ds-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 160px;
+  overflow: hidden;
+  padding: var(--space-4);
+  background-image: radial-gradient(var(--border-default) 1px, transparent 1px);
+  background-size: 18px 18px;
+  content-visibility: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.ds-preview-content { display: flex; flex-direction: column; align-items: center; max-width: 100%; flex: none; }
+/* A component laid out at a given width fills it: a field would otherwise shrink to its value. */
+.ds-preview-fill { align-items: stretch; }
+.ds-preview-content > * { min-width: 0; }
+.ds-preview-crop { align-items: flex-start; mask-image: linear-gradient(#000 70%, transparent); }
 
 /* Component pages: the bar with Preview / Code, and the card under it */
 .ds-example-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }

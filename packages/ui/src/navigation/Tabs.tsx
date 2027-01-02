@@ -77,20 +77,23 @@ function TabsRoot({ value, onChange, variant = 'underline', fullWidth = false, c
   return <TabsContext.Provider value={ctx}>{children}</TabsContext.Provider>;
 }
 
+type Box = { left: number; width: number; top: number; height: number };
+const sameBox = (a: Box | null, b: Box | null) =>
+  a === b || (!!a && !!b && a.left === b.left && a.width === b.width && a.top === b.top && a.height === b.height);
+
 function List({ children, style, onKeyDown, ...rest }: TabsListProps) {
   const { value: activeValue, onChange, variant, fullWidth } = useTabsContext('List');
   const pill = variant === 'pill';
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const [edge, setEdge] = React.useState({ left: false, right: false });
-  const [indicator, setIndicator] = React.useState<{ left: number; width: number; top: number; height: number } | null>(null);
+  const [indicator, setIndicator] = React.useState<Box | null>(null);
 
   const measureEdges = React.useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
-    setEdge({
-      left: el.scrollLeft > 1,
-      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
-    });
+    const left = el.scrollLeft > 1;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    setEdge((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
   }, []);
 
   // Finds the active <Tabs.Tab> by its data-tab-value (no ref registry needed,
@@ -107,11 +110,9 @@ function List({ children, style, onKeyDown, ...rest }: TabsListProps) {
     el.querySelectorAll<HTMLElement>('[data-tab-value]').forEach((tab) => {
       if (tab.dataset.tabValue === activeValue) active = tab;
     });
-    setIndicator(
-      active
-        ? { left: (active as HTMLElement).offsetLeft, width: (active as HTMLElement).offsetWidth, top: (active as HTMLElement).offsetTop, height: (active as HTMLElement).offsetHeight }
-        : null,
-    );
+    const tab = active as HTMLElement | null;
+    const next = tab ? { left: tab.offsetLeft, width: tab.offsetWidth, top: tab.offsetTop, height: tab.offsetHeight } : null;
+    setIndicator((prev) => (sameBox(prev, next) ? prev : next));
   }, [activeValue]);
 
   // Layout effect so the indicator lands in the right spot before paint -
@@ -126,16 +127,26 @@ function List({ children, style, onKeyDown, ...rest }: TabsListProps) {
     if (!el) return;
     measureEdges();
     el.addEventListener('scroll', measureEdges, { passive: true });
+    // The underline is part of what scrolls, so the edges are looked at again once it stops sliding.
+    el.addEventListener('transitionend', measureEdges);
     const ro = new ResizeObserver(() => {
       measureEdges();
       measureIndicator();
     });
+    // Each tab as well as the strip: a font that loads late, or a new theme, changes their width and not its own.
     ro.observe(el);
+    el.querySelectorAll('[data-tab-value]').forEach((tab) => ro.observe(tab, { box: 'border-box' }));
     return () => {
       el.removeEventListener('scroll', measureEdges);
+      el.removeEventListener('transitionend', measureEdges);
       ro.disconnect();
     };
   }, [measureEdges, measureIndicator, children]);
+
+  // With reduced motion nothing slides, so the move itself is the moment to look.
+  React.useLayoutEffect(() => {
+    measureEdges();
+  }, [measureEdges, indicator]);
 
   const nudge = (dir: 1 | -1) => {
     scrollRef.current?.scrollBy({ left: dir * scrollRef.current.clientWidth * 0.72, behavior: 'smooth' });

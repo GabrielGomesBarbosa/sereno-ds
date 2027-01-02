@@ -40,15 +40,15 @@ test('a semantic override made for the light theme does not reach the dark theme
   // overwritten with `light`. The header's theme toggle takes its real label only once it is mounted, so it says the page has hydrated.
   await page.waitForSelector('[aria-label^="Mudar para tema"]', { state: 'attached' });
   await page.addStyleTag({ content: theme.css });
-  // teal is too light for brand text on white: in the light theme the text colour reads a darker step
-  expect(theme.variables.light['--text-brand']).toBe('var(--brand-700)');
-  expect(await token(page, '--text-brand'), 'light: the darker step').toBe(root('--brand-700'));
+  // teal is too light for brand text on white and on the hover grey: in the light theme the text colour reads a darker step
+  expect(theme.variables.light['--text-brand']).toBe('var(--brand-800)');
+  expect(await token(page, '--text-brand'), 'light: the darker step').toBe(root('--brand-800'));
 
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
   expect(await token(page, '--text-brand'), 'dark: its own default step, not the light override').toBe(root('--brand-300'));
 
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
-  expect(await token(page, '--text-brand'), 'back to light').toBe(root('--brand-700'));
+  expect(await token(page, '--text-brand'), 'back to light').toBe(root('--brand-800'));
 });
 
 test('the Sereno look, as createTheme() makes it, changes nothing', async ({ page }) => {

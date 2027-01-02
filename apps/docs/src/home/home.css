@@ -1,0 +1,174 @@
+/*
+ * The home page (apps/docs/app/page.tsx). Layout and decoration of the site only: nothing here changes how a component of the library looks.
+ * Every colour is a token, so a theme picked on the page repaints all of it.
+ */
+.hm-page { min-height: 100dvh; background: var(--bg-canvas); overflow-x: clip; }
+.hm-wrap { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter-desktop); }
+
+/* ── Header ── */
+.hm-header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid color-mix(in srgb, var(--border-default) 70%, transparent); background: color-mix(in srgb, var(--bg-canvas) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.hm-header-row { display: flex; align-items: center; gap: var(--space-6); height: 60px; }
+.hm-brand { display: flex; align-items: center; gap: var(--space-3); }
+.hm-version { font-family: var(--font-mono); font-size: var(--text-2xs); font-weight: 600; color: var(--text-secondary); padding: 2px 6px; border-radius: var(--radius-sm); background: var(--bg-subtle); text-decoration: none; }
+.hm-nav { display: flex; gap: var(--space-5); }
+.hm-nav a { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; color: var(--text-secondary); text-decoration: none; }
+.hm-nav a:hover { color: var(--text-primary); }
+.hm-actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
+.hm-header-links { display: contents; }
+
+/* ── First screen ── */
+.hm-stage { position: relative; isolation: isolate; }
+/* A calm sky in the colours of the theme, fading into the page below. Static: it costs one paint. */
+.hm-sky {
+  position: absolute; inset: -60px 0 0; z-index: -1; overflow: hidden;
+  background:
+    radial-gradient(70rem 40rem at 68% -6%, color-mix(in srgb, var(--interactive-primary) 48%, transparent), transparent 68%),
+    radial-gradient(46rem 36rem at 100% 62%, color-mix(in srgb, var(--interactive-accent) 58%, transparent), transparent 66%),
+    radial-gradient(52rem 38rem at -4% 96%, color-mix(in srgb, var(--interactive-accent) 44%, transparent), transparent 64%),
+    radial-gradient(36rem 28rem at 4% 8%, color-mix(in srgb, var(--interactive-primary) 30%, transparent), transparent 66%);
+}
+.hm-waves { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 260px; }
+.hm-sky::after { content: ''; position: absolute; inset: auto 0 0; height: 90px; background: linear-gradient(transparent, var(--bg-canvas)); }
+.hm-hero { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 26fr); gap: var(--space-8); align-items: start; padding-top: var(--space-5); padding-bottom: var(--space-9); }
+.hm-hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); position: sticky; top: 84px; padding-top: var(--space-7); }
+.hm-title { margin: 0; font-family: var(--font-display); font-weight: var(--weight-extrabold, 800); font-size: clamp(2.25rem, 1rem + 2.6vw, 3.75rem); line-height: 1.04; letter-spacing: -0.04em; color: var(--text-primary); text-wrap: balance; }
+.hm-title span { display: block; background: linear-gradient(100deg, var(--text-brand), color-mix(in srgb, var(--interactive-accent) 72%, var(--text-primary))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hm-lead { margin: 0; max-width: 30rem; text-wrap: pretty; font-family: var(--font-body); font-size: var(--text-lg); line-height: 1.6; color: var(--text-secondary); }
+.hm-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+/* The command as it is typed. It may take two lines, breaking only between packages; one click on it selects it all. */
+.hm-install { display: flex; align-items: center; gap: var(--space-3); max-width: 100%; padding: 6px 6px 6px 14px; border: 1px solid var(--border-default); border-radius: min(calc(var(--radius-control) + 6px), 24px); background: var(--bg-surface); box-shadow: var(--shadow-sm); text-align: left; }
+.hm-prompt { font-family: var(--font-mono); font-size: var(--text-sm); font-weight: 600; color: var(--text-brand); }
+.hm-install code { min-width: 0; font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.6; color: var(--text-primary); user-select: all; }
+.hm-install code span { white-space: nowrap; }
+.hm-themes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+/* Concentric with its buttons whatever the roundness of the theme: their radius plus the padding. */
+.hm-dots { display: flex; gap: 2px; padding: 4px; border: 1px solid var(--border-default); border-radius: calc(var(--radius-control) + 4px); background: var(--bg-surface); box-shadow: var(--shadow-sm); }
+.hm-dot { display: block; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35); }
+.hm-tech { display: flex; flex-wrap: wrap; gap: var(--space-4); font-family: var(--font-body); font-size: var(--text-sm); color: var(--text-secondary); }
+.hm-tech span { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+/* ── The mosaic: three columns that end level ── */
+.hm-mosaic { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); align-items: stretch; }
+.hm-column { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.hm-column > * { animation: hm-rise 0.7s var(--ease-standard, ease) both; }
+.hm-column:nth-child(2) > * { animation-delay: 0.08s; }
+.hm-column:nth-child(3) > * { animation-delay: 0.16s; }
+/* Movement only, no fading: a half-transparent text would fail a contrast check taken while it moves. */
+@keyframes hm-rise { from { transform: translateY(22px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .hm-column > * { animation: none; }
+}
+.hm-tile { display: flex; flex-direction: column; gap: var(--space-4); }
+.hm-fill { flex: 1; justify-content: space-evenly; }
+.hm-team { gap: var(--space-3); }
+.hm-cover { overflow: hidden; }
+.hm-art { display: block; width: 100%; height: 108px; }
+.hm-cover-body { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4) var(--space-5) var(--space-5); }
+.hm-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.hm-line { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.hm-stack { display: flex; flex-direction: column; min-width: 0; }
+.hm-state { display: inline-flex; align-items: center; gap: var(--space-2); margin-left: auto; }
+.hm-days { min-height: 100px; }
+.hm-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.hm-figure { font-family: var(--font-display); font-size: var(--text-3xl, 1.875rem); font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); }
+.hm-bars { display: block; width: 100%; height: auto; }
+.hm-bar { fill: color-mix(in srgb, var(--interactive-primary) 34%, var(--bg-surface)); }
+.hm-bar-top { fill: var(--interactive-primary); }
+.hm-bar-value { font-family: var(--font-body); font-size: 11px; font-weight: 700; fill: var(--text-primary); }
+.hm-bar-day { font-family: var(--font-body); font-size: 11px; fill: var(--text-muted); }
+.hm-meter { height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--interactive-primary) 18%, var(--bg-surface)); }
+.hm-meter span { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--interactive-primary); }
+.hm-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3); }
+
+/* ── The rest of the page ── */
+.hm-body { display: flex; flex-direction: column; gap: var(--space-11); padding-top: var(--space-9); padding-bottom: var(--space-9); }
+.hm-section { display: flex; flex-direction: column; gap: var(--space-5); }
+.hm-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.hm-h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); line-height: 1.1; letter-spacing: -0.03em; color: var(--text-primary); }
+.hm-more { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; color: var(--text-brand); text-decoration: none; }
+
+/* A product shot: the screen in a window, on the colours of the theme. */
+.hm-frame { padding: var(--space-6); border-radius: var(--radius-xl); background: linear-gradient(135deg, color-mix(in srgb, var(--interactive-primary) 22%, var(--bg-canvas)), color-mix(in srgb, var(--interactive-accent) 24%, var(--bg-canvas))); }
+.hm-chrome { display: flex; align-items: center; gap: 7px; padding: 10px 14px; border: 1px solid var(--border-default); border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--bg-surface); }
+.hm-chrome i { width: 11px; height: 11px; border-radius: 50%; background: var(--border-strong, var(--border-default)); }
+.hm-chrome span { margin: 0 auto; padding: 2px 16px; border-radius: var(--radius-pill); background: var(--bg-subtle); font-family: var(--font-body); font-size: var(--text-xs); color: var(--text-secondary); }
+.hm-window { display: grid; grid-template-columns: 220px minmax(0, 1fr); overflow: hidden; border: 1px solid var(--border-default); border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--bg-canvas); box-shadow: var(--shadow-lg); }
+.hm-window-nav { min-height: 0; border-right: 1px solid var(--border-default); background: var(--bg-surface); }
+.hm-window-main { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; padding: var(--space-5); }
+.hm-window-bar, .hm-window-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.hm-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+/* The height of four rows, so filtering them does not move the page. The `Table` brings its own frame. */
+.hm-table { min-height: 290px; }
+.hm-client { display: inline-flex; align-items: center; gap: var(--space-3); white-space: nowrap; }
+.hm-narrow-only, .hm-narrow-inline, .hm-window-bottom { display: none; }
+
+.hm-showcase { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.hm-showcase-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); width: 100%; }
+.hm-showcase-stage { display: flex; align-items: center; justify-content: center; min-height: 260px; padding: var(--space-6); background-image: radial-gradient(var(--border-default) 1px, transparent 1px); background-size: 18px 18px; }
+.hm-showcase-code { position: relative; display: flex; min-width: 0; background: var(--bg-surface); }
+.hm-copy { position: absolute; top: var(--space-3); right: var(--space-3); }
+.hm-pre { flex: 1; min-width: 0; margin: 0; padding: var(--space-5); padding-right: var(--space-9); overflow-x: auto; font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.7; color: var(--text-primary); }
+
+.hm-theme { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-8); align-items: center; padding: var(--space-8); border-radius: var(--radius-xl); background: linear-gradient(135deg, color-mix(in srgb, var(--interactive-primary) 20%, var(--bg-canvas)), color-mix(in srgb, var(--interactive-accent) 18%, var(--bg-canvas))); }
+.hm-theme-copy { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* Nine cards: three by three, so no row is left with a hole. */
+.hm-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.hm-feature { display: flex; flex-direction: column; gap: var(--space-2); }
+.hm-feature-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-bottom: var(--space-2); border-radius: var(--radius-md); background: var(--bg-brand-soft); color: var(--text-brand); }
+.hm-code { font-family: var(--font-mono); font-size: 0.85em; padding: 0.12em 0.4em; border-radius: var(--radius-sm); background: var(--bg-subtle); color: var(--text-primary); }
+
+.hm-final { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); padding: var(--space-9) var(--space-5); border-radius: var(--radius-xl); text-align: center; background: radial-gradient(40rem 18rem at 20% 0%, color-mix(in srgb, var(--interactive-primary) 30%, transparent), transparent 70%), radial-gradient(40rem 18rem at 85% 100%, color-mix(in srgb, var(--interactive-accent) 36%, transparent), transparent 70%), var(--bg-surface); }
+.hm-footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding-top: var(--space-5); border-top: 1px solid var(--border-default); font-family: var(--font-body); font-size: var(--text-xs); color: var(--text-secondary); }
+.hm-footer span, .hm-footer a { display: inline-flex; align-items: center; gap: 6px; }
+.hm-footer a { color: var(--text-secondary); }
+
+/* Below a large screen the third column goes under the other two, as a row. */
+@media (max-width: 1279px) {
+  .hm-hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-7); }
+  .hm-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm-column-last { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Too narrow to stand side by side: the words on top, centred so no side is left empty, and the three columns across the whole width. */
+@media (max-width: 1100px) {
+  .hm-hero { grid-template-columns: minmax(0, 1fr); }
+  .hm-hero-copy { position: static; align-items: center; text-align: center; padding-top: var(--space-5); }
+  .hm-title span { display: inline; }
+  .hm-title { max-width: 18ch; }
+  .hm-cta, .hm-themes, .hm-tech { justify-content: center; }
+  .hm-mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hm-column-last { grid-column: auto; display: flex; }
+}
+@media (max-width: 960px) {
+  .hm-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm-features > :last-child { grid-column: 1 / -1; }
+  .hm-theme { grid-template-columns: minmax(0, 1fr); }
+  .hm-nav { display: none; }
+}
+@media (max-width: 860px) {
+  .hm-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm-column-last { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .hm-wrap { padding: 0 var(--gutter-mobile); }
+  .hm-showcase-grid { grid-template-columns: minmax(0, 1fr); }
+  .hm-frame { padding: var(--space-3); }
+  .hm-theme { padding: var(--space-5); }
+  .hm-window { grid-template-columns: minmax(0, 1fr); }
+  .hm-window-nav, .hm-wide-only { display: none !important; }
+  .hm-narrow-only { display: block; }
+  .hm-narrow-inline { display: inline; }
+  .hm-window-bottom { display: block; margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4)); }
+  .hm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm-stats > :last-child { grid-column: 1 / -1; }
+  .hm-window-main { padding: var(--space-4); }
+}
+/* One column on a phone, and only the pieces that show the most: the whole mosaic stacked would be a very long way to the next part. */
+@media (max-width: 620px) {
+  .hm-features { grid-template-columns: minmax(0, 1fr); }
+  .hm-mosaic, .hm-column-last { grid-template-columns: minmax(0, 1fr); }
+  .hm-extra { display: none !important; }
+}
+@media (max-width: 480px) {
+  .hm-header-links { display: none; }
+}
