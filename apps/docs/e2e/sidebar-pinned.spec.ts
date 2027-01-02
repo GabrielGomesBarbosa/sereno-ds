@@ -14,7 +14,8 @@ import { test, expect, type Page } from '@playwright/test';
  * mobile drawer, which holds the same `Sidebar`, and at browser zooms that put the boxes on fractional pixels.
  */
 
-const PAGE = '/design-system/core/icon-button/';
+// A page of the longest category: the sidebar opens only the category of the current page, and the list has to be long enough to scroll.
+const PAGE = '/design-system/forms/input/';
 /** Fractions of a pixel are what these tests are about: a box may be off by this much (float noise), not by a pixel. */
 const EPS = 0.01;
 /** Browser zooms (the `zoom` of the page lays everything out on fractional pixels, as a zoomed or retina browser does). */
@@ -114,6 +115,7 @@ test('the docs sidebar: the search row is as wide as the nav inside, at any zoom
 });
 
 test('the docs sidebar: nothing of the list shows over the search row, however far or by how little it is scrolled', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 }); // low enough for the list, one category open, to have plenty to scroll
   await page.goto(PAGE);
   await expectNothingOverToolbar(page, 'desktop');
 });
