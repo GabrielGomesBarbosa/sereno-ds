@@ -196,3 +196,57 @@ html, body { padding: 0; margin: 0; }
   .ds-overview-card:active,
   .ds-overview-card:focus-visible { transform: none; }
 }
+
+/* Component pages: the bar with Preview / Code, and the card under it */
+.ds-example-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.ds-example-card { border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--bg-surface); }
+/* The dots: a stage under the example. The picture tests switch them off. */
+.ds-stage {
+  padding: var(--space-7);
+  border-radius: calc(var(--radius-lg) - 1px);
+  background-image: radial-gradient(var(--border-default) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.ds-code {
+  margin: 0;
+  padding: var(--space-5);
+  overflow-x: auto;
+  border-radius: calc(var(--radius-lg) - 1px);
+  background: var(--bg-surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+/* On `--bg-surface`: on the sunken background the string colour was under 4.5:1. */
+.tk-comment { color: var(--text-muted); font-style: italic; }
+.tk-string { color: var(--status-success-fg); }
+.tk-tag { color: var(--text-brand); }
+.tk-keyword { color: var(--status-error-fg); }
+.tk-attr, .tk-number { color: var(--status-warning-fg); }
+.ds-import {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: 2px 2px 2px var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+}
+.ds-import code { overflow-x: auto; white-space: nowrap; font-family: inherit; }
+
+/* The theme button and the ready-made looks */
+.ds-theme-dot { display: inline-block; width: 12px; height: 12px; flex: none; border-radius: var(--radius-pill); background: var(--interactive-primary); box-shadow: inset 0 0 0 1px var(--border-default); }
+/* A phone has no room for the word: the dot alone, and the button keeps its name. */
+@media (max-width: 640px) {
+  .ds-theme-label { display: none; }
+  /* With the "Reset" chip of a custom theme there is no room for the link to the app too: it covered the menu button. */
+  .ds-header:has(.ds-custom-chip-text) .ds-see-app { display: none !important; }
+}
+.ds-looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.ds-look[aria-pressed='true'] { outline: 2px solid var(--interactive-primary); outline-offset: 1px; }

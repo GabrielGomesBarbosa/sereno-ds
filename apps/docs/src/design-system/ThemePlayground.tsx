@@ -21,6 +21,7 @@ import { READY_MESSAGE, THEME_MESSAGE } from './ThemePreview';
  * The preview is told by message, not reloaded (`ThemePreview.tsx`): it says when it is listening and is answered with the theme.
  */
 
+const noSubscribe = () => () => {};
 const asMode = (value: string | null | undefined): PreviewMode | null => (value === 'light' || value === 'dark' ? value : null);
 
 const sectionLabel: React.CSSProperties = { fontWeight: 'var(--weight-bold)' };
@@ -45,6 +46,8 @@ function PlaygroundInner() {
   };
 
   const effectiveMode: PreviewMode = mode ?? (resolvedTheme === 'dark' ? 'dark' : 'light');
+  // The server does not know the visitor's theme: the background field says "light" until the page is hydrated.
+  const mounted = React.useSyncExternalStore(noSubscribe, () => true, () => false);
   const css = theme.css;
   const json = React.useMemo(() => JSON.stringify({ options, variables: theme.variables }, null, 2), [options, theme]);
   const previewSearch = toPreviewSearch(options, effectiveMode);
@@ -93,7 +96,7 @@ function PlaygroundInner() {
           </Alert>
         )}
         <Card padding="lg" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-          <ThemeControls key={resets} options={options} onChange={change} onFont={setFont} />
+          <ThemeControls key={resets} mode={mounted ? effectiveMode : 'light'} options={options} onChange={change} onFont={setFont} />
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)' }}>
             <Switch label="Preview in dark mode" checked={effectiveMode === 'dark'} onChange={(e) => setMode(e.target.checked ? 'dark' : 'light')} />
             <Button
@@ -145,7 +148,7 @@ function PlaygroundInner() {
         ) : (
           <>
             <Typography as="p" variant="body" color="secondary" style={{ margin: 0, maxWidth: 680 }}>
-              The brand colour is kept exactly as the solid of the primary fill. To keep the text readable, the tokens below point at another step of the same scale (the hue never changes):
+              The brand colour is kept exactly as the solid of the primary fill. To keep the text readable, these tokens changed (the hue never does):
             </Typography>
             <ul aria-label="What the contrast fit changed" style={{ margin: 0, paddingLeft: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
               {theme.adjustments.map((a, i) => (

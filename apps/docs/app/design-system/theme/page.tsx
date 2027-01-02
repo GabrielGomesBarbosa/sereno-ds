@@ -23,7 +23,7 @@ export default function ThemePlaygroundPage() {
       toc={TOC}
       intro={
         <p style={{ margin: 0 }}>
-          Pick a brand colour, how round the corners are, how dense the interface is and the fonts, and see a screen of real components change. The colours are made accessible
+          Pick the brand colour, the gray and the page background, how round the corners are, how dense the interface is and the fonts, and see a screen of real components change. The colours are made accessible
           for you, and the report says what had to move. Copy the CSS into an app, or share the link.
         </p>
       }

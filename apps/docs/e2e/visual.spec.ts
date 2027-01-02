@@ -207,7 +207,12 @@ const SETTLED = `*, *::before, *::after {
   caret-color: transparent !important;
   -webkit-user-select: none !important;
   user-select: none !important;
-}`;
+}
+/* The page around an example is not what these pictures are about: the dots of the stage are off, the card is
+   square at the bottom and the stage ends in a faint line, so the picture of an example is only the component. The line
+   is a shadow: a card border with one side in another colour draws its top corners differently. */
+.ds-stage { background-image: none !important; border-radius: 0 !important; box-shadow: 0 1px 0 var(--border-subtle) !important; }
+.ds-example-card { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }`;
 
 async function openComponentPage(page: Page, category: string, slug: string, examples: number) {
   await page.clock.setFixedTime(FIXED_TIME);
