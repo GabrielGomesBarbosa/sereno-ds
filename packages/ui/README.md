@@ -80,7 +80,7 @@ In Windows High Contrast (`forced-colors: active`) the browser replaces every co
 
 ### 2. Provide the fonts
 
-Components reference three font CSS variables. Define them however you host fonts; the tokens already carry a system fallback, so text renders without them, just off-brand.
+Components reference three font CSS variables. Define them however you host fonts; the tokens already carry a system fallback, so text renders without them, just off-brand. To use your own colours and fonts instead of Sereno's, see [Applying your brand](https://github.com/GabrielGomesBarbosa/sereno-ds/blob/main/packages/tokens/README.md#applying-your-brand) in the `@sereno-ds/tokens` README.
 
 | Variable | Family |
 |---|---|
