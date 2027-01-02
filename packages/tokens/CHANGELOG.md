@@ -1,5 +1,11 @@
 # @sereno-ds/tokens
 
+## 0.64.1
+
+### Patch Changes
+
+- 991ef5f: The README shows how to apply your own brand in an app: where the CSS of `createTheme` goes, colours from a database, and your own fonts with `next/font`.
+
 ## 0.64.0
 
 ### Minor Changes
