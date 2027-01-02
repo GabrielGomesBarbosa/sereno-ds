@@ -1,28 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import { Check, ChevronDown, Copy } from 'lucide-react';
-import { Typography } from '@sereno-ds/ui';
+import { Check, Copy } from 'lucide-react';
+import { Button, Tabs, Typography } from '@sereno-ds/ui';
 import type { Example } from './catalog';
 import { DEMOS } from './demos';
-
-const toolBtn: React.CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 6,
-  border: 'none',
-  background: 'transparent',
-  cursor: 'pointer',
-  padding: '6px 8px',
-  borderRadius: 'var(--radius-sm)',
-  fontFamily: 'var(--font-body)',
-  fontSize: 'var(--text-xs)',
-  fontWeight: 600,
-  color: 'var(--text-secondary)',
-};
+import { highlight } from './highlight';
 
 export function ExampleSection({ slug, example }: { slug: string; example: Example }) {
-  const [showCode, setShowCode] = React.useState(false);
+  const [view, setView] = React.useState<'preview' | 'code'>('preview');
   const [copied, setCopied] = React.useState(false);
   const Demo = DEMOS[slug]?.[example.id];
 
@@ -47,53 +33,29 @@ export function ExampleSection({ slug, example }: { slug: string; example: Examp
         </Typography>
       )}
 
-      {/* No clip on the card: a live example may pop out a Select / DateTimePicker
-          panel. Only the code/toolbar chrome below is clipped, for tidy corners. */}
-      <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-lg)', background: 'var(--bg-surface)' }}>
-        <div data-example-preview style={{ padding: 'var(--space-7)' }}>{Demo ? <Demo /> : <em style={{ color: 'var(--text-muted)' }}>No preview.</em>}</div>
+      <div className="ds-example-bar">
+        <Tabs value={view} onChange={(v) => setView(v as 'preview' | 'code')} variant="pill">
+          <Tabs.List aria-label={`${example.title}: preview or code`}>
+            <Tabs.Tab value="preview">Preview</Tabs.Tab>
+            <Tabs.Tab value="code">Code</Tabs.Tab>
+          </Tabs.List>
+        </Tabs>
+        <Button variant="ghost" size="sm" iconLeft={copied ? <Check size={14} strokeWidth={2} /> : <Copy size={14} strokeWidth={2} />} onClick={copy}>
+          {copied ? 'Copied' : 'Copy code'}
+        </Button>
+      </div>
 
-        {/* Clips the toolbar and the code to the card's rounded bottom. It sits inside the card's 1px border, so the curve it clips to is the radius
-            minus that border (the inner edge of the border): with the full radius it is rounder than the border's own curve and a sliver of the
-            card's white surface shows between them (#221). `e2e/nested-radius.spec.ts` checks every page for this. */}
-        <div style={{ overflow: 'hidden', borderRadius: '0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px)' }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: 'var(--space-1)',
-            padding: '4px var(--space-3)',
-            borderTop: '1px solid var(--border-subtle)',
-            background: 'var(--bg-canvas)',
-          }}
-        >
-          <button type="button" style={toolBtn} onClick={() => setShowCode((v) => !v)} aria-expanded={showCode}>
-            <ChevronDown size={14} strokeWidth={2} style={{ transform: showCode ? 'rotate(180deg)' : 'none', transition: 'transform var(--duration-fast) var(--ease-standard)' }} />
-            {showCode ? 'Hide code' : 'Show code'}
-          </button>
-          <button type="button" style={toolBtn} onClick={copy}>
-            {copied ? <Check size={14} strokeWidth={2} /> : <Copy size={14} strokeWidth={2} />}
-            {copied ? 'Copied' : 'Copy'}
-          </button>
+      {/* No clip on the card: a live example may pop out a Select / DateTimePicker panel. The code clips its own corners. */}
+      <div className="ds-example-card">
+        {/* Hidden, not unmounted, while the code shows: what was typed or picked in the demo is still there on the way back. */}
+        <div data-example-preview className="ds-stage" hidden={view !== 'preview'}>
+          {Demo ? <Demo /> : <em style={{ color: 'var(--text-muted)' }}>No preview.</em>}
         </div>
-
-        {showCode && (
-          <pre
-            style={{
-              margin: 0,
-              padding: 'var(--space-4)',
-              borderTop: '1px solid var(--border-subtle)',
-              background: 'var(--bg-sunken)',
-              overflowX: 'auto',
-              fontFamily: 'var(--font-mono)',
-              fontSize: 'var(--text-sm)',
-              lineHeight: 1.6,
-              color: 'var(--text-secondary)',
-            }}
-          >
-            <code>{example.code}</code>
+        {view === 'code' && (
+          <pre className="ds-code" tabIndex={0}>
+            <code>{highlight(example.code)}</code>
           </pre>
         )}
-        </div>
       </div>
     </section>
   );

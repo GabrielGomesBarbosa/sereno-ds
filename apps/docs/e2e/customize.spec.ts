@@ -9,7 +9,7 @@ const STORAGE_KEY = 'sereno-ds:theme-playground';
 const BUTTON = '/design-system/core/button/';
 const NO_TRANSITIONS = '*,*::before,*::after { transition: none !important; }';
 
-const gear = (page: Page) => page.getByRole('button', { name: 'Customize the design system' });
+const gear = (page: Page) => page.getByRole('button', { name: 'Theme: customize the design system' });
 const chip = (page: Page) => page.locator('header').getByRole('button', { name: /Reset/ });
 const drawer = (page: Page) => page.getByRole('dialog', { name: 'Customize' });
 const buttonRadius = (page: Page) => page.locator('[data-example-preview] button').first().evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
@@ -51,7 +51,7 @@ test('the gear opens a drawer beside the page, not over it: the page stays usabl
     await expect(drawer(page).getByLabel(name, { exact: true }).first()).toBeVisible();
   }
   await expect(drawer(page).getByRole('slider', { name: 'Roundness' }), 'roundness is a slider, not a select').toBeVisible();
-  await expect(drawer(page).getByLabel('Brand colour'), 'the palette is for a second version').toHaveCount(0);
+  await expect(drawer(page).getByRole('textbox', { name: 'Brand colour' })).toBeVisible();
   // a click on the page behind reaches it: the sidebar link navigates, the drawer stays
   await page.getByRole('link', { name: 'IconButton', exact: true }).first().click();
   await expect(page).toHaveURL(/icon-button/);
@@ -161,4 +161,25 @@ test('on a phone the drawer is a bottom sheet, and the chip is only "Reset"', as
   await roundness(page, 'Large');
   await expect(chip(page)).toBeVisible();
   await expect(chip(page).locator('.ds-custom-chip-text')).toBeHidden();
+});
+
+test('a ready-made look changes the whole theme at once, and Sereno takes it all back', async ({ page }) => {
+  await open(page);
+  await gear(page).click();
+  const looks = drawer(page).getByRole('group', { name: 'Looks' });
+  await expect(looks.getByRole('button', { name: 'Sereno' })).toHaveAttribute('aria-pressed', 'true');
+
+  await looks.getByRole('button', { name: 'Sunset' }).click();
+  await expect(looks.getByRole('button', { name: 'Sunset' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(drawer(page).getByRole('textbox', { name: 'Brand colour' })).toHaveValue(/c2410c/i);
+  expect(await injected(page)).toBe(true);
+  expect(new URL(page.url()).searchParams.get('t')).toContain('c2410c');
+
+  // from one look to another nothing of the first stays: Ocean has no fonts of its own
+  await looks.getByRole('button', { name: 'Ocean' }).click();
+  await expect(drawer(page).getByRole('combobox', { name: 'Body font' })).toContainText('Inter (Sereno)');
+
+  await looks.getByRole('button', { name: 'Sereno' }).click();
+  expect(await injected(page)).toBe(false);
+  expect(new URL(page.url()).search).toBe('');
 });

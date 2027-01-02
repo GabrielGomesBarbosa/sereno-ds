@@ -16,6 +16,8 @@ export interface CustomizeApi {
   open: boolean;
   setOpen: (open: boolean) => void;
   change: (patch: Partial<DecodedTheme>) => void;
+  /** Replaces the whole theme (a ready-made look), so nothing of the one before stays. */
+  apply: (next: DecodedTheme) => void;
   setFont: (kind: 'display' | 'body', name: string) => void;
   reset: () => void;
   /** The link of this page with the theme in it. */

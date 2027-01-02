@@ -1,4 +1,5 @@
 import { DENSITIES, isFontName, own, RADII, SERENO_ACCENT, SERENO_BRAND, type Density, type Radius, type ThemeOptions } from './create.js';
+import { SERENO_BACKGROUND, SERENO_GRAY } from './neutral.js';
 
 /**
  * A theme as a short string, to put in a link (#203): `encodeTheme` makes it from the options of `createTheme`, `decodeTheme` takes it back.
@@ -13,10 +14,14 @@ import { DENSITIES, isFontName, own, RADII, SERENO_ACCENT, SERENO_BRAND, type De
  *     |  the brand colour, 6 hex digits (empty: the Sereno one)
  *     the version of the format
  *
+ * A theme with its own greys or background is `s2`, with three more parts: the gray, the light background and the dark one, each 6 hex digits or empty.
+ *
  * What is the Sereno look is left out, so the look itself is `s1...md...` and stays short. The code is plain text with no characters a URL needs
  * to escape. It is a convenience for sharing, not a secret and not a signature: `decodeTheme` trusts nothing in it.
  */
 const VERSION = 's1';
+/** The version of a code that also has greys or a background of its own (#258): three more parts at the end. */
+const VERSION_NEUTRALS = 's2';
 
 const RADIUS_CODE: Record<Radius, string> = { none: 'n', small: 's', medium: 'm', large: 'l', full: 'f' };
 const DENSITY_CODE: Record<Density, string> = { compact: 'c', default: 'd', comfortable: 'x' };
@@ -29,7 +34,7 @@ const HEX = /^[0-9a-f]{6}$/i;
 const MAX_LENGTH = 300;
 
 /** The theme a code stands for: the same shape `createTheme` takes, with the colours, the radius and the density always set, and `fonts` only for the families it names. */
-export type DecodedTheme = Required<Pick<ThemeOptions, 'brand' | 'accent' | 'radius' | 'density'>> & Pick<ThemeOptions, 'fonts'>;
+export type DecodedTheme = Required<Pick<ThemeOptions, 'brand' | 'accent' | 'radius' | 'density'>> & Pick<ThemeOptions, 'gray' | 'background' | 'fonts'>;
 
 const sameColor = (a: string, b: string) => a.replace('#', '').toLowerCase() === b.replace('#', '').toLowerCase();
 
@@ -45,7 +50,7 @@ function colorSegment(value: string | undefined, sereno: string, field: string):
  * density it does not know, a family name it would not accept). Three digit colours are not accepted: the code is of the 6 digit form.
  */
 export function encodeTheme(options: ThemeOptions = {}): string {
-  const { brand, accent, radius = 'medium', density = 'default', fonts = {} } = options;
+  const { brand, accent, gray, background = {}, radius = 'medium', density = 'default', fonts = {} } = options;
   if (!own(RADII, radius)) throw new TypeError(`radius is ${JSON.stringify(radius)}: expected ${Object.keys(RADII).join(', ')}`);
   if (!own(DENSITIES, density)) throw new TypeError(`density is ${JSON.stringify(density)}: expected ${Object.keys(DENSITIES).join(', ')}`);
   const family = (kind: 'display' | 'body' | 'mono') => {
@@ -54,7 +59,13 @@ export function encodeTheme(options: ThemeOptions = {}): string {
     if (!isFontName(name)) throw new TypeError(`fonts.${kind} is ${JSON.stringify(name)}: a family name is letters, digits, spaces and hyphens, up to 64`);
     return name.replace(/ /g, '_');
   };
-  return [VERSION, colorSegment(brand, SERENO_BRAND, 'brand'), colorSegment(accent, SERENO_ACCENT, 'accent'), RADIUS_CODE[radius] + DENSITY_CODE[density], family('display'), family('body'), family('mono')].join('.');
+  const parts = [colorSegment(brand, SERENO_BRAND, 'brand'), colorSegment(accent, SERENO_ACCENT, 'accent'), RADIUS_CODE[radius] + DENSITY_CODE[density], family('display'), family('body'), family('mono')];
+  const neutrals = [
+    colorSegment(gray, SERENO_GRAY, 'gray'),
+    colorSegment(background.light, SERENO_BACKGROUND.light, 'background.light'),
+    colorSegment(background.dark, SERENO_BACKGROUND.dark, 'background.dark'),
+  ];
+  return neutrals.some(Boolean) ? [VERSION_NEUTRALS, ...parts, ...neutrals].join('.') : [VERSION, ...parts].join('.');
 }
 
 /**
@@ -65,10 +76,11 @@ export function encodeTheme(options: ThemeOptions = {}): string {
 export function decodeTheme(code: unknown): DecodedTheme | null {
   if (typeof code !== 'string' || code.length > MAX_LENGTH) return null;
   const parts = code.trim().split('.');
-  if (parts.length !== 7 || parts[0] !== VERSION) return null;
-  const [, brand, accent, look, display, body, mono] = parts;
+  const known = (parts[0] === VERSION && parts.length === 7) || (parts[0] === VERSION_NEUTRALS && parts.length === 10);
+  if (!known) return null;
+  const [, brand, accent, look, display, body, mono, gray = '', bgLight = '', bgDark = ''] = parts;
 
-  if ((brand && !HEX.test(brand)) || (accent && !HEX.test(accent))) return null;
+  if ([brand, accent, gray, bgLight, bgDark].some((hex) => hex && !HEX.test(hex))) return null;
   if (look.length !== 2) return null;
   const radius = RADIUS_BY_CODE[look[0]];
   const density = DENSITY_BY_CODE[look[1]];
@@ -84,5 +96,7 @@ export function decodeTheme(code: unknown): DecodedTheme | null {
 
   const decoded: DecodedTheme = { brand: brand ? `#${brand.toLowerCase()}` : SERENO_BRAND, accent: accent ? `#${accent.toLowerCase()}` : SERENO_ACCENT, radius, density };
   if (Object.keys(fonts).length) decoded.fonts = fonts;
+  if (gray) decoded.gray = `#${gray.toLowerCase()}`;
+  if (bgLight || bgDark) decoded.background = { ...(bgLight && { light: `#${bgLight.toLowerCase()}` }), ...(bgDark && { dark: `#${bgDark.toLowerCase()}` }) };
   return decoded;
 }

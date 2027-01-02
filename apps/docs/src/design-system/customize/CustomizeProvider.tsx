@@ -113,6 +113,10 @@ export function CustomizeProvider({ children }: { children: React.ReactNode }) {
       open,
       setOpen,
       change: (patch) => commit({ ...options, ...patch }),
+      apply: (next) => {
+        commit(next);
+        setResets((n) => n + 1);
+      },
       setFont: (kind, name) => {
         const fonts = { ...options.fonts };
         if (name) fonts[kind] = name;

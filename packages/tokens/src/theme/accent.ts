@@ -1,5 +1,5 @@
 import { contrastRatio, mixSrgb } from './contrast.js';
-import { fitFill, type Adjustment, type Overrides, type PairResult, type ThemeFit, type ThemeName } from './fit.js';
+import { fitFill, SERENO_SURFACES, type Adjustment, type Overrides, type PairResult, type Surfaces, type ThemeFit, type ThemeName } from './fit.js';
 import { generateScale } from './palette.js';
 import type { Reference } from './reference.js';
 
@@ -37,10 +37,8 @@ const DEFAULT_STEP: Record<ThemeName, { text: AccentStep; solid: AccentStep; hov
 };
 const DEFAULT_FG = '#04231F';
 const FOREGROUNDS = ['#FFFFFF', '#04231F', '#000000'];
-const SURFACES: Record<ThemeName, { surface: string; canvas: string }> = { light: { surface: '#FFFFFF', canvas: '#E8ECF3' }, dark: { surface: '#1B202A', canvas: '#12161E' } };
-
-function soft(palette: AccentPalette, theme: ThemeName) {
-  return theme === 'light' ? palette[100] : mixSrgb(palette[500], SURFACES.dark.surface, 0.15);
+function soft(palette: AccentPalette, theme: ThemeName, surfaces: Surfaces) {
+  return theme === 'light' ? palette[100] : mixSrgb(palette[500], surfaces.dark.surface, 0.15);
 }
 
 /** The colour of a token that reads the accent scale: the override if there is one (`var(--accent-N)`), the default step if not. */
@@ -52,10 +50,15 @@ function stepColor(palette: AccentPalette, theme: ThemeName, overrides: Override
 
 /** The contrast of the accent pairs in both themes: the text on the surface, the canvas and the soft accent background, and the label on the fill at rest, on hover and pressed. */
 export function checkAccent(palette: AccentPalette, overrides: Partial<ThemeFit> = {}): PairResult[] {
+  return checkAccentOn(SERENO_SURFACES, palette, overrides);
+}
+
+/** `checkAccent` against other surfaces than the Sereno ones. */
+export function checkAccentOn(surfaces: Surfaces, palette: AccentPalette, overrides: Partial<ThemeFit> = {}): PairResult[] {
   const out: PairResult[] = [];
   for (const theme of ['light', 'dark'] as const) {
     const ov = overrides[theme] ?? {};
-    const { surface, canvas } = SURFACES[theme];
+    const { surface, canvas } = surfaces[theme];
     const text = stepColor(palette, theme, ov, 'text');
     const fg = (ov[TOKEN.fg] ?? DEFAULT_FG).toUpperCase();
     const pair = (token: string, against: string, a: string, b: string, min: number) => {
@@ -64,7 +67,7 @@ export function checkAccent(palette: AccentPalette, overrides: Partial<ThemeFit>
     };
     pair(TOKEN.text, '--bg-surface', text, surface, 4.5);
     pair(TOKEN.text, '--bg-canvas', text, canvas, 4.5);
-    pair(TOKEN.text, '--bg-accent-soft', text, soft(palette, theme), 4.5);
+    pair(TOKEN.text, '--bg-accent-soft', text, soft(palette, theme, surfaces), 4.5);
     pair(TOKEN.fg, '--interactive-accent', fg, stepColor(palette, theme, ov, 'solid'), 4.5);
     pair(TOKEN.fg, '--interactive-accent-hover', fg, stepColor(palette, theme, ov, 'hover'), 4.5);
     pair(TOKEN.fg, '--interactive-accent-active', fg, stepColor(palette, theme, ov, 'active'), 4.5);
@@ -74,13 +77,18 @@ export function checkAccent(palette: AccentPalette, overrides: Partial<ThemeFit>
 
 /** Makes the accent accessible the way `fitTheme` does the brand: the text colour moves to the nearest step that holds, the label on the fill may go to white or black, and hover and press move the way that keeps it readable. */
 export function fitAccent(palette: AccentPalette): { overrides: ThemeFit; adjustments: Adjustment[]; results: PairResult[] } {
+  return fitAccentOn(SERENO_SURFACES, palette);
+}
+
+/** `fitAccent` against other surfaces than the Sereno ones. */
+export function fitAccentOn(surfaces: Surfaces, palette: AccentPalette): { overrides: ThemeFit; adjustments: Adjustment[]; results: PairResult[] } {
   const overrides: ThemeFit = { light: {}, dark: {} };
   const adjustments: Adjustment[] = [];
   for (const theme of ['light', 'dark'] as const) {
     const ov = overrides[theme];
-    const { surface, canvas } = SURFACES[theme];
+    const { surface, canvas } = surfaces[theme];
     const darker = theme === 'light';
-    const on = [surface, canvas, soft(palette, theme)];
+    const on = [surface, canvas, soft(palette, theme, surfaces)];
     const worst = (hex: string) => Math.min(...on.map((b) => contrastRatio(hex, b)));
     const start = DEFAULT_STEP[theme].text;
     const candidates = darker ? ACCENT_STEPS.filter((s) => s >= start) : [...ACCENT_STEPS].filter((s) => s <= start).reverse();
@@ -111,5 +119,5 @@ export function fitAccent(palette: AccentPalette): { overrides: ThemeFit; adjust
     Object.assign(ov, fill.overrides);
     adjustments.push(...fill.adjustments);
   }
-  return { overrides, adjustments, results: checkAccent(palette, overrides) };
+  return { overrides, adjustments, results: checkAccentOn(surfaces, palette, overrides) };
 }

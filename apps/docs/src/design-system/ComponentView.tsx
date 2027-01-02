@@ -3,9 +3,11 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
+import * as UI from '@sereno-ds/ui';
 import { Table, Typography } from '@sereno-ds/ui';
 import { type ComponentMeta, adjacentComponents, examplesFor } from './catalog';
 import { ExampleSection, InlineCode } from './ExampleSection';
+import { ImportLine } from './ImportLine';
 import { TableOfContents } from './TableOfContents';
 
 export function ComponentView({ meta }: { meta: ComponentMeta }) {
@@ -31,6 +33,7 @@ export function ComponentView({ meta }: { meta: ComponentMeta }) {
           <Typography variant="body" color="secondary" style={{ fontSize: 'var(--text-md)', lineHeight: 1.6, maxWidth: 620 }}>
             <InlineCode text={meta.summary} />
           </Typography>
+          {meta.name in UI && <ImportLine name={meta.name} />}
         </header>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-9)' }}>

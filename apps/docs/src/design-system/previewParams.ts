@@ -4,7 +4,7 @@ import { DENSITIES, RADII, type ThemeOptions } from '@sereno-ds/tokens/theme';
  * What the URL of the theme preview (`/theme-preview/`) says (#201): the look of a theme as plain query parameters, so the playground of
  * #203 only has to put a string in an iframe, and anyone can open the preview alone with a link.
  *
- *   ?brand=4a55b4  &accent=0fa695  &radius=large  &density=compact  &font=Poppins  &display=  &body=  &mono=  &mode=dark
+ *   ?brand=4a55b4  &accent=0fa695  &gray=78716c  &bg=fdfbf7  &bgdark=141210  &radius=large  &density=compact  &font=Poppins  &display=  &body=  &mono=  &mode=dark
  *
  * Everything is optional, and a value that is not understood is ignored (never an error: a half typed colour in the playground must not
  * blank the preview). `font` sets the display and the body family together; `display`, `body` and `mono` set one each, and win over it.
@@ -39,6 +39,11 @@ export function parsePreviewParams(search: string | URLSearchParams): PreviewPar
   if (brand) options.brand = brand;
   const accent = hex(params.get('accent'));
   if (accent) options.accent = accent;
+  const gray = hex(params.get('gray'));
+  if (gray) options.gray = gray;
+  const light = hex(params.get('bg'));
+  const dark = hex(params.get('bgdark'));
+  if (light || dark) options.background = { ...(light && { light }), ...(dark && { dark }) };
 
   const radius = params.get('radius');
   if (own(RADII, radius)) options.radius = radius;
@@ -63,6 +68,9 @@ export function toPreviewSearch(options: ThemeOptions, mode: PreviewMode | null 
   const params = new URLSearchParams();
   if (options.brand) params.set('brand', options.brand.replace('#', ''));
   if (options.accent) params.set('accent', options.accent.replace('#', ''));
+  if (options.gray) params.set('gray', options.gray.replace('#', ''));
+  if (options.background?.light) params.set('bg', options.background.light.replace('#', ''));
+  if (options.background?.dark) params.set('bgdark', options.background.dark.replace('#', ''));
   if (options.radius) params.set('radius', options.radius);
   if (options.density) params.set('density', options.density);
   for (const kind of ['display', 'body', 'mono'] as const) {

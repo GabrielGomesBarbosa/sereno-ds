@@ -47,7 +47,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
             <Button asChild size="sm" variant="secondary" iconRight={<ExternalLink size={14} strokeWidth={2} />}>
-              <a href={DEMO_URL} target="_blank" rel="noopener noreferrer">
+              <a className="ds-see-app" href={DEMO_URL} target="_blank" rel="noopener noreferrer">
                 See the app
               </a>
             </Button>
