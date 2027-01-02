@@ -180,8 +180,8 @@ const { overrides, adjustments, results } = fitTheme(createPalette('#EAB308')); 
 //   '--interactive-primary-fg': '#0F1220',            // dark text on a yellow button
 //   '--interactive-primary-hover': 'var(--brand-500)', '--interactive-primary-active': 'var(--brand-400)', ... }
 // adjustments[0]: { theme: 'light', token: '--text-brand',
-//   from: 'brand-600 #EAB308, 1.62:1 at the worst', to: 'brand-800 #806100, 4.89:1 at the worst',
-//   reason: 'The brand text colour must be 4.5:1 against --bg-surface, --bg-canvas, --bg-brand-soft; the darker step 800 holds it' }
+//   from: 'brand-600 #EAB308, 1.50:1 at the worst', to: 'brand-800 #806100, 4.53:1 at the worst',
+//   reason: 'The brand text colour must be 4.5:1 against --bg-surface, --bg-canvas, --bg-brand-soft, --interactive-ghost-hover; the darker step 800 holds it' }
 ```
 
 For each token that reads the brand scale it checks the default step against what the token is read on and, when it fails WCAG AA, points the token at the
@@ -195,7 +195,7 @@ The pairs, in both themes (the minimum is 4.5:1 for text, 3:1 for a border):
 
 | Token | Read on |
 |---|---|
-| `--text-brand` | `--bg-surface`, `--bg-canvas`, `--bg-brand-soft` |
+| `--text-brand` | `--bg-surface`, `--bg-canvas`, `--bg-brand-soft`, `--interactive-ghost-hover` |
 | `--text-link` | `--bg-surface`, `--bg-canvas` |
 | `--text-link-hover` | `--bg-surface` |
 | `--interactive-primary-fg` | `--interactive-primary`, its hover and its active step |

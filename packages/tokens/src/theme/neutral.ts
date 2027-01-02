@@ -94,7 +94,7 @@ export interface NeutralTheme {
   light: Overrides;
   dark: Overrides;
   /** What the brand and the accent are read against. */
-  surfaces: Record<ThemeName, { surface: string; canvas: string }>;
+  surfaces: Record<ThemeName, { surface: string; canvas: string; hover: string }>;
   adjustments: Adjustment[];
   results: PairResult[];
 }
@@ -193,7 +193,10 @@ export function neutralTheme(gray: string = SERENO_GRAY, background: Background 
       ...overlay('dark'),
       ...Object.entries(darkScale).filter(([step, hex]) => hex !== scale[Number(step)]).map(([step, hex]) => [`--neutral-${step}`, hex]),
     ]),
-    surfaces: { light: { surface: scale[0], canvas: values.light['--bg-canvas'] }, dark: { surface: darkScale[900], canvas: darkScale[950] } },
+    surfaces: {
+      light: { surface: scale[0], canvas: values.light['--bg-canvas'], hover: values.light['--interactive-ghost-hover'] },
+      dark: { surface: darkScale[900], canvas: darkScale[950], hover: values.dark['--interactive-ghost-hover'] },
+    },
     adjustments,
     results,
   };

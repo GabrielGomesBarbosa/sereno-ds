@@ -40,6 +40,7 @@ const PAIRS: Array<[token: string, on: string, min: number]> = [
   ['--text-brand', '--bg-surface', 4.5],
   ['--text-brand', '--bg-canvas', 4.5],
   ['--text-brand', '--bg-brand-soft', 4.5],
+  ['--text-brand', '--interactive-ghost-hover', 4.5],
   ['--text-link', '--bg-surface', 4.5],
   ['--text-link', '--bg-canvas', 4.5],
   ['--text-link-hover', '--bg-surface', 4.5],

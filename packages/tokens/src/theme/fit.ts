@@ -58,13 +58,16 @@ const DEFAULT_STEP: Record<ThemeName, Record<Exclude<Role, 'fg'>, PaletteStep>> 
 };
 const DEFAULT_FG: Record<ThemeName, string> = { light: '#FFFFFF', dark: '#0F1220' };
 
-/** The neutral surfaces something sits on (`--bg-surface`, `--bg-canvas`), per theme: what its contrast is read against. */
-export type Surfaces = Record<ThemeName, { surface: string; canvas: string }>;
+/**
+ * The neutral surfaces something sits on (`--bg-surface`, `--bg-canvas`), per theme: what its contrast is read against. `hover` is the grey of
+ * `--interactive-ghost-hover`, which also stays under the brand text: an open parent of the side nav that holds the current page.
+ */
+export type Surfaces = Record<ThemeName, { surface: string; canvas: string; hover: string }>;
 
 /** The Sereno ones. A theme with its own greys or background passes its own (#258). */
 export const SERENO_SURFACES: Surfaces = {
-  light: { surface: '#FFFFFF', canvas: '#E8ECF3' },
-  dark: { surface: '#1B202A', canvas: '#12161E' },
+  light: { surface: '#FFFFFF', canvas: '#E8ECF3', hover: '#DFE4EC' },
+  dark: { surface: '#1B202A', canvas: '#12161E', hover: '#262E3B' },
 };
 
 /** The foregrounds the fit may put on the solid, in the order it prefers them: the theme's own, then white, the dark of the dark theme, black. */
@@ -77,15 +80,16 @@ const NON_TEXT_MIN = 3;
 interface Backgrounds {
   surface: string;
   canvas: string;
+  hover: string; // --interactive-ghost-hover
   soft: string; // --bg-brand-soft
   infoBg: string; // --status-info-bg
 }
 
 function backgrounds(palette: Palette, theme: ThemeName, surfaces: Surfaces): Backgrounds {
-  const { surface, canvas } = surfaces[theme];
+  const { surface, canvas, hover } = surfaces[theme];
   return theme === 'light'
-    ? { surface, canvas, soft: palette[100], infoBg: palette[50] }
-    : { surface, canvas, soft: mixSrgb(palette[500], surface, 0.16), infoBg: mixSrgb(palette[500], surface, 0.2) };
+    ? { surface, canvas, hover, soft: palette[100], infoBg: palette[50] }
+    : { surface, canvas, hover, soft: mixSrgb(palette[500], surface, 0.16), infoBg: mixSrgb(palette[500], surface, 0.2) };
 }
 
 /** The colour a role has in a theme: the override if there is one, the default reading of the semantic layer if not. */
@@ -115,6 +119,7 @@ function pairs(palette: Palette, theme: ThemeName, overrides: Overrides, surface
     { token: TOKEN.text, against: '--bg-surface', fg: c('text'), bg: bg.surface, min: TEXT_MIN },
     { token: TOKEN.text, against: '--bg-canvas', fg: c('text'), bg: bg.canvas, min: TEXT_MIN },
     { token: TOKEN.text, against: '--bg-brand-soft', fg: c('text'), bg: bg.soft, min: TEXT_MIN },
+    { token: TOKEN.text, against: '--interactive-ghost-hover', fg: c('text'), bg: bg.hover, min: TEXT_MIN },
     { token: TOKEN.link, against: '--bg-surface', fg: c('link'), bg: bg.surface, min: TEXT_MIN },
     { token: TOKEN.link, against: '--bg-canvas', fg: c('link'), bg: bg.canvas, min: TEXT_MIN },
     { token: TOKEN.linkHover, against: '--bg-surface', fg: c('linkHover'), bg: bg.surface, min: TEXT_MIN },
@@ -259,7 +264,7 @@ export function fitThemeOn(surfaces: Surfaces, palette: Palette): { overrides: T
       return found;
     }
 
-    fitRole('text', [['--bg-surface', bg.surface], ['--bg-canvas', bg.canvas], ['--bg-brand-soft', bg.soft]], TEXT_MIN, 'The brand text colour');
+    fitRole('text', [['--bg-surface', bg.surface], ['--bg-canvas', bg.canvas], ['--bg-brand-soft', bg.soft], ['--interactive-ghost-hover', bg.hover]], TEXT_MIN, 'The brand text colour');
     const linkStep = fitRole('link', [['--bg-surface', bg.surface], ['--bg-canvas', bg.canvas]], TEXT_MIN, 'The link colour');
     // The hover of a link is at least as strong as the link.
     const hoverStart = (darker ? Math.max(linkStep, step.linkHover) : Math.min(linkStep, step.linkHover)) as PaletteStep;
