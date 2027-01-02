@@ -25,6 +25,75 @@ import '@sereno-ds/tokens/colors.css';
 import '@sereno-ds/tokens/spacing.css';
 ```
 
+## Applying your brand
+
+Nothing here is needed for the Sereno look. To use your own colours, make a theme with `createTheme` and put its CSS on the page **after** `tokens.css`.
+
+**Next.js (App Router)**, in `app/layout.tsx`:
+
+```tsx
+import '@sereno-ds/tokens/tokens.css';
+import '@sereno-ds/ui/styles.css';
+import { createTheme } from '@sereno-ds/tokens/theme';
+
+const theme = createTheme({
+  brand: '#0D9488', // primary actions, links, focus
+  accent: '#F59E0B', // the second colour
+  gray: '#78716C', // tints texts, borders and surfaces
+  background: { light: '#FDFBF7', dark: '#141210' }, // the page colour of each theme
+  radius: 'large', // none | small | medium | large | full
+  density: 'default', // compact | default | comfortable
+});
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <style dangerouslySetInnerHTML={{ __html: theme.css }} />
+        {children}
+      </body>
+    </html>
+  );
+}
+```
+
+Every option is optional: what you leave out stays as it is in Sereno. The theme has to come after `tokens.css` to win over it; a `<style>` in `<body>` is after the stylesheets in `<head>`.
+
+**Without a server** (Vite and the like), at startup, after the CSS imports:
+
+```ts
+const style = document.createElement('style');
+style.textContent = createTheme({ brand: '#0D9488' }).css;
+document.head.append(style);
+```
+
+**Colours from a database** (one brand per company): call `createTheme` with the values of that company. It is a plain function with no dependency. It throws a `TypeError` for a value it does not understand (a colour that is not hex, for example), so check what users type, or catch the error and fall back to `createTheme()`.
+
+**Contrast** is checked for you: where your colour does not reach WCAG AA, the theme points that token at a nearby step, and `theme.adjustments` says what changed. Status colours (success, warning, error) and shadows are not part of the theme.
+
+### Your own fonts
+
+The tokens read three variables. The names say which family Sereno puts there; you can put any family in them:
+
+| Variable | Used for |
+|---|---|
+| `--font-inter` | body and interface |
+| `--font-manrope` | headings |
+| `--font-jetbrains-mono` | code and numbers |
+
+With `next/font`, give your family that variable name and set the class on `<html>`:
+
+```tsx
+import { Poppins } from 'next/font/google';
+
+const body = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-inter' });
+const heading = Poppins({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-manrope' });
+
+// <html lang="en" className={`${body.variable} ${heading.variable}`}>
+```
+
+`createTheme({ fonts: { body: 'Poppins' } })` is for a family that is loaded under its own name (your `@font-face`, Fontsource, a Google Fonts link). It does not work with `next/font`, which gives the family a generated name.
+
 ## Breakpoints
 
 `spacing.css` defines the canonical breakpoints as `--bp-sm` / `--bp-md` / `--bp-lg` / `--bp-xl`, but a CSS `@media` query can't read a custom property, anything that has to write one (a Tailwind `@theme`, a `matchMedia` call) needs the literal pixel number. Import it instead of retyping it by hand:
@@ -50,7 +119,7 @@ expect(TAILWIND_THEME.breakpointSm).toBe(`${breakpoints.sm}px`);
 
 ## Fonts
 
-`typography.css` maps `--font-display` / `--font-body` / `--font-mono` onto three variables the host provides: `--font-manrope`, `--font-inter`, `--font-jetbrains-mono` (each with a system fallback). See the `@sereno-ds/ui` README for setup.
+`typography.css` maps `--font-display` / `--font-body` / `--font-mono` onto three variables the host provides: `--font-manrope`, `--font-inter`, `--font-jetbrains-mono` (each with a system fallback). See the `@sereno-ds/ui` README for setup, and [Your own fonts](#your-own-fonts) to use other families.
 
 ## License
 
